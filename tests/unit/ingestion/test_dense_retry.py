@@ -158,3 +158,27 @@ def test_the_client_is_given_the_configured_timeout() -> None:
     config = QdrantConfig(url="http://localhost:6333", timeout_seconds=42)
     index = QdrantDenseIndex(config, DIMENSIONS)
     assert index._client._client._timeout == 42
+
+
+async def test_a_collection_deleted_under_a_running_server_is_made_again() -> None:
+    """The process remembered the collection as ready, so after it was deleted
+    every upload to the sheet failed with 404 until the server restarted."""
+    from unittest.mock import MagicMock
+
+    index, client = _index()
+    client.retrieve.side_effect = [_status(404), []]
+    client.get_collections.return_value = MagicMock(collections=[])
+    client.upsert.return_value = None
+
+    written = await index.upsert(_chunks(1))
+
+    assert written == 1
+    client.create_collection.assert_awaited_once()
+
+
+async def test_other_refusals_of_the_hash_lookup_still_fail() -> None:
+    index, client = _index()
+    client.retrieve.side_effect = _status(400)
+    with pytest.raises(UnexpectedResponse):
+        await index.upsert(_chunks(1))
+    client.create_collection.assert_not_awaited()

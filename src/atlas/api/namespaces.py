@@ -399,11 +399,23 @@ class NamespaceRegistry:
                 if offset is None:
                     return rows
         except Exception as exc:  # noqa: BLE001 -- any failure means "keep what we have"
+            if not rows and await self._collection_gone(collection):
+                # Not a failed read: the sheet holds nothing (its collection
+                # was deleted). Refusing here made every request 503 forever.
+                logger.warning("sparse_reconcile_collection_missing", namespace=namespace)
+                return []
             logger.warning(
                 "sparse_reconcile_scroll_failed",
                 namespace=namespace, read=len(rows), error=str(exc),
             )
             return None
+
+    async def _collection_gone(self, collection: str) -> bool:
+        """True only when Qdrant answers that *collection* does not exist."""
+        try:
+            return not await self._shared.qdrant_client.collection_exists(collection)
+        except Exception:  # noqa: BLE001 -- unreachable is not "gone"
+            return False
 
     async def list_namespaces(self) -> list[str]:
         """Return namespaces that have an Atlas-managed Qdrant collection."""

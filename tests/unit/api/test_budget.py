@@ -98,7 +98,7 @@ class TestBudgetAtRoutes:
         self._trip(client)
         resp = client.post("/query", json={"query": "What is Atlas?"})
         assert resp.status_code == 429
-        assert "daily budget exhausted" in resp.json()["detail"]
+        assert resp.json()["detail"]["code"] == "daily_cap"
         assert int(resp.headers["Retry-After"]) >= 1
 
     def test_streaming_query_returns_429(self, client: TestClient) -> None:

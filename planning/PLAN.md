@@ -93,9 +93,9 @@ goes into maintenance and stops consuming sessions.
 
 Design and numbers: `docs/company-scale.md`. Measure before building.
 
-- [ ] **9.1** A pasted question with hidden characters (WhatsApp) reuses the
+- [x] **9.1** A pasted question with hidden characters (WhatsApp) reuses the
       earlier answer instead of paying again. Built and tested 2026-11-19;
-      ticked when live.
+      seen live 2026-11-28 (T44).
 - [ ] **9.2** Every answer's log line names the passages it read (IDs and a
       fingerprint, no text). Built 2026-11-19; ticked when live.
 - [x] **9.3** Reuse measured on 48 rewordings of 16 questions, ≈₹0.01:
@@ -208,10 +208,11 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T39~~ | ~~Deploy; check feedback and Unanswered questions live~~ | C + You | ₹0 + paise | **done 2026-11-28** — live: "What is the parental leave policy?" and "DOB of Mahatma Gandhi" each appeared under Unanswered questions as "not in the documents" (the Gandhi document has no birth date, checked); answered questions did not. The thumbs-down was not clicked live; its path is the audit record already proven live in T37 | E6.1, E6.2 |
 | ~~T40~~ | ~~Clear the three parked Drive items: re-embed only when a file's text changes, run syncs inside their request under a time limit, carry a cut-short pass over to the next~~ | C | ₹0 | **done 2026-11-28** | E3.2 |
 | ~~T41~~ | ~~Deploy; check "Sync now" finishes and an unshare re-embeds nothing live~~ | You + C | ₹0 | **done 2026-11-28** — live: Sync now finished inside its request (3.9 s) and refreshed the list; 5-minute checks clean. The sharing check never reached the two synced files (their Drive version did not move in two tries), so it rests on the unit and integration tests | E3.2 |
-| T42 | Build E4.3: a daily spending limit per sheet, in rupees, inside the overall limit; questions, uploads, MCP searches and Drive syncs all charged and stopped | C | ₹0 | built 2026-11-28 | E4.3 |
+| ~~T42~~ | Build E4.3: a daily spending limit per sheet, in rupees, inside the overall limit; questions, uploads, MCP searches and Drive syncs all charged and stopped | C | ₹0 | built 2026-11-28 | E4.3 |
 | ~~T43~~ | Deploy; set a tiny limit on a test sheet and see it refuse a new question live. Live 2026-11-28: a ₹0.49 limit answered one question, refused the next, stopped at ₹0.33 | You + C | paise | done 2026-11-28 | E4.3 |
+| T44 | Fix three faults before T6: the console names both spending limits (not "wait a minute"); a sheet whose collection was deleted reads as empty and an upload makes it again; hidden-character reuse checked live | C + You | paise | built 2026-11-28; deploy | 9.1 |
 
-E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and checked (T43). Next T6 on or after 2026-11-30 — read invitees' questions in Members → Activity, not the logs. T6 is due on or after 2026-11-30. Left from T21 for the owner: Google's Branding page (homepage and `/privacy`) and Publish app (O7). Older Claude tasks still wait on the owner: T3 on the video (T2), T6 on the invitations (T5) plus three days, T14 on everything else being ticked. T12 is yours too.
+E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and checked (T43). T44 built; waits on the owner's deploy. Next T6 on or after 2026-11-30 — read invitees' questions in Members → Activity, not the logs. T6 is due on or after 2026-11-30. Left from T21 for the owner: Google's Branding page (homepage and `/privacy`) and Publish app (O7). Older Claude tasks still wait on the owner: T3 on the video (T2), T6 on the invitations (T5) plus three days, T14 on everything else being ticked. T12 is yours too.
 
 ## 5. The owner's list — things only you can do
 
@@ -286,12 +287,12 @@ Write the answer in the table when decided. Claude never decides these.
 - Moving the search database nearer the server (about 25% faster)
 - Keyboard shortcut help in the console · `make demo`
 - Research ideas: see `planning/BACKLOG.md` under *Ideas*
-- The daily spend cap's refusal reads "rate limited, wait a minute" in the console; it lasts until midnight UTC
 - A signed-in person from another organisation cannot open the public demo sheet (their list is their own organisation's); visitors without an account can
 - Sign-in attempts (`/auth/google`) have no per-visitor limit; a refusal costs ≈₹0, so low priority
-- A sheet whose Qdrant collection is missing after documents changed answers 503 on every request (the keyword rebuild can't read it), and an upload can't recreate it. Only reachable by deleting a collection by hand (did so in T26, recreated it). Fix: treat a 404 scroll as an empty sheet
 
 ## 8. Log — one line per session, newest first
+
+- 2026-11-28 — T44 built: console names both spending limits; deleted collection no longer breaks a sheet for good; hidden-character reuse seen live. Not live. Paise.
 
 - 2026-11-28 — T43 done: stricter sheet limit live; ₹0.49 limit answered once, refused the next new question, stopped at ₹0.33. Paise.
 

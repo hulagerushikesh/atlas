@@ -93,6 +93,10 @@ export function failureFrom(e: unknown): Failure {
     return { what: "This sheet needs a key.", why: `Without a key, Atlas answers questions about sheet "${String(detail.sheet ?? "duckdb")}" only.`, next: "Switch to that sheet, or add a key under Settings." }
   if (detail?.code === "demo_cap")
     return { what: "Today's free questions are used up.", why: "Questions without a key share a small daily allowance, and it has run out.", next: "It starts again at midnight UTC. Questions answered before still load." }
+  if (detail?.code === "sheet_cap")
+    return { what: "This sheet has used today's spending limit.", why: "Your organisation's admin set a daily limit for this sheet, and it has been reached.", next: "It starts again at midnight UTC (5:30 am in India). Questions answered before still load, and other sheets still answer." }
+  if (detail?.code === "daily_cap")
+    return { what: "Atlas has used today's spending limit.", why: "All sheets together share one daily limit, and it has been reached.", next: "It starts again at midnight UTC (5:30 am in India). Questions answered before still load." }
   if (detail?.code === "demo_rate")
     return { what: "Too many questions in a minute.", why: "Without a key, each visitor can ask a few questions a minute.", next: "Wait a minute and ask again." }
   if (err.status === 401 || err.status === 403)
