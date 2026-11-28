@@ -45,7 +45,9 @@ fi
 IMAGE="$(gcloud run services describe "${SERVICE}" --project "${PROJECT}" --region "${REGION}" \
   --format 'value(spec.template.spec.containers[0].image)')"
 JOB_FLAGS=(--project "${PROJECT}" --region "${REGION}" --image "${IMAGE}"
-           --command python --args "-m,atlas.backup,dump,--bucket,${BUCKET}"
+           --command python
+           # "=" form: a value starting with "-" is otherwise read as a flag.
+           "--args=-m,atlas.backup,dump,--bucket,${BUCKET}"
            --set-secrets "QDRANT_URL=atlas-qdrant-url:latest,QDRANT_API_KEY=atlas-qdrant-api-key:latest"
            --service-account "${RUN_SA}" --cpu 1 --memory 1Gi
            --task-timeout 15m --max-retries 1 --quiet)
