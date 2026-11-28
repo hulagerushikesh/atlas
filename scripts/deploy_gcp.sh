@@ -162,5 +162,14 @@ DRIVE_CLIENT_SECRET=atlas-drive-client-secret:latest,\
 DRIVE_TOKEN_KEY=atlas-drive-token-key:latest" \
   --quiet
 
+# The daily backup job (scripts/setup_backup_gcp.sh) runs the same image, so
+# it moves with every deploy instead of staying on the one it was made with.
+if gcloud run jobs describe atlas-backup --project "${PROJECT}" --region "${REGION}" \
+     >/dev/null 2>&1; then
+  echo "→ moving the atlas-backup job to ${IMAGE}"
+  gcloud run jobs update atlas-backup --project "${PROJECT}" --region "${REGION}" \
+    --image "${IMAGE}" --quiet >/dev/null
+fi
+
 gcloud run services describe "${SERVICE}" --project "${PROJECT}" --region "${REGION}" \
   --format 'value(status.url)'
