@@ -283,6 +283,31 @@ gcloud firestore fields ttls update expires_at --collection-group=audit_entries 
 Question text is withheld from the general logs (E4.2); set
 `LOG_QUESTIONS=true` only on a laptop.
 
+## Backups and the restore drill (E5.4)
+
+`scripts/setup_backup_gcp.sh` (once, after a deploy) turns on Firestore's
+daily backup (kept 7 days) and a daily 03:00 IST Cloud Run job, `atlas-backup`,
+that dumps every Qdrant collection to `gs://atlas-rag-rush-backups` (kept 14
+days). Passages are the copy that matters: Atlas keeps no original files, so
+without the dump a lost collection means re-uploading and re-embedding.
+About ₹2 a month.
+
+The drill restores the newest dump of each collection under a `drill__`
+name (never shown as a sheet), checks counts, text, access lists, embeddings
+and search, and restores the newest Firestore backup into a scratch
+database, counts every collection against the live one, then deletes both:
+
+```bash
+QDRANT_URL="$(gcloud secrets versions access latest --secret=atlas-qdrant-url)" \
+QDRANT_API_KEY="$(gcloud secrets versions access latest --secret=atlas-qdrant-api-key)" \
+  .venv/bin/python -m atlas.backup drill --bucket atlas-rag-rush-backups
+```
+
+It exits non-zero on any problem. Real recovery is the same restore without
+the prefix: `restore_collection(client, meta, blob, "atlas_<sheet>")` after
+deleting the damaged collection, and `gcloud firestore databases restore`.
+Measured 2026-11-28: 8,023 passages restored and checked in 96 s.
+
 ## The keep-warm job
 
 `atlas-keepwarm` is a Cloud Scheduler job, created by hand rather than by

@@ -88,6 +88,8 @@ dev = [
 # Cloud Run deploy: Firestore-backed API keys (AUTH_STORE=firestore).
 gcp = [
     "google-cloud-firestore>=2.16.0",
+    # Daily backup dumps (atlas.backup, E5.4).
+    "google-cloud-storage>=2.16.0",
 ]
 
 [tool.hatch.build.targets.wheel]
