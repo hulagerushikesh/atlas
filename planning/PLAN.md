@@ -293,6 +293,8 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-11-28 — T43 half done: sheet limit refused a new question live; one question had run past a ₹0.01 limit, so sheets now stop with ₹0.25 left (not live). Paise.
+
 - 2026-11-28 — T42 built: per-sheet daily spending limit (rupees) with today's spend per sheet in Members. Not live. ₹0.
 
 - 2026-11-28 — T41 closed: sharing check not seen live (no change reached the synced files); covered by tests. ₹0.
