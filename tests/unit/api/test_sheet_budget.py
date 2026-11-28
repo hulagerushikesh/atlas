@@ -106,7 +106,7 @@ class TestTheLimitHolds:
         admin.put("/org/spending/docs", headers=CONSOLE, json={"daily_inr": 1000})
         _spend(site, 2, "a/hr")
         r = _ask(admin)
-        assert r.status_code == 429 and "daily budget exhausted" in str(r.json()["detail"])
+        assert r.status_code == 429 and r.json()["detail"]["code"] == "daily_cap"
 
     def test_adding_documents_stops_too(self, site: Site) -> None:
         admin = site.sign_in("admin@acme.com")

@@ -206,6 +206,30 @@ class TestItRefusesToDestroyAWorkingIndex:
         client.scroll.assert_not_awaited()
 
 
+    async def test_a_deleted_collection_reads_as_an_empty_sheet(self, tmp_path: Path) -> None:
+        """Documents changed and the collection is gone: refusing made every
+        request to the sheet 503 for good. Nothing is there, so nothing is kept."""
+        registry, client, sparse = _registry(tmp_path, scroll_error=ConnectionError("404"))
+        await sparse.replace_all([
+            {"chunk_id": "c1", "content": "old", "content_hash": "h",
+             "metadata": _point("c1", "old").payload},
+        ])
+        client.collection_exists = AsyncMock(return_value=False)
+
+        sync = await registry._rebuild_for("ns", registry.get("ns"), "v2")
+
+        assert sync.rebuilt is True and sparse.chunk_count() == 0
+
+    async def test_a_failed_read_of_a_collection_that_exists_still_refuses(
+        self, tmp_path: Path
+    ) -> None:
+        from atlas.api.namespaces import KeywordIndexStale
+
+        registry, _client, _sparse = _registry(tmp_path, scroll_error=ConnectionError("reset"))
+        with pytest.raises(KeywordIndexStale):
+            await registry._rebuild_for("ns", registry.get("ns"), "v2")
+
+
 class TestItCostsNothingWhenNothingChanged:
     async def test_counts_that_agree_do_not_scroll(self, tmp_path: Path) -> None:
         registry, client, sparse = _registry(tmp_path, dense=1)

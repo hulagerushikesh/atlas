@@ -979,6 +979,10 @@ SHEET_CAP = (
     "This sheet has used today's spending limit, set by your organisation's admin. "
     "It starts again at midnight UTC (5:30 am in India); answers asked before still load."
 )
+DAILY_CAP = (
+    "Atlas has used today's spending limit (daily budget exhausted). It starts again "
+    "at midnight UTC (5:30 am in India); answers asked before still load."
+)
 KEY_REQUIRED = "Without a key, Atlas answers questions about the demo sheet only."
 
 
@@ -1008,7 +1012,9 @@ async def _enforce_budget(spend: SpendMeter) -> None:
     try:
         await spend.check()
     except BudgetExceeded as exc:
-        detail: str | dict[str, str] = str(exc)
+        # A coded refusal, so the console can tell a cap that lasts until
+        # midnight from a per-minute limit (it used to say "wait a minute").
+        detail = {"code": "daily_cap", "message": DAILY_CAP}
         if exc.scope == "demo":
             detail = {"code": "demo_cap", "message": DEMO_CAP}
         elif exc.scope.startswith("sheet-"):

@@ -148,7 +148,17 @@ class QdrantDenseIndex(BaseIndex):
         if not chunks:
             return set()
         # Fetch existing content hashes for all incoming chunk IDs in one call
-        existing = await self._retrieve_hashes([c.id for c in chunks])
+        try:
+            existing = await self._retrieve_hashes([c.id for c in chunks])
+        except UnexpectedResponse as e:
+            if e.status_code != 404:
+                raise
+            # Deleted since this process last checked: make it again, or every
+            # upload to the sheet fails until the server restarts.
+            logger.warning("qdrant_collection_missing", collection=self._config.collection_name)
+            self._collection_ready = False
+            await self.ensure_collection()
+            existing = await self._retrieve_hashes([c.id for c in chunks])
         existing_hashes: dict[str, str] = {
             str(p.id): (p.payload or {}).get("content_hash", "") for p in existing
         }
