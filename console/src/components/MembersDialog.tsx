@@ -516,19 +516,19 @@ function SpendingLimits() {
   return (
     <Section title="Spending today">
       <p className="label normal-case tracking-normal text-[12px] leading-snug">
-        A sheet that reaches its limit stops answering new questions and adding documents until midnight UTC (5:30 am in India).
+        A sheet stops answering new questions and adding documents when less than ₹0.25 (about one question) of its limit is left, so it never goes over. It starts again at midnight UTC (5:30 am in India).
         {o && o.daily_inr > 0 && <> All sheets together: {rupees(o.spent_today_inr)} of {rupees(o.daily_inr)}.</>}
       </p>
       {data === null ? <p className="label normal-case tracking-normal">Reading…</p> : (
         <ul className="divide-y font-mono text-[13px]">
           {data.sheets.map((s) => {
-            const full = s.daily_inr > 0 && s.spent_today_inr >= s.daily_inr
+            const full = s.stopped
             const dirty = draft[s.sheet] !== undefined
             return (
               <li key={s.sheet} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                 <span className="min-w-0 flex-1 truncate">{s.sheet}</span>
                 <span className={cn("tabular text-[12px]", full ? "text-bad" : "text-ink-3")}>
-                  {rupees(s.spent_today_inr)}{s.daily_inr > 0 ? ` of ${rupees(s.daily_inr)}` : " · no limit"}
+                  {rupees(s.spent_today_inr)}{s.daily_inr > 0 ? ` of ${rupees(s.daily_inr)}` : " · no limit"}{full && " · stopped"}
                 </span>
                 <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); void save(s.sheet) }}>
                   <span className="text-ink-3">₹</span>
