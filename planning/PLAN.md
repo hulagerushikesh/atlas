@@ -209,9 +209,9 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T40~~ | ~~Clear the three parked Drive items: re-embed only when a file's text changes, run syncs inside their request under a time limit, carry a cut-short pass over to the next~~ | C | ₹0 | **done 2026-11-28** | E3.2 |
 | ~~T41~~ | ~~Deploy; check "Sync now" finishes and an unshare re-embeds nothing live~~ | You + C | ₹0 | **done 2026-11-28** — live: Sync now finished inside its request (3.9 s) and refreshed the list; 5-minute checks clean. The sharing check never reached the two synced files (their Drive version did not move in two tries), so it rests on the unit and integration tests | E3.2 |
 | T42 | Build E4.3: a daily spending limit per sheet, in rupees, inside the overall limit; questions, uploads, MCP searches and Drive syncs all charged and stopped | C | ₹0 | built 2026-11-28 | E4.3 |
-| T43 | Deploy; set a tiny limit on a test sheet and see it refuse a new question live | You + C | ₹0 + paise | | E4.3 |
+| T43 | Deploy; set a tiny limit on a test sheet and see it refuse a new question live. Refusal seen live 2026-11-28; the first question ran past a ₹0.01 limit (₹0.19), so sheets now stop with ₹0.25 left — deploy that | You + C | ₹0 + paise | | E4.3 |
 
-E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). T42 built; T43 (deploy and check) waits on the owner. Then T6 on or after 2026-11-30 — read invitees' questions in Members → Activity, not the logs. T6 is due on or after 2026-11-30. Left from T21 for the owner: Google's Branding page (homepage and `/privacy`) and Publish app (O7). Older Claude tasks still wait on the owner: T3 on the video (T2), T6 on the invitations (T5) plus three days, T14 on everything else being ticked. T12 is yours too.
+E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). T42 live; the refusal was seen live (T43). The stricter stop (₹0.25 left) is built and waits on the owner's deploy. Then T6 on or after 2026-11-30 — read invitees' questions in Members → Activity, not the logs. T6 is due on or after 2026-11-30. Left from T21 for the owner: Google's Branding page (homepage and `/privacy`) and Publish app (O7). Older Claude tasks still wait on the owner: T3 on the video (T2), T6 on the invitations (T5) plus three days, T14 on everything else being ticked. T12 is yours too.
 
 ## 5. The owner's list — things only you can do
 
@@ -292,6 +292,8 @@ Write the answer in the table when decided. Claude never decides these.
 - A sheet whose Qdrant collection is missing after documents changed answers 503 on every request (the keyword rebuild can't read it), and an upload can't recreate it. Only reachable by deleting a collection by hand (did so in T26, recreated it). Fix: treat a 404 scroll as an empty sheet
 
 ## 8. Log — one line per session, newest first
+
+- 2026-11-28 — T43 half done: sheet limit refused a new question live; one question had run past a ₹0.01 limit, so sheets now stop with ₹0.25 left (not live). Paise.
 
 - 2026-11-28 — T42 built: per-sheet daily spending limit (rupees) with today's spend per sheet in Members. Not live. ₹0.
 

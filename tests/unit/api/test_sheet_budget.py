@@ -51,12 +51,14 @@ class TestSettingALimit:
         admin = site.sign_in("admin@acme.com")
         r = admin.put("/org/spending/docs", headers=CONSOLE, json={"daily_inr": 20})
         assert r.status_code == 200, r.text
-        assert r.json() == {"sheet": "docs", "daily_inr": 20.0, "spent_today_inr": 0.0}
+        assert r.json() == {"sheet": "docs", "daily_inr": 20.0, "spent_today_inr": 0.0,
+                            "stopped": False}
         _spend(site, 3.5)
         body = admin.get("/org/spending").json()
         rows = {s["sheet"]: s for s in body["sheets"]}
         assert set(rows) == {"docs", "hr"}            # only this organisation's sheets
-        assert rows["docs"] == {"sheet": "docs", "daily_inr": 20.0, "spent_today_inr": 3.5}
+        assert rows["docs"] == {"sheet": "docs", "daily_inr": 20.0, "spent_today_inr": 3.5,
+                                "stopped": False}
         assert rows["hr"]["daily_inr"] == 0.0
         assert body["overall"]["spent_today_inr"] == 3.5   # counted overall too
 
@@ -113,6 +115,25 @@ class TestTheLimitHolds:
         r = admin.post("/ingest/upload", headers=CONSOLE, data={"namespace": "docs"},
                        files=[("files", ("a.md", b"# A", "text/markdown"))])
         assert r.status_code == 429 and r.json()["detail"]["code"] == "sheet_cap"
+
+    def test_it_stops_before_the_last_question_would_go_over(self, site: Site) -> None:
+        _answering(site)
+        admin = site.sign_in("admin@acme.com")
+        admin.put("/org/spending/docs", headers=CONSOLE, json={"daily_inr": 5})
+        _spend(site, 5 - sheet_budget.HEADROOM_INR - 0.01)     # room for one more
+        assert _ask(admin).status_code == 200
+        _spend(site, 0.02)                                       # now less than one is left
+        r = _ask(admin, question="Dental cover?")
+        assert r.status_code == 429 and r.json()["detail"]["code"] == "sheet_cap"
+        [row] = [s for s in admin.get("/org/spending").json()["sheets"] if s["sheet"] == "docs"]
+        assert row["stopped"] and row["spent_today_inr"] < 5
+
+    def test_a_meter_without_headroom_stops_only_at_its_cap(self) -> None:
+        meter = SpendMeter(budget_usd=1.0)
+        assert not meter.stops_at(0.99) and meter.stops_at(1.0)
+        roomy = SpendMeter(budget_usd=1.0, headroom_usd=0.1)
+        assert not roomy.stops_at(0.9) and roomy.stops_at(0.91)
+        assert not SpendMeter(headroom_usd=0.1).stops_at(5.0)   # no cap, no stop
 
     def test_a_changed_limit_keeps_what_was_spent(self) -> None:
         ws = tenancy.Workspace(id="w1", org_id="o", name="docs", collection="c")

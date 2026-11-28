@@ -17,6 +17,10 @@ converted once, here, to the dollars the spend counter holds. Questions,
 uploads, path ingests, MCP searches and Drive syncs are all charged; a Drive
 sync over its sheet's limit still applies sharing changes and removals
 (they cost nothing) and leaves new text for after the reset.
+
+A question's cost is known only once it is answered, so a sheet stops when
+less than `HEADROOM_INR` (a little over one question) is left, not when the
+limit is reached: it stops just under its limit instead of a question past it.
 """
 
 from __future__ import annotations
@@ -30,6 +34,7 @@ from atlas.cost import USD_TO_INR
 
 KIND = "sheet_budget"
 MAX_DAILY_INR = 100_000.0
+HEADROOM_INR = 0.25   # one question costs about ₹0.20 (2026-11-28, live)
 
 _limits: dict[str, tuple[float, float]] = {}      # workspace id -> (₹ a day, read at)
 _meters: dict[tuple[str, str], SpendMeter] = {}   # (workspace id, parent scope) -> meter
@@ -65,7 +70,8 @@ async def meter_for(ws: tenancy.Workspace, parent: SpendMeter) -> SpendMeter:
     meter = _meters.get(key)
     if meter is None or meter.parent is not parent or meter.budget_usd != limit_usd:
         fresh = SpendMeter(budget_usd=limit_usd, backend=parent.backend,
-                           scope=scope(ws), parent=parent)
+                           scope=scope(ws), parent=parent,
+                           headroom_usd=HEADROOM_INR / USD_TO_INR)
         if meter is not None and meter.parent is parent:
             fresh.adopt_mirror(meter)
         meter = _meters[key] = fresh
@@ -74,8 +80,10 @@ async def meter_for(ws: tenancy.Workspace, parent: SpendMeter) -> SpendMeter:
 
 async def view(ws: tenancy.Workspace, parent: SpendMeter) -> dict[str, Any]:
     meter = await meter_for(ws, parent)
+    spent = await meter.today_usd()
     return {"sheet": ws.name, "daily_inr": await daily_inr(ws),
-            "spent_today_inr": round(await meter.today_usd() * USD_TO_INR, 2)}
+            "spent_today_inr": round(spent * USD_TO_INR, 2),
+            "stopped": meter.stops_at(spent)}
 
 
 def reset() -> None:

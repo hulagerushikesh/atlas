@@ -59,8 +59,13 @@ class SpendMeter:
     """
 
     def __init__(self, budget_usd: float = 0.0, backend: SpendBackend | None = None,
-                 *, scope: str = "", parent: SpendMeter | None = None) -> None:
+                 *, scope: str = "", parent: SpendMeter | None = None,
+                 headroom_usd: float = 0.0) -> None:
         self._budget = max(0.0, budget_usd)
+        # Spend is only known after the work is done, so a check that waits
+        # for the cap to be reached lets the last job run past it. Headroom
+        # refuses once less than one job's worth is left instead.
+        self._headroom = max(0.0, headroom_usd)
         self._backend: SpendBackend = backend or MemorySpendBackend()
         self._scope = scope
         self._parent = parent
@@ -85,6 +90,15 @@ class SpendMeter:
     @property
     def budget_usd(self) -> float:
         return self._budget
+
+    @property
+    def headroom_usd(self) -> float:
+        return self._headroom
+
+    def stops_at(self, spent_usd: float) -> bool:
+        """Whether a meter that has spent *spent_usd* today refuses new work."""
+        return self.enabled and (spent_usd >= self._budget
+                                 or spent_usd + self._headroom > self._budget)
 
     @property
     def backend(self) -> SpendBackend:
@@ -132,7 +146,7 @@ class SpendMeter:
         if not self.enabled:
             return
         spent = await self.today_usd()
-        if spent >= self._budget:
+        if self.stops_at(spent):
             logger.warning("daily_budget_exhausted", spent_usd=spent, budget_usd=self._budget,
                            scope=self._scope or "all")
             raise BudgetExceeded(spent, self._budget, self._scope)
