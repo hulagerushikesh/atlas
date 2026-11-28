@@ -210,9 +210,9 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T41~~ | ~~Deploy; check "Sync now" finishes and an unshare re-embeds nothing live~~ | You + C | ₹0 | **done 2026-11-28** — live: Sync now finished inside its request (3.9 s) and refreshed the list; 5-minute checks clean. The sharing check never reached the two synced files (their Drive version did not move in two tries), so it rests on the unit and integration tests | E3.2 |
 | ~~T42~~ | Build E4.3: a daily spending limit per sheet, in rupees, inside the overall limit; questions, uploads, MCP searches and Drive syncs all charged and stopped | C | ₹0 | built 2026-11-28 | E4.3 |
 | ~~T43~~ | Deploy; set a tiny limit on a test sheet and see it refuse a new question live. Live 2026-11-28: a ₹0.49 limit answered one question, refused the next, stopped at ₹0.33 | You + C | paise | done 2026-11-28 | E4.3 |
-| T44 | Fix three faults before T6: the console names both spending limits (not "wait a minute"); a sheet whose collection was deleted reads as empty and an upload makes it again; hidden-character reuse checked live | C + You | paise | built 2026-11-28; deploy | 9.1 |
+| ~~T44~~ | Fix three faults before T6: the console names both spending limits (not "wait a minute"); a sheet whose collection was deleted reads as empty and an upload makes it again; hidden-character reuse checked live | C + You | paise | done 2026-11-28 (deleted collection tested, not tried live) | 9.1 |
 
-E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and checked (T43). T44 built; waits on the owner's deploy. Next T6 on or after 2026-11-30 — read invitees' questions in Members → Activity, not the logs. T6 is due on or after 2026-11-30. Left from T21 for the owner: Google's Branding page (homepage and `/privacy`) and Publish app (O7). Older Claude tasks still wait on the owner: T3 on the video (T2), T6 on the invitations (T5) plus three days, T14 on everything else being ticked. T12 is yours too.
+E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and checked (T43). T44 live. Next T6 on or after 2026-11-30 — read invitees' questions in Members → Activity, not the logs. T6 is due on or after 2026-11-30. Left from T21 for the owner: Google's Branding page (homepage and `/privacy`) and Publish app (O7). Older Claude tasks still wait on the owner: T3 on the video (T2), T6 on the invitations (T5) plus three days, T14 on everything else being ticked. T12 is yours too.
 
 ## 5. The owner's list — things only you can do
 
@@ -291,6 +291,8 @@ Write the answer in the table when decided. Claude never decides these.
 - Sign-in attempts (`/auth/google`) have no per-visitor limit; a refusal costs ≈₹0, so low priority
 
 ## 8. Log — one line per session, newest first
+
+- 2026-11-28 — T44 done: live console carries both limit messages; sheet limit refusal still coded right. Paise.
 
 - 2026-11-28 — T44 built: console names both spending limits; deleted collection no longer breaks a sheet for good; hidden-character reuse seen live. Not live. Paise.
 
