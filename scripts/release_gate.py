@@ -240,8 +240,15 @@ def _check() -> int:
     record = _load_record()
     changed = []
     if record is not None:
-        changed = [p for p in _git("diff", "--name-only", record["commit"], "HEAD", "--",
-                                   *ANSWER_PATHS).split("\n") if p]
+        try:
+            changed = [p for p in _git("diff", "--name-only", record["commit"], "HEAD", "--",
+                                       *ANSWER_PATHS).split("\n") if p]
+        except subprocess.CalledProcessError:
+            # A squash merge drops the measured commit from history. Merge
+            # gate records with a merge commit; until then, say what happened.
+            print(f"release gate: measured commit {record['commit'][:7]} is not in this "
+                  "history; run the gate again", file=sys.stderr)
+            return 1
     dirty = [line[3:] for line in _git("status", "--porcelain", "--", *ANSWER_PATHS)
              .split("\n") if line]
     problems = check(record, changed, dirty, deploy_models(DEPLOY_SCRIPT.read_text()))
