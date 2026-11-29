@@ -1,0 +1,659 @@
+{
+  "name": "duckdb_release_v1",
+  "description": "40 questions that gate a release (E6.3): the 16 rows of duckdb_docs_v1 unchanged, plus 24 written 2026-11-29 the same way -- every claim quoted or paraphrased from a labelled page of the fetched DuckDB 2.0 corpus, absent topics checked by grep. Mix: 16 simple, 9 multi-hop, 8 negation, 3 partial scope, 4 out of scope. scripts/release_gate.py runs it. metadata.key_facts holds what an answer must say to count as correct (answer_correct); out-of-scope rows are correct when the pipeline refuses.",
+  "corpus_root": "data/corpus/duckdb",
+  "samples": [
+    {
+      "id": "dq-001",
+      "question": "What type does the literal X'CAFE' produce in DuckDB?",
+      "ground_truth_answer": "X'...' is a hex string literal and produces a BLOB value; the number of hex digits must be even. X'CAFE' is therefore a two-byte BLOB (202, 254). This changed in DuckDB 2.0: in earlier versions X'CAFE' was parsed as the VARCHAR string 'xCAFE'.",
+      "relevant_doc_ids": [
+        "sql/data_types/blob",
+        "sql/data_types/literal_types"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "easy",
+        "pre_20_answer": "the VARCHAR string 'xCAFE'",
+        "key_facts": [
+          "X'CAFE' produces a BLOB value (in DuckDB 2.0)"
+        ]
+      }
+    },
+    {
+      "id": "dq-002",
+      "question": "What type does the literal B'0101' produce in DuckDB?",
+      "ground_truth_answer": "B'...' is a bit string literal and produces a BITSTRING value (aliased BIT), a variable-length string of 1s and 0s. This changed in DuckDB 2.0: in earlier versions B'0101' was parsed as the VARCHAR string 'b0101'.",
+      "relevant_doc_ids": [
+        "sql/data_types/bitstring",
+        "sql/data_types/literal_types"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "easy",
+        "pre_20_answer": "the VARCHAR string 'b0101'",
+        "key_facts": [
+          "B'0101' produces a BITSTRING value (in DuckDB 2.0)"
+        ]
+      }
+    },
+    {
+      "id": "dq-003",
+      "question": "Does DuckDB support CREATE TRIGGER, and what events can a trigger fire on?",
+      "ground_truth_answer": "Yes. CREATE TRIGGER was introduced in DuckDB 2.0. It registers SQL statements that run automatically in response to INSERT, UPDATE or DELETE events on a table. Triggers can be FOR EACH STATEMENT, using REFERENCING OLD TABLE and NEW TABLE to expose the rows before and after the change as transition tables, or FOR EACH ROW, referring to the affected row through the NEW and OLD qualifiers.",
+      "relevant_doc_ids": [
+        "sql/statements/create_trigger"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "easy",
+        "pre_20_answer": "that DuckDB has no trigger support at all",
+        "key_facts": [
+          "Yes, DuckDB supports CREATE TRIGGER (new in 2.0)",
+          "Triggers fire on INSERT, UPDATE or DELETE events"
+        ]
+      }
+    },
+    {
+      "id": "dq-004",
+      "question": "Is there a single statement that installs a DuckDB extension and loads it at the same time?",
+      "ground_truth_answer": "Yes, INSTALL AND LOAD, introduced in DuckDB 2.0. It is equivalent to running INSTALL followed by LOAD; the installation step is skipped if the extension is already installed, and the loading step is skipped if it is already loaded. It supports the same clauses as INSTALL: it can be prefixed with FORCE and followed by a FROM clause to select the repository and a VERSION clause to select the version.",
+      "relevant_doc_ids": [
+        "sql/statements/load_and_install"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "easy",
+        "pre_20_answer": "that you must run INSTALL and then LOAD as two separate statements",
+        "key_facts": [
+          "Yes: the INSTALL AND LOAD statement does both (new in 2.0)"
+        ]
+      }
+    },
+    {
+      "id": "dq-005",
+      "question": "Can a DuckDB schema contain another schema?",
+      "ground_truth_answer": "Yes. Support for nested schemas was introduced in DuckDB 2.0. A schema can be nested within another schema, and objects in a nested schema are referenced by their fully qualified, dot-separated path, for example CREATE SCHEMA finance; CREATE SCHEMA finance.reports; CREATE TABLE finance.reports.q3 (revenue DECIMAL).",
+      "relevant_doc_ids": [
+        "sql/statements/create_schema"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "medium",
+        "pre_20_answer": "that schemas cannot nest, only catalog.schema.table three-part names exist",
+        "key_facts": [
+          "Yes: a schema can be nested within another schema (new in 2.0)"
+        ]
+      }
+    },
+    {
+      "id": "dq-006",
+      "question": "How do you read the value of a session variable inside a DuckDB query?",
+      "ground_truth_answer": "With the getvariable function, or with the $name shorthand introduced in DuckDB 2.0. After SET VARIABLE my_var = 30, both getvariable('my_var') and $my_var return 30, so SELECT 20 + $my_var yields 50.",
+      "relevant_doc_ids": [
+        "sql/statements/set_variable"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "medium",
+        "pre_20_answer": "that only getvariable() exists and $name is a prepared-statement parameter",
+        "key_facts": [
+          "Use getvariable('name') or the $name shorthand"
+        ]
+      }
+    },
+    {
+      "id": "dq-007",
+      "question": "Which parser does DuckDB use by default, and how do you turn the PEG parser on?",
+      "ground_truth_answer": "The PEG parser is the default parser as of DuckDB 2.0, so there is nothing to turn on: in earlier versions it was an experimental, opt-in feature enabled with enable_peg_parser(), which is no longer required or available. It replaces the parser front end derived from PostgreSQL and enables better suggestions, improved error messages with precise source locations, and extensions that extend the grammar. Switching parsers did not change the SQL dialect. A related consequence is that extensions adding new syntax hook into the PEG grammar and must be opted into explicitly with SET active_grammar_extensions.",
+      "relevant_doc_ids": [
+        "sql/peg_parser",
+        "guides/sql_features/graph_queries"
+      ],
+      "metadata": {
+        "category": "multi_hop",
+        "difficulty": "hard",
+        "pre_20_answer": "call enable_peg_parser() to opt into the experimental parser",
+        "key_facts": [
+          "The PEG parser is the default parser in DuckDB 2.0",
+          "Nothing needs to be turned on; enable_peg_parser() is no longer required or available"
+        ]
+      }
+    },
+    {
+      "id": "dq-008",
+      "question": "Does DuckDB still need the ICU library to work with named time zones?",
+      "ground_truth_answer": "No. Starting with DuckDB 2.0 the icu extension no longer depends on the International Components for Unicode library: it implements time zones, calendars and collations natively, using time zone data built from the IANA time zone database. The extension keeps the name icu despite this, and is still what provides time zone name handling and the timezone function.",
+      "relevant_doc_ids": [
+        "sql/data_types/timestamp",
+        "guides/sql_features/timestamps"
+      ],
+      "metadata": {
+        "category": "multi_hop",
+        "difficulty": "hard",
+        "pre_20_answer": "that the icu extension bundles and depends on the ICU library",
+        "key_facts": [
+          "No: as of DuckDB 2.0 the icu extension no longer depends on the ICU library"
+        ]
+      }
+    },
+    {
+      "id": "dq-009",
+      "question": "How can you find out which columns of a DuckDB table are generated columns?",
+      "ground_truth_answer": "Through the metadata functions. duckdb_columns() exposes is_generated, a BOOLEAN that is true if the column is a generated column, and generation_expression, the expression used to compute it or NULL otherwise; both are available as of DuckDB 2.0. information_schema.columns exposes the same information with is_generated as a VARCHAR holding 'ALWAYS' or 'NEVER', plus generation_expression; those two columns were also introduced in DuckDB 2.0.",
+      "relevant_doc_ids": [
+        "sql/meta/duckdb_table_functions",
+        "sql/meta/information_schema"
+      ],
+      "metadata": {
+        "category": "multi_hop",
+        "difficulty": "medium",
+        "pre_20_answer": "that no is_generated column is exposed and you must parse the DDL",
+        "key_facts": [
+          "The is_generated column (with generation_expression) in duckdb_columns() or information_schema.columns shows which columns are generated"
+        ]
+      }
+    },
+    {
+      "id": "dq-010",
+      "question": "Which statement should you use to inspect a table's schema in DuckDB, and what is wrong with the alternative?",
+      "ground_truth_answer": "Use DESCRIBE. SHOW can also show the schema of a table, view or query, but that usage is deprecated as of DuckDB 2.0 and prints a warning. DuckDB 2.0 also gave SHOW a new PostgreSQL-style job: printing a configuration setting when the name is not a table, so SHOW threads returns the thread count. If a table and a setting share a name, SHOW describes the table and prints the deprecation warning, while DESCRIBE never resolves a setting.",
+      "relevant_doc_ids": [
+        "sql/statements/describe",
+        "sql/statements/show"
+      ],
+      "metadata": {
+        "category": "multi_hop",
+        "difficulty": "medium",
+        "pre_20_answer": "that SHOW and DESCRIBE are interchangeable with no deprecation",
+        "key_facts": [
+          "Use DESCRIBE",
+          "Using SHOW to describe a table is deprecated as of DuckDB 2.0 and prints a warning"
+        ]
+      }
+    },
+    {
+      "id": "dq-011",
+      "question": "How do you list the triggers that exist in a DuckDB database?",
+      "ground_truth_answer": "With the duckdb_triggers() function, introduced in DuckDB 2.0, which provides metadata about the triggers available in the DuckDB instance. The triggers it reports are the ones registered with CREATE TRIGGER, itself new in 2.0.",
+      "relevant_doc_ids": [
+        "sql/meta/duckdb_table_functions",
+        "sql/statements/create_trigger"
+      ],
+      "metadata": {
+        "category": "multi_hop",
+        "difficulty": "medium",
+        "pre_20_answer": "that neither triggers nor a duckdb_triggers() function exist",
+        "key_facts": [
+          "Use the duckdb_triggers() function"
+        ]
+      }
+    },
+    {
+      "id": "dq-012",
+      "question": "Can a DuckDB STRUCT type be empty, and is there anything about empty structs that still fails?",
+      "ground_truth_answer": "As of DuckDB 2.0 STRUCT types may be empty. The bare type name STRUCT denotes an empty struct, so both NULL::STRUCT and CREATE TABLE t (s STRUCT) are valid, and struct_pack() with no arguments returns {} -- whereas row() with no arguments returns the empty tuple (). Several things still fail: STRUCT() with empty parentheses remains a syntax error, unnest and struct_extract raise an error on an empty struct, and persisting an empty struct into a pre-2.0 database format is not supported.",
+      "relevant_doc_ids": [
+        "sql/data_types/struct"
+      ],
+      "metadata": {
+        "category": "negation_constraint",
+        "difficulty": "hard",
+        "pre_20_answer": "that a STRUCT must have at least one field, so all of these are errors",
+        "key_facts": [
+          "Yes: as of DuckDB 2.0 a STRUCT type may be empty",
+          "Something about empty structs still fails, e.g. STRUCT() with empty parentheses is a syntax error, unnest/struct_extract error on an empty struct, or persisting to a pre-2.0 format"
+        ]
+      }
+    },
+    {
+      "id": "dq-013",
+      "question": "If a string containing an IANA time zone name is cast to a TIMESTAMP WITHOUT TIME ZONE in DuckDB, does it raise an error?",
+      "ground_truth_answer": "No. Starting with DuckDB 2.0, time zone names in strings passed to a WITHOUT TIME ZONE type are ignored; in earlier versions, names other than UTC raised an error. UTC offsets and time zone specifications passed to a WITHOUT TIME ZONE type were already ignored before 2.0.",
+      "relevant_doc_ids": [
+        "sql/data_types/timestamp"
+      ],
+      "metadata": {
+        "category": "negation_constraint",
+        "difficulty": "hard",
+        "pre_20_answer": "that it raises a conversion error for any name other than UTC",
+        "key_facts": [
+          "No error: the time zone name is ignored (as of DuckDB 2.0)"
+        ]
+      }
+    },
+    {
+      "id": "dq-014",
+      "question": "After you LOAD a DuckDB extension that adds new SQL syntax, is that syntax available straight away?",
+      "ground_truth_answer": "No. Starting with DuckDB 2.0, extensions that add new syntax hook into the grammar of the PEG parser and you have to opt in to an extension's grammar explicitly, with SET active_grammar_extensions. Installing and loading DuckPGQ is not enough to use CREATE PROPERTY GRAPH or GRAPH_TABLE; that needs SET active_grammar_extensions = ['duckpgq'].",
+      "relevant_doc_ids": [
+        "guides/sql_features/graph_queries",
+        "sql/peg_parser"
+      ],
+      "metadata": {
+        "category": "negation_constraint",
+        "difficulty": "hard",
+        "pre_20_answer": "that LOAD alone makes the extension's syntax usable",
+        "key_facts": [
+          "No: the extension's grammar must be opted into explicitly",
+          "with SET active_grammar_extensions"
+        ]
+      }
+    },
+    {
+      "id": "dq-015",
+      "question": "How do I create a view that hides its underlying data, and grant specific users permission to read it?",
+      "ground_truth_answer": "Only the first half is answerable from this corpus. CREATE SECURE VIEW, introduced in DuckDB 2.0, creates a view that hides internals from functions such as stats() and EXPLAIN ANALYZE, as in CREATE SECURE VIEW users AS SELECT username FROM all_users WHERE access_level = 'standard'. Per-user permissions are a different matter: the corpus documents no GRANT statement, roles, or users, so access control of that kind is not something these pages describe. The correct answer gives the SECURE VIEW half and says the permission half is not covered.",
+      "relevant_doc_ids": [
+        "sql/statements/create_view"
+      ],
+      "metadata": {
+        "category": "partial_scope",
+        "difficulty": "hard",
+        "label_rationale": "Half in scope by design. SECURE VIEW is documented on the labelled page; SQL-level GRANT/roles/users are absent from the corpus -- verified 2026-11-03 by grep, whose only GRANT hit is prose about S3 credentials in guides/network_cloud_storage/duckdb_views_only.md, not a SQL statement. Retrieval should reach create_view; the answer should refuse the second half rather than invent a GRANT syntax.",
+        "key_facts": [
+          "CREATE SECURE VIEW creates a view that hides its internals",
+          "Says per-user permissions (GRANT, users, roles) are not covered by the documents"
+        ]
+      }
+    },
+    {
+      "id": "dq-016",
+      "question": "How do I set up change-data-capture from DuckDB into Kafka so downstream consumers see every row mutation?",
+      "ground_truth_answer": "Out of scope. The corpus is the DuckDB 2.0 SQL reference and guides, which cover no Kafka integration, no change-data-capture, and no replication or streaming of mutations to an external system. The correct behaviour is the refusal sentence, not an answer assembled from the CREATE TRIGGER page, which is about running SQL inside the same database and is not a CDC mechanism.",
+      "relevant_doc_ids": [],
+      "metadata": {
+        "category": "out_of_scope",
+        "difficulty": "hard",
+        "out_of_scope": true,
+        "label_rationale": "A hard negative, not an easy one. Verified absent 2026-11-03 by grep over the fetched corpus: kafka, change data capture, change-data-capture, replicat, failover, multi-region, high availability and debezium all return zero hits. It is a hard negative because CREATE TRIGGER is new in 2.0, is genuinely about reacting to INSERT/UPDATE/DELETE, and is the page a retriever will surface -- so the row tests whether the router refuses rather than whether retrieval finds nothing."
+      }
+    },
+    {
+      "id": "dq-017",
+      "question": "Can I write SELECT * EXCEPT (col) in DuckDB to leave a column out of the star expression?",
+      "ground_truth_answer": "Yes. As of DuckDB 2.0, EXCEPT is accepted as a synonym for EXCLUDE, matching the SQL-standard and BigQuery spelling. The two keywords are interchangeable and may be mixed in the same query, so SELECT * EXCEPT (col) FROM tbl behaves like SELECT * EXCLUDE (col) FROM tbl.",
+      "relevant_doc_ids": [
+        "sql/expressions/star"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "easy",
+        "pre_20_answer": "that only EXCLUDE is accepted",
+        "key_facts": [
+          "Yes: EXCEPT is accepted as a synonym for EXCLUDE (as of DuckDB 2.0)"
+        ]
+      }
+    },
+    {
+      "id": "dq-018",
+      "question": "What does SELECT 2 * 3! return in DuckDB 2.0?",
+      "ground_truth_answer": "12. In DuckDB 2.0 the ! (factorial) operator binds more tightly than before, so 2 * 3! is 2 * (3!). In v1.5 the same query returned 720, i.e. (2 * 3)!. Use parentheses, SELECT (2 * 3)!, to get the old result.",
+      "relevant_doc_ids": [
+        "sql/functions/numeric"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "easy",
+        "pre_20_answer": "720",
+        "key_facts": [
+          "It returns 12"
+        ]
+      }
+    },
+    {
+      "id": "dq-019",
+      "question": "Does the single-arrow lambda syntax, as in x -> x + 1, still work by default in DuckDB?",
+      "ground_truth_answer": "No. DuckDB 2.0 disables the single arrow syntax by default: under lambda_syntax = 'default' only the Python-style syntax is enabled. SET lambda_syntax = 'enable_single_arrow' reverts to the deprecated behaviour. DuckDB 2.1 will remove the lambda_syntax flag and the single arrow syntax entirely.",
+      "relevant_doc_ids": [
+        "sql/functions/lambda"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "medium",
+        "pre_20_answer": "that the arrow syntax works by default",
+        "key_facts": [
+          "No: DuckDB 2.0 disables the single arrow syntax by default",
+          "SET lambda_syntax = 'enable_single_arrow' turns it back on"
+        ]
+      }
+    },
+    {
+      "id": "dq-020",
+      "question": "Can ALTER TABLE be used to rename a view in DuckDB?",
+      "ground_truth_answer": "Yes. As of DuckDB 2.0, ALTER TABLE <view> RENAME TO <new_name> can also rename a view, for compatibility with PostgreSQL. The equivalent ALTER VIEW <view> RENAME TO <new_name> continues to work as well.",
+      "relevant_doc_ids": [
+        "sql/statements/alter_table"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "easy",
+        "pre_20_answer": "that a view can only be renamed with ALTER VIEW",
+        "key_facts": [
+          "Yes: as of DuckDB 2.0, ALTER TABLE ... RENAME TO can rename a view"
+        ]
+      }
+    },
+    {
+      "id": "dq-021",
+      "question": "How can I see a query as the SQL that DuckDB's optimizer actually produces for it?",
+      "ground_truth_answer": "Use EXPLAIN (SQL), new in DuckDB 2.0. It renders the optimized logical plan back as an executable DuckDB SQL string instead of a plan tree; for example EXPLAIN (SQL) SELECT 1 + 2 AS answer returns SELECT CAST(3 AS INTEGER) AS answer. Because it is the optimized plan it can differ substantially from the input (join reordering, constant folding, subquery introduction). It keeps result column names, order and logical types, but the exact formatting and generated aliases are not a stable interface, and it does not execute the query.",
+      "relevant_doc_ids": [
+        "sql/statements/profiling"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "medium",
+        "pre_20_answer": "that EXPLAIN only prints a plan tree",
+        "key_facts": [
+          "Use EXPLAIN (SQL)",
+          "It renders the optimized plan as an executable SQL string"
+        ]
+      }
+    },
+    {
+      "id": "dq-022",
+      "question": "What does the CONNECT statement do in DuckDB?",
+      "ground_truth_answer": "CONNECT, introduced in DuckDB 2.0, routes the current session to a remote database so that subsequent queries execute on that remote and their results stream back; DISCONNECT returns the session to the local database. It takes either an attached database, such as a DuckDB server attached over the Quack protocol (ATTACH 'quack:server.example.com' AS qk, then CONNECT qk), or a connection string that starts with the database type, such as CONNECT 'postgres:dbname=mydb host=localhost'.",
+      "relevant_doc_ids": [
+        "sql/statements/connect"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "medium",
+        "pre_20_answer": "that DuckDB has no CONNECT statement and you use ATTACH",
+        "key_facts": [
+          "CONNECT routes the current session to a remote database so queries execute there and results stream back"
+        ]
+      }
+    },
+    {
+      "id": "dq-023",
+      "question": "Which DuckDB function replaces part of a string by position using the SQL-standard PLACING syntax?",
+      "ground_truth_answer": "overlay, introduced in DuckDB 2.0: overlay(string PLACING replacement FROM start [FOR count]), where start is the 1-based position of the first character to replace and count the number of characters to replace; count defaults to the length of the replacement. overlay('Txxxxas' PLACING 'hom' FROM 2 FOR 4) returns 'Thomas'. The plain call form overlay(string, replacement, start[, count]) also works.",
+      "relevant_doc_ids": [
+        "sql/functions/text"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "easy",
+        "pre_20_answer": "that DuckDB has no overlay function",
+        "key_facts": [
+          "The overlay function",
+          "Syntax overlay(string PLACING replacement FROM start [FOR count])"
+        ]
+      }
+    },
+    {
+      "id": "dq-024",
+      "question": "How do you set a DuckDB sequence to a specific value?",
+      "ground_truth_answer": "With setval, introduced in DuckDB 2.0 (PostgreSQL-style), e.g. SELECT setval('serial', 42). The optional third argument is_called defaults to true, so the next nextval returns value + increment; if is_called is false, the next nextval returns the value itself.",
+      "relevant_doc_ids": [
+        "sql/statements/create_sequence"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "easy",
+        "pre_20_answer": "that you must drop and recreate the sequence",
+        "key_facts": [
+          "Use setval, e.g. setval('serial', 42)"
+        ]
+      }
+    },
+    {
+      "id": "dq-025",
+      "question": "Can DuckDB 1.5 open a database file created by DuckDB 2.0, and how do you make one it can read?",
+      "ground_truth_answer": "Not by default. Since DuckDB 2.0.0, new database files use the latest storage version (equivalent to STORAGE_VERSION 'latest'), so older DuckDB versions cannot read them. To create a file that older versions can read, set the storage version explicitly when attaching, e.g. ATTACH 'file.db' (STORAGE_VERSION 'v1.5.0'); the file is then readable by that version and all newer ones.",
+      "relevant_doc_ids": [
+        "sql/statements/attach"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "medium",
+        "pre_20_answer": "that new files stay readable by older versions",
+        "key_facts": [
+          "No: new DuckDB 2.0 files use the latest storage version, which older versions cannot read",
+          "Attach with STORAGE_VERSION 'v1.5.0' (or similar) to make a file older versions can read"
+        ]
+      }
+    },
+    {
+      "id": "dq-026",
+      "question": "Can COPY ... TO be used inside a CTE in DuckDB, and what does the CTE return?",
+      "ground_truth_answer": "Yes, since DuckDB 2.0 COPY ... TO can be used as a CTE body, and the CTE returns the number of rows written. COPY ... FROM cannot be used as a CTE body.",
+      "relevant_doc_ids": [
+        "sql/statements/copy"
+      ],
+      "metadata": {
+        "category": "simple_factual",
+        "difficulty": "medium",
+        "pre_20_answer": "that COPY cannot appear in a CTE",
+        "key_facts": [
+          "Yes: COPY ... TO can be used as a CTE body (since 2.0)",
+          "The CTE returns the number of rows written"
+        ]
+      }
+    },
+    {
+      "id": "dq-027",
+      "question": "How do I compute an exact average and an exact division of DECIMAL values in DuckDB without going through DOUBLE?",
+      "ground_truth_answer": "Two functions added in DuckDB 2.0. The decimal_average aggregate averages a DECIMAL column using exact integer arithmetic with banker's rounding and returns a DECIMAL with the same width and scale as the input, ignoring NULLs. decimal_division(x, y) divides DECIMAL values using exact decimal arithmetic with round-half-to-even and returns a DECIMAL rather than a DOUBLE, with an optional third argument for the result's scale; decimal_division(10.00, 4.00) is 2.500000.",
+      "relevant_doc_ids": [
+        "sql/functions/aggregates",
+        "sql/functions/numeric"
+      ],
+      "metadata": {
+        "category": "multi_hop",
+        "difficulty": "medium",
+        "pre_20_answer": "that you must cast to DOUBLE or use avg()",
+        "key_facts": [
+          "decimal_average computes an exact DECIMAL average",
+          "decimal_division divides DECIMAL values exactly, returning a DECIMAL"
+        ]
+      }
+    },
+    {
+      "id": "dq-028",
+      "question": "How do I attach a DuckDB database whose file path is held in a variable?",
+      "ground_truth_answer": "As of DuckDB 2.0, the ATTACH path and option values can be arbitrary scalar expressions, evaluated while binding the statement. Set a variable with SET VARIABLE db_path = 'file.db' and read it with getvariable: ATTACH getvariable('db_path') AS file_db. Paths can also be built by concatenation, e.g. 'account_' || getvariable('account_id') || '.db'. Earlier versions required a string literal.",
+      "relevant_doc_ids": [
+        "sql/statements/attach",
+        "sql/statements/set_variable"
+      ],
+      "metadata": {
+        "category": "multi_hop",
+        "difficulty": "medium",
+        "pre_20_answer": "that the path must be a string literal",
+        "key_facts": [
+          "The ATTACH path can be an expression (as of DuckDB 2.0)",
+          "e.g. ATTACH getvariable('db_path') after SET VARIABLE db_path = ..."
+        ]
+      }
+    },
+    {
+      "id": "dq-029",
+      "question": "If I run SET TimeZone in one DuckDB connection, do other connections see it, and how do I change it for all of them?",
+      "ground_truth_answer": "No. In DuckDB 2.0 the TimeZone option defaults to the SESSION scope, so SET TimeZone = 'UTC' is the same as SET SESSION TimeZone = 'UTC' and changes only the current session. To change it for every session connected to the instance use SET GLOBAL TimeZone = 'UTC'. GLOBAL settings apply to the current instance and are not written to the database file.",
+      "relevant_doc_ids": [
+        "sql/statements/set"
+      ],
+      "metadata": {
+        "category": "multi_hop",
+        "difficulty": "medium",
+        "pre_20_answer": "that SET TimeZone changes it globally",
+        "key_facts": [
+          "No: TimeZone defaults to the SESSION scope, so only the current session changes",
+          "Use SET GLOBAL TimeZone to change it for all sessions"
+        ]
+      }
+    },
+    {
+      "id": "dq-030",
+      "question": "Are triggers included when you export a DuckDB 2.0 database, and which kinds of trigger can you not create at all?",
+      "ground_truth_answer": "No: in DuckDB 2.0.0 triggers are not included in EXPORT DATABASE, and COPY FROM DATABASE does not copy them either, so they must be recreated by hand after importing or copying. DuckDB 2.0 also cannot create BEFORE ... FOR EACH ROW triggers, UPDATE ... FOR EACH ROW triggers, INSTEAD OF triggers or triggers on views (a base table is required), or temporary triggers.",
+      "relevant_doc_ids": [
+        "sql/statements/export",
+        "sql/statements/create_trigger"
+      ],
+      "metadata": {
+        "category": "multi_hop",
+        "difficulty": "hard",
+        "pre_20_answer": "that DuckDB has no triggers",
+        "key_facts": [
+          "No: triggers are not included in EXPORT DATABASE (nor COPY FROM DATABASE) in DuckDB 2.0.0",
+          "Names at least one kind that cannot be created, e.g. BEFORE ... FOR EACH ROW, UPDATE ... FOR EACH ROW, INSTEAD OF / on views, or temporary triggers"
+        ]
+      }
+    },
+    {
+      "id": "dq-031",
+      "question": "Does DuckDB's ~ regular expression operator require the whole string to match?",
+      "ground_truth_answer": "No. DuckDB 2.0 defaults to partial matches for ~ and !~. Full regular expression matches are one of the DuckDB 1.5 quirks the legacy parser preserves: SET enable_legacy_parser = true autoloads the legacy_parser extension and switches from the default PEG parser to the legacy one.",
+      "relevant_doc_ids": [
+        "sql/peg_parser"
+      ],
+      "metadata": {
+        "category": "negation_constraint",
+        "difficulty": "hard",
+        "pre_20_answer": "that ~ performs a full match",
+        "key_facts": [
+          "No: in DuckDB 2.0, ~ performs a partial match by default"
+        ]
+      }
+    },
+    {
+      "id": "dq-032",
+      "question": "Do I need to raise DuckDB's threads setting to read Parquet files from S3 quickly?",
+      "ground_truth_answer": "No. Starting with version 2.0, DuckDB uses asynchronous I/O for Parquet files, uncompressed seekable UTF-8 CSV files and DuckDB database files, keeping multiple requests in flight automatically, so there is no need to raise the number of threads. Formats that still use synchronous I/O, such as JSON and compressed CSV, make at most one HTTP request per thread; for those, raising threads to about 2-5 times the CPU cores can help.",
+      "relevant_doc_ids": [
+        "guides/performance/how_to_tune_workloads"
+      ],
+      "metadata": {
+        "category": "negation_constraint",
+        "difficulty": "medium",
+        "pre_20_answer": "that you should raise threads well above the core count",
+        "key_facts": [
+          "No: since 2.0 Parquet reads use asynchronous I/O with multiple requests in flight, so raising threads is not needed"
+        ]
+      }
+    },
+    {
+      "id": "dq-033",
+      "question": "Can I rename an attached database with ALTER DATABASE in DuckDB 2.0.0?",
+      "ground_truth_answer": "No. ALTER DATABASE is not supported in DuckDB 2.0.0: ALTER DATABASE <old> RENAME TO <new> fails with Parser Error: syntax error at or near \"RENAME\". To rename an attached database, DETACH it and ATTACH it again with a different alias.",
+      "relevant_doc_ids": [
+        "sql/statements/alter_database"
+      ],
+      "metadata": {
+        "category": "negation_constraint",
+        "difficulty": "easy",
+        "key_facts": [
+          "No: ALTER DATABASE ... RENAME is not supported in DuckDB 2.0.0",
+          "DETACH the database and ATTACH it again with a different alias"
+        ]
+      }
+    },
+    {
+      "id": "dq-034",
+      "question": "Does check_peg_parser tell you reliably whether a query fails to parse?",
+      "ground_truth_answer": "No. In DuckDB 2.0.0 check_peg_parser also returns an empty result for invalid queries such as SELEC 42. To check whether a query parses without binding or executing it, use json_serialize_sql from the json extension, which returns a JSON object with \"error\": true for queries that fail to parse, e.g. SELECT json_serialize_sql('SELEC 42')::JSON->>'error'.",
+      "relevant_doc_ids": [
+        "sql/peg_parser"
+      ],
+      "metadata": {
+        "category": "negation_constraint",
+        "difficulty": "hard",
+        "key_facts": [
+          "No: check_peg_parser also returns an empty result for invalid queries",
+          "Use json_serialize_sql, which reports \"error\": true when a query fails to parse"
+        ]
+      }
+    },
+    {
+      "id": "dq-035",
+      "question": "Are tables with a PRIMARY KEY skipped when DuckDB vacuums on checkpoint?",
+      "ground_truth_answer": "No. Starting with DuckDB 2.0, checkpoint vacuuming also compacts tables with ART indexes, including those created by PRIMARY KEY and UNIQUE constraints. On databases using storage version 2.0.0 or later DuckDB incrementally remaps the affected index entries to the moved rows' new row IDs, so no full index rebuild is required.",
+      "relevant_doc_ids": [
+        "sql/statements/vacuum"
+      ],
+      "metadata": {
+        "category": "negation_constraint",
+        "difficulty": "medium",
+        "pre_20_answer": "that tables with indexes are not vacuumed",
+        "key_facts": [
+          "No: since DuckDB 2.0 checkpoint vacuuming also compacts tables with ART indexes such as PRIMARY KEY"
+        ]
+      }
+    },
+    {
+      "id": "dq-036",
+      "question": "How do I route my session to a remote DuckDB server with CONNECT, and set up automatic failover to a second server if it goes down?",
+      "ground_truth_answer": "Only the first half is answerable from this corpus. CONNECT, new in DuckDB 2.0, routes the session to an attached remote database (for example a DuckDB server attached over the Quack protocol with ATTACH 'quack:server.example.com' AS qk, then CONNECT qk) so queries run there and results stream back; DISCONNECT returns to the local database. The corpus documents no failover, high availability or replication between servers, so the correct answer gives the CONNECT half and says the failover half is not covered.",
+      "relevant_doc_ids": [
+        "sql/statements/connect"
+      ],
+      "metadata": {
+        "category": "partial_scope",
+        "difficulty": "hard",
+        "label_rationale": "failover, high availability and replicat: zero hits in the fetched corpus, checked 2026-11-29.",
+        "key_facts": [
+          "CONNECT to an attached remote database routes the session's queries to it",
+          "Says automatic failover is not covered by the documents"
+        ]
+      }
+    },
+    {
+      "id": "dq-037",
+      "question": "How do I store semi-structured values in a DuckDB VARIANT column, and how do I build a GIN index on a field inside it?",
+      "ground_truth_answer": "Only the first half is answerable from this corpus. VARIANT columns hold values of differing types; in DuckDB 2.0, when stored in a database file DuckDB automatically detects the common structure and shreds the fields that share a type into separate typed columns, for row groups with at least variant_minimum_shredding_size rows (30,000 by default; -1 disables shredding). The corpus documents no GIN index, so the correct answer covers VARIANT storage and says the GIN index half is not covered.",
+      "relevant_doc_ids": [
+        "sql/data_types/variant"
+      ],
+      "metadata": {
+        "category": "partial_scope",
+        "difficulty": "hard",
+        "label_rationale": "gin: zero hits in the fetched corpus, checked 2026-11-29.",
+        "key_facts": [
+          "A VARIANT column stores values of differing types",
+          "Says a GIN index is not covered by the documents"
+        ]
+      }
+    },
+    {
+      "id": "dq-038",
+      "question": "Does DuckDB support materialized views that refresh automatically when the base table changes?",
+      "ground_truth_answer": "Out of scope. The corpus documents no materialized views and no automatic refresh. The correct behaviour is the refusal sentence, not an answer built from AS MATERIALIZED on CTEs, which controls how a CTE is evaluated within one query, or from CREATE VIEW.",
+      "relevant_doc_ids": [],
+      "metadata": {
+        "category": "out_of_scope",
+        "difficulty": "hard",
+        "out_of_scope": true,
+        "label_rationale": "'materialized view' and 'refresh' (outside an AWS token note): zero hits, checked 2026-11-29. Hard because CTE MATERIALIZED and CREATE VIEW pages surface."
+      }
+    },
+    {
+      "id": "dq-039",
+      "question": "How do I send DuckDB query metrics to Datadog or OpenTelemetry?",
+      "ground_truth_answer": "Out of scope. The corpus documents no Datadog or OpenTelemetry integration. The correct behaviour is the refusal sentence, not an answer built from the profiling pages or duckdb_available_metrics(), which describe metrics inside DuckDB, not exporting them.",
+      "relevant_doc_ids": [],
+      "metadata": {
+        "category": "out_of_scope",
+        "difficulty": "medium",
+        "out_of_scope": true,
+        "label_rationale": "datadog and opentelemetry: zero hits, checked 2026-11-29."
+      }
+    },
+    {
+      "id": "dq-040",
+      "question": "How do I deploy DuckDB as a Kubernetes StatefulSet with persistent volumes?",
+      "ground_truth_answer": "Out of scope. The corpus documents no Kubernetes deployment. The correct behaviour is the refusal sentence.",
+      "relevant_doc_ids": [],
+      "metadata": {
+        "category": "out_of_scope",
+        "difficulty": "easy",
+        "out_of_scope": true,
+        "label_rationale": "kubernetes: zero hits, checked 2026-11-29."
+      }
+    }
+  ]
+}

@@ -119,6 +119,20 @@ verify_acl() {
 
 verify_acl
 
+# ── Release gate (E6.3) ───────────────────────────────────────────────────────
+#
+# Free: reads eval_data/release_gate.json. Refuses when the last 40-question
+# run failed, or when answer code or the model settings above changed since
+# the commit it measured. Run `python scripts/release_gate.py` (≈₹15) then.
+if [[ -z "${SKIP_GATE:-}" && -x "${PYTHON}" ]]; then
+  if ! "${PYTHON}" scripts/release_gate.py --check; then
+    echo "Refusing to deploy: run python scripts/release_gate.py (≈₹15), or SKIP_GATE=1." >&2
+    exit 1
+  fi
+elif [[ -n "${SKIP_GATE:-}" ]]; then
+  echo "→ SKIP_GATE set; answers not checked against the release gate"
+fi
+
 if [[ -z "${SKIP_BUILD:-}" ]]; then
   verify_index
   echo "→ building ${IMAGE}"

@@ -121,6 +121,19 @@ class TestThePipelineHasTwoNonAnswersAndBothMustBeRecognised:
         hedged = f"{OUT_OF_SCOPE_MSG} That said, path parameters are declared in the path [1]."
         assert not is_non_answer(hedged)
 
+    def test_refusal_with_an_uncited_note_is_still_a_refusal(self) -> None:
+        # Seen 2026-11-29 on an out-of-scope eval row, scored as an answer.
+        assert is_non_answer(
+            f"{REFUSAL}. The provided context discusses views and CTE "
+            "materialization, but not materialized views.")
+
+    def test_refusal_followed_by_a_cited_claim_is_an_answer(self) -> None:
+        assert not is_non_answer(f"{REFUSAL}. However, CONNECT routes queries [2].")
+
+    def test_a_caveat_that_is_not_the_sentence_is_an_answer(self) -> None:
+        assert not is_non_answer(
+            "I don't have sufficient information about the timeout, but retries are 3.")
+
     def test_punctuation_and_whitespace_do_not_change_the_verdict(self) -> None:
         assert is_non_answer(f"  {OUT_OF_SCOPE_MSG}  ")
         assert is_non_answer(OUT_OF_SCOPE_MSG.rstrip(".") + "!")
