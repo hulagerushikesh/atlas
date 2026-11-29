@@ -40,6 +40,15 @@ def redact_questions(_: Any, __: str, event: MutableMapping[str, Any]) -> Mutabl
     return event
 
 
+def cloud_severity(_: Any, __: str, event: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
+    """Cloud Logging reads `severity`, not `level`. Without it every line was
+    stored as DEFAULT, so "show me the errors" matched nothing (E5.4)."""
+    level = event.get("level")
+    if isinstance(level, str):
+        event["severity"] = "WARNING" if level == "warn" else level.upper()
+    return event
+
+
 def configure_logging(level: str = "INFO", json: bool = False,
                       log_questions: bool = False) -> None:
     """Call once at process start (e.g. in the FastAPI lifespan handler).
@@ -56,6 +65,7 @@ def configure_logging(level: str = "INFO", json: bool = False,
         shared_processors.append(redact_questions)
 
     if json:
+        shared_processors.append(cloud_severity)
         renderer: structlog.types.Processor = structlog.processors.JSONRenderer()
     else:
         renderer = structlog.dev.ConsoleRenderer(colors=True)

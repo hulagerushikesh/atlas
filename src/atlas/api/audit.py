@@ -102,7 +102,13 @@ def _entry(request: Request, response: Response) -> dict[str, Any] | None:
         entry["sheet"] = str(sheet)
     if detail:
         entry["detail"] = detail
-    return entry
+    return {**entry, **_request_ref(request)}
+
+
+def _request_ref(request: Request) -> dict[str, Any]:
+    """The tracing middleware's id (E5.4): from an entry to its log lines."""
+    rid = getattr(request.state, "request_id", None)
+    return {"request_id": rid} if isinstance(rid, str) and rid else {}
 
 
 def base(request: Request, sheet: str) -> dict[str, Any] | None:
@@ -111,7 +117,8 @@ def base(request: Request, sheet: str) -> dict[str, Any] | None:
     principal = getattr(request.state, "principal", None)
     if not isinstance(principal, tenancy.Principal) or not principal.org_id:
         return None
-    return {"org_id": principal.org_id, "actor": _actor(request, principal), "sheet": sheet}
+    return {"org_id": principal.org_id, "actor": _actor(request, principal), "sheet": sheet,
+            **_request_ref(request)}
 
 
 def emit(trail: dict[str, Any] | None, action: str, **detail: Any) -> None:
