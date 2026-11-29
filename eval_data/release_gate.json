@@ -1,0 +1,22 @@
+{
+ "commit": "6a3dbf524023977c8f1080c21098296995bb1c58",
+ "at": "2026-11-29T05:38:11+00:00",
+ "dataset": "duckdb_release_v1",
+ "dataset_fingerprint": "1d64f0b07be8f26c",
+ "report": "eval_data/reports/release-gate_20261129-110811.json",
+ "baseline_report": null,
+ "scores": {
+  "answer_correct": 1.0,
+  "answer_correctness": 0.7731
+ },
+ "threshold": 0.85,
+ "models": {
+  "OPENAI_PRIMARY_MODEL": "gemini-3.1-flash-lite",
+  "OPENAI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+  "OPENAI_EMBEDDING_MODEL": "gemini-embedding-001",
+  "OPENAI_EMBEDDING_DIMENSIONS": "1536",
+  "ROUTER_DOMAIN_NAMESPACE": "duckdb"
+ },
+ "passed": true,
+ "reasons": []
+}
