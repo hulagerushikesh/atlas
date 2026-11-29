@@ -372,6 +372,8 @@ export const disconnectDrive = (sheet: string) =>
 
 export interface AuditEntry {
   id: string; ts: number; action: string; status: number; sheet?: string
+  /** The tracing id (E5.4): finds this request's log lines. */
+  request_id?: string
   actor: { kind: string; id: string; email?: string; key_name?: string }
   detail?: { question?: string; source?: string; files?: string[]; passages?: number; [k: string]: unknown }
 }

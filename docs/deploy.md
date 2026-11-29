@@ -308,6 +308,23 @@ the prefix: `restore_collection(client, meta, blob, "atlas_<sheet>")` after
 deleting the damaged collection, and `gcloud firestore databases restore`.
 Measured 2026-11-28: 8,023 passages restored and checked in 96 s.
 
+## Finding one request (E5.4)
+
+Every request gets an id: it is in the `X-Request-ID` header, in any error
+message, and (first 8 characters, "ref") on each Members → Activity entry.
+Every log line of that request carries it, and, with `GOOGLE_CLOUD_PROJECT`
+set by the deploy, Cloud Run's trace too, so Logs Explorer shows our lines
+under the platform's request entry. Lines carry `severity`, so filtering on
+errors works. Each `query_complete` line names its steps' times (`stage_ms`)
+and whether the answer was a refusal. Free:
+
+```bash
+.venv/bin/python scripts/trace_request.py 1a2b3c4d     # one request, step by step
+.venv/bin/python scripts/trace_request.py --recent 20  # last questions, slowest step
+```
+
+Question text is never in the logs (E4.2); the Activity entry holds it.
+
 ## The keep-warm job
 
 `atlas-keepwarm` is a Cloud Scheduler job, created by hand rather than by

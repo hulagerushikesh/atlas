@@ -368,6 +368,15 @@ class TestTheCompletionLogCarriesTheCostOfTheQuery:
 
         assert self._complete(logs)["cost_usd"] > 0
 
+    def test_it_logs_each_steps_time_and_whether_it_refused(self, client: TestClient) -> None:
+        # E5.4: "that answer was slow" is answered by which step, per request.
+        with structlog.testing.capture_logs() as logs:
+            client.post("/query", json={"query": "q"})
+
+        logged = self._complete(logs)
+        assert isinstance(logged["stage_ms"], dict)
+        assert logged["refused"] is False
+
 
 class TestAStreamedQueryIsVisibleToEveryUsageSink:
     """Until 2026-10-23 a streamed query reached the daily cap and nothing else.
@@ -456,6 +465,9 @@ class TestAStreamedQueryIsVisibleToEveryUsageSink:
         assert done[0]["failed"] is False
         assert int(done[0]["prompt_tokens"]) >= 90_000  # type: ignore[arg-type]
         assert float(done[0]["cost_usd"]) > 0  # type: ignore[arg-type]
+        # E5.4: the streamed line names its steps' times, like the other path.
+        assert {"routing", "retrieval", "generation"} <= set(done[0]["stage_ms"])  # type: ignore[arg-type]
+        assert done[0]["refused"] is False
 
 
 class TestChargeWritesThePerKeyRecord:

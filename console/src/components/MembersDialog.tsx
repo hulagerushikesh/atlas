@@ -466,6 +466,11 @@ function Activity() {
               {e.detail?.source && <> <span className="text-ink-1">{e.detail.source}</span></>}
               {e.sheet && <> on <span className="text-ink-1">{e.sheet}</span></>}
               {e.status >= 400 && <span className="text-bad"> · refused ({e.status})</span>}
+              {e.request_id && (
+                <span className="text-ink-3" title={`Request ${e.request_id}: quote it to find what happened`}>
+                  {" · ref "}{e.request_id.slice(0, 8)}
+                </span>
+              )}
               {e.detail?.question && <div className="truncate pl-3 text-ink-3" title={e.detail.question}>“{e.detail.question}”</div>}
             </li>
           ))}

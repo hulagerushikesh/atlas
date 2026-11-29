@@ -19,8 +19,8 @@ Design rationale:
 
     Middleware registration order matters in Starlette: middleware is applied
     in reverse registration order (last registered = outermost layer).
-    We register PrometheusMiddleware last so it wraps everything, including
-    the TracingMiddleware, and records the true end-to-end latency.
+    TracingMiddleware is registered last so it wraps everything, including
+    the key check, and every log line of a request carries its id.
 """
 
 from __future__ import annotations
@@ -236,12 +236,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.add_middleware(TracingMiddleware)
     app.add_middleware(PrometheusMiddleware)
     # Inside the key middleware, so each entry knows who made the request.
     app.add_middleware(AuditMiddleware)
     app.add_middleware(APIKeyMiddleware, enabled=cfg.auth_enabled, demo_rpm=cfg.budget.demo_rpm,
                        session_secret=cfg.session_secret)
+    # Outermost (E5.4): a refused key and the audit entry carry the request id too.
+    app.add_middleware(TracingMiddleware)
     # Sign-in needs the key middleware to read its cookie, so it is on only
     # with auth on as well.
     app.state.sign_in = SignIn.from_settings(

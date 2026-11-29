@@ -57,6 +57,14 @@ class TestWhatIsRecorded:
         assert q["detail"]["question"] == "How much leave?" and q["sheet"] == "docs"
         assert q["actor"]["email"] == "admin@acme.com" and q["status"] == 200
 
+    def test_an_entry_names_the_request_its_log_lines_carry(self, audited: Site) -> None:
+        # E5.4: from Members → Activity to the logs, by one id.
+        admin = audited.sign_in("admin@acme.com")
+        r = admin.post("/query", headers=CONSOLE, json={"query": "How much leave?",
+                                                       "namespace": "docs"})
+        q = next(e for e in _entries(audited) if e["action"] == "query")
+        assert q["request_id"] == r.headers["X-Request-ID"]
+
     def test_a_refused_question_is_recorded_too(self, audited: Site) -> None:
         reader = audited.sign_in("reader@gmail.com")
         r = reader.post("/query", headers=CONSOLE, json={"query": "salaries", "namespace": "hr"})
