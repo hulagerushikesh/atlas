@@ -127,3 +127,27 @@ pytest tests/unit/evaluation/ -v
 
 Dataset integrity, all four metrics, runner fault-isolation, reporter output,
 and comparator deltas — all hermetic, no API calls.
+
+## Release gate (E6.3)
+
+`scripts/release_gate.py` runs `eval_data/duckdb_release.json` (40 questions:
+the 16 above plus 24 written the same way) through the live configuration
+and passes when at least 85% are answered correctly and neither
+`answer_correct` nor `answer_correctness` fell against the last passing run
+beyond rerun noise. It writes `eval_data/release_gate.json`; the deploy
+script reads it (`--check`, free) and refuses when the gate failed or when
+answer code (`src/atlas/{orchestration,retrieval,ingestion}`, `config.py`,
+`data/index`) or the deploy's model settings changed since the commit it
+measured. A run costs about ₹15; `--rescore REPORT` re-judges stored answers
+for about ₹0.5. `SKIP_GATE=1` deploys anyway and says so.
+
+`answer_correct` is the gated number. Each row's `metadata.key_facts` names
+what an answer must say to be right; a row scores 1 only when the judge finds
+every key fact stated and none contradicted, and out-of-scope rows score 1
+when the pipeline refuses. `answer_correctness` stays beside it as the
+completeness number: it scores the share of a thorough reference repeated,
+so a short right answer scores low ("returns 12" scored 0.17).
+
+First gate, 2026-11-29 at 6a3dbf5: 40 of 40 answered correctly, completeness
+0.77, ≈₹13. Five deliberately wrong answers (the 1.x behaviour, an invented
+GIN index) each scored 0.

@@ -110,8 +110,18 @@ def is_refusal(answer: str) -> bool:
     sufficient information about the timeout, but the retry policy is ..."
     is a real answer that happens to open with a caveat, and treating it as a
     refusal would exempt its claims from every check that matters.
+
+    One extension: the refusal sentence followed by a note on what the
+    passages do cover, with no cited claim, is still a refusal. The model
+    writes that shape, and until 2026-11-29 it was counted as an answer, so
+    such questions were missing from the unanswered-questions report and an
+    out-of-scope eval row that refused scored 0. A citation marks a real
+    claim, so any [N] keeps the answer an answer.
     """
-    return _normalise(answer) == _REFUSAL_NORMALISED
+    normalised = _normalise(answer)
+    if normalised == _REFUSAL_NORMALISED:
+        return True
+    return normalised.startswith(_REFUSAL_NORMALISED + ".") and not _CITATION_RE.search(answer)
 
 
 def is_out_of_scope_message(answer: str) -> bool:
