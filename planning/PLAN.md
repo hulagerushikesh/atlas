@@ -211,9 +211,9 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T42~~ | Build E4.3: a daily spending limit per sheet, in rupees, inside the overall limit; questions, uploads, MCP searches and Drive syncs all charged and stopped | C | ₹0 | built 2026-11-28 | E4.3 |
 | ~~T43~~ | Deploy; set a tiny limit on a test sheet and see it refuse a new question live. Live 2026-11-28: a ₹0.49 limit answered one question, refused the next, stopped at ₹0.33 | You + C | paise | done 2026-11-28 | E4.3 |
 | ~~T44~~ | Fix three faults before T6: the console names both spending limits (not "wait a minute"); a sheet whose collection was deleted reads as empty and an upload makes it again; hidden-character reuse checked live | C + You | paise | done 2026-11-28 (deleted collection tested, not tried live) | 9.1 |
-| T45 | Daily backup of passages (Qdrant → private bucket, 14 days) and Firestore (its own daily backup, 7 days); restore drill that checks and deletes its copy | C + You | ≈₹2/month | built 2026-11-28; passages drill passed live (8,023 in 96 s); waits on owner setup, then Firestore drill after its first daily backup | E5.4 |
+| T45 | Daily backup of passages (Qdrant → private bucket, 14 days) and Firestore (its own daily backup, 7 days); restore drill that checks and deletes its copy | C + You | ≈₹2/month | live 2026-11-29: job and 3 am schedule ran; drill from the bucket passed (8,023 passages, 115 s); Firestore drill after its first daily backup | E5.4 |
 
-E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and checked (T43). T44 live. T45 (backups) built; owner deploys and runs its setup. Next T6 on or after 2026-11-30 — read invitees' questions in Members → Activity, not the logs. T6 is due on or after 2026-11-30. Left from T21 for the owner: Google's Branding page (homepage and `/privacy`) and Publish app (O7). Older Claude tasks still wait on the owner: T3 on the video (T2), T6 on the invitations (T5) plus three days, T14 on everything else being ticked. T12 is yours too.
+E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and checked (T43). T44 live. T45 backups live; Firestore restore drill once its first daily backup exists. Next T6 on or after 2026-11-30 — read invitees' questions in Members → Activity, not the logs. T6 is due on or after 2026-11-30. Left from T21 for the owner: Google's Branding page (homepage and `/privacy`) and Publish app (O7). Older Claude tasks still wait on the owner: T3 on the video (T2), T6 on the invitations (T5) plus three days, T14 on everything else being ticked. T12 is yours too.
 
 ## 5. The owner's list — things only you can do
 
@@ -293,6 +293,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-11-29 — T45 live: daily backup job ran twice (once by its schedule); restore from the bucket checked, 115 s, nothing left behind. ₹0.
 - 2026-11-28 — T45 built: daily backups; live passages dumped (37 s) and restored, checked and deleted (96 s), no problems. 9.2 ticked. ₹0.
 - 2026-11-28 — T44 done: live console carries both limit messages; sheet limit refusal still coded right. Paise.
 
