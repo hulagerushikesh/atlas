@@ -19,7 +19,7 @@ Design rationale:
 
     The id is also put on `request.state.request_id`, where the audit record
     (atlas.api.audit) picks it up: an admin who sees a wrong or slow answer in
-    Members → Activity has the id that finds every log line for it.
+    Admin → Questions → Activity has the id that finds every log line for it.
 
     Cloud Run (E5.4): the platform sends a trace id with every request. When
     the project is known, each line also carries Cloud Logging's trace field,

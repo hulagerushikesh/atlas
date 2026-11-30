@@ -271,7 +271,7 @@ is in Testing, a Drive grant lapses after 7 days; the panel then says
 
 Entries live in Firestore under `atlas_audit/{org}/audit_entries`, each with
 an `expires_at` timestamp set from the organisation's retention setting
-(default 90 days; admins change it in Members → Activity). One TTL policy,
+(default 90 days; admins change it in Admin → Questions → Activity). One TTL policy,
 once, makes Firestore delete expired entries (free; deletion happens within
 about a day of expiry):
 
@@ -311,7 +311,7 @@ Measured 2026-11-28: 8,023 passages restored and checked in 96 s.
 ## Finding one request (E5.4)
 
 Every request gets an id: it is in the `X-Request-ID` header, in any error
-message, and (first 8 characters, "ref") on each Members → Activity entry.
+message, and (first 8 characters, "ref") on each Admin → Questions → Activity entry.
 Every log line of that request carries it, and, with `GOOGLE_CLOUD_PROJECT`
 set by the deploy, Cloud Run's trace too, so Logs Explorer shows our lines
 under the platform's request entry. Lines carry `severity`, so filtering on

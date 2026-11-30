@@ -5,7 +5,7 @@ trace_request.py — what happened to one question, read from the live logs (E5.
     python scripts/trace_request.py 1a2b3c4d        # one request, by its ref
     python scripts/trace_request.py --recent 20     # the last questions, slowest step each
 
-The ref is the request id: Members → Activity shows its first 8 characters,
+The ref is the request id: Admin → Questions → Activity shows its first 8 characters,
 an error message quotes it whole, and every response carries it in the
 X-Request-ID header. Reads Cloud Logging with gcloud; free. Question text is
 withheld from the logs (E4.2), so nothing here prints what anyone asked.

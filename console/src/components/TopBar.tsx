@@ -157,7 +157,7 @@ function Account() {
         <div className="flex flex-col gap-1">
           {me.org_admin && (
             <Button variant="ghost" size="sm" className="press justify-start gap-2" onClick={() => set({ membersOpen: true })}>
-              <Users className="size-3.5" /> Members
+              <Users className="size-3.5" /> Admin
             </Button>
           )}
           <Button variant="ghost" size="sm" className="press justify-start gap-2" onClick={() => set({ assistantsOpen: true })}>
