@@ -150,7 +150,7 @@ Why and for whom: `docs/enterprise-product.md`. E1 design: `docs/e1-identity.md`
 
 **E5 Scale and reliability**
 - [x] **E5.1** Keyword search inside the database; servers hold no state. **Live 2026-11-30 (T50)**; gate passed 40/40.
-- [ ] **E5.2** Shared answer cache across servers. **Live 2026-11-30 (T51)** but a server's first answer was stored under a key no later request used; fixed (T52), ticked once that is live.
+- [x] **E5.2** Shared answer cache across servers. **Live 2026-11-30 (T51, T52):** same question asked three times live — 13.0 s, then 0.28 s and 0.32 s from the cache.
 - [ ] **E5.3** Uptime and speed targets; 50 questions a second load test (≈₹50–150, priced first).
 - [x] **E5.4** Backup with a timed restore drill; request tracing. **Done 2026-11-30:** backup (T45), passages drill 96 s, Firestore drill passed (every collection's count matched), tracing live (T47).
 
@@ -231,7 +231,7 @@ parking lot in section 7 as one line, and the session moves on.
 | T48 | Build E4.4: Admin page with tabs (Overview · People · Sheets & spend · Questions); Overview shows each sheet's documents, passages, Drive sync, questions a day, people, unanswered and spend for 7 days | C + You | ₹0 | live 2026-11-30; checked in a headless browser (desktop, phone) and against live records (read-only): drive-test 11 questions, 6 unanswered, ₹0.47 on 28 Nov | E4.4 |
 | T50 | Build E5.1: keyword search as Qdrant sparse vectors, one `__kw` collection per sheet; deploy fills it | C + You | ≈₹13 | built 2026-11-30: 8,023 passages filled; release gate 40/40, completeness 0.77 → 0.80; live 2026-11-30, keyword collections filled by the deploy | E5.1 |
 | T51 | Build E5.2: answer cache shared through Firestore (`atlas_answer_cache`, expiry policy on) | C + You | ₹0 | built 2026-11-30: one server's answer read by another against live Firestore; live 2026-11-30, answers written | E5.2 |
-| T52 | Fix: a server's first question read the sheet's access tokens before its listing existed, so its stored answer sat under a key nothing asked for; deploy | C + You | ₹0 | found live 2026-11-30 (same question twice, two cache entries); regression test fails without the fix | E5.2 |
+| T52 | Fix: a server's first question read the sheet's access tokens before its listing existed, so its stored answer sat under a key nothing asked for; deploy | C + You | ₹0 | found live 2026-11-30 (same question twice, two cache entries); regression test fails without the fix; live 2026-11-30: second ask served from the cache in 0.28 s | E5.2 |
 
 E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and checked (T43). T44 live. T45 backups live; T46 release gate in place; Firestore restore drill once its first daily backup exists. Next T6 on or after 2026-11-30 — read invitees' questions in Members → Activity, not the logs. T6 is due on or after 2026-11-30. Left from T21 for the owner: Google's Branding page (homepage and `/privacy`) and Publish app (O7). Older Claude tasks still wait on the owner: T3 on the video (T2), T6 on the invitations (T5) plus three days, T14 on everything else being ticked. T12 is yours too.
 
