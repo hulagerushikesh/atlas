@@ -45,14 +45,11 @@ Design rationale:
     on purpose: ingesting into one corpus must not throw away another's
     answers, each of which costs a paid pipeline run to rebuild.
 
-    What this does *not* cover, stated rather than implied: L1 is per-process,
-    and Cloud Run runs with `REDIS_URL=""` and `--max-instances 2`. An ingest
-    served by one instance cannot reach the other instance's memory, so that
-    one keeps its stale entries until `cache_ttl_seconds` expires them (1 h by
-    default). This is the same shape of bug the BM25 index had before it became
-    a cache rebuilt from Qdrant; the difference is that a stale BM25 index
-    loses an answer, while a stale cache entry returns a confident old one.
-    Closing it properly needs the shared L2 that `REDIS_URL` already supports.
+    L1 is per-process. Since E2.3 every key carries the sheet's version, so
+    after a change no server can reach an older answer, wherever it is held.
+    Since E5.2 the shared L2 does not need Redis: with `REDIS_URL=""` and
+    `ANSWER_CACHE_STORE=firestore` it is Firestore (`api/answer_store.py`), so
+    an answer paid for on one server is served by every other.
 """
 
 from __future__ import annotations

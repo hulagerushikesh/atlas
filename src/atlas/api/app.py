@@ -26,6 +26,7 @@ Design rationale:
 from __future__ import annotations
 
 import asyncio
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -96,6 +97,23 @@ async def connect_redis(settings: Settings) -> object | None:
     return client
 
 
+def _shared_answers(redis_client: object | None, settings: Settings) -> object | None:
+    """The answer cache's shared level (E5.2): Redis when there is one, else
+    Firestore when ANSWER_CACHE_STORE=firestore, else none (per-server only).
+
+    Read from the environment rather than Settings on purpose: Settings is
+    answer code to the release gate, and where answers are stored does not
+    change what they say."""
+    if redis_client is not None:
+        return redis_client
+    if os.environ.get("ANSWER_CACHE_STORE", "") != "firestore":
+        return None
+    from atlas.api.answer_store import FirestoreAnswerStore  # noqa: PLC0415
+
+    logger.info("answer_cache_shared", store="firestore")
+    return FirestoreAnswerStore(project=settings.auth_firestore_project or None)
+
+
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state._settings
@@ -146,7 +164,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.atlas = AppState(
         registry=registry,
         cache=QueryCache(
-            redis_client=redis_client,
+            redis_client=_shared_answers(redis_client, settings),
             ttl_seconds=settings.redis.cache_ttl_seconds,
         ),
         embedding_model=shared.settings.openai.embedding_model,

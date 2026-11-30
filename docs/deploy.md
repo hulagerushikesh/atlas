@@ -308,6 +308,22 @@ the prefix: `restore_collection(client, meta, blob, "atlas_<sheet>")` after
 deleting the damaged collection, and `gcloud firestore databases restore`.
 Measured 2026-11-28: 8,023 passages restored and checked in 96 s.
 
+The keyword collections (`atlas_*__kw`, E5.1) are not dumped: they are
+rebuilt from the passages by `scripts/build_keyword_index.py`, which the deploy
+runs. Cached answers (`atlas_answer_cache`, E5.2) are not counted by the drill.
+
+## Shared answer cache (E5.2)
+
+`ANSWER_CACHE_STORE=firestore` (set by the deploy) keeps answers in
+`atlas_answer_cache`, one document each, so every server reuses them. A
+Firestore TTL policy on `expires_at` removes them after the cache TTL (1 h);
+it was turned on with:
+
+```bash
+gcloud firestore fields ttls update expires_at \
+  --collection-group=atlas_answer_cache --enable-ttl --project atlas-rag-rush
+```
+
 ## Finding one request (E5.4)
 
 Every request gets an id: it is in the `X-Request-ID` header, in any error
