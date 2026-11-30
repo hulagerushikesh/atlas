@@ -23,7 +23,7 @@ import structlog
 from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
-from atlas.api import audit, sheet_budget, tenancy
+from atlas.api import audit, overview, sheet_budget, tenancy
 from atlas.api import auth as auth_db
 from atlas.api.authz import access_unavailable, require_org_admin
 from atlas.api.dependencies import get_app_state
@@ -371,6 +371,14 @@ async def set_audit_settings(body: AuditSettings, request: Request) -> dict[str,
 class SpendingLimit(BaseModel):
     daily_inr: float = Field(..., ge=0, le=sheet_budget.MAX_DAILY_INR,
                              description="Rupees a day; 0 = no limit of its own")
+
+
+@router.get("/org/overview")
+async def read_overview(request: Request, days: int = Query(7, ge=1, le=31)) -> dict[str, Any]:
+    """E4.4: per sheet, its sources, questions, people and spend for the last *days*."""
+    principal = require_org_admin(request)
+    state = get_app_state(request)
+    return await _s(overview.build(principal.org_id, state.registry, state.spend, days))
 
 
 @router.get("/org/spending")

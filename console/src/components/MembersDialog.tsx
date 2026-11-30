@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import {
-  createGroup, createServiceAccount, createSheet, deleteGroup, getAudit, getOrg, getSpending, getUnanswered, invite, messageOf, removeMember,
-  revokeServiceAccount, setAuditRetention, setSheetLimit, updateMember, withdrawInvitation, type AuditEntry, type Grants, type Spending,
+  createGroup, createServiceAccount, createSheet, deleteGroup, getAudit, getOrg, getOverview, getSpending, getUnanswered, invite, messageOf, removeMember,
+  revokeServiceAccount, setAuditRetention, setSheetLimit, updateMember, withdrawInvitation, type AuditEntry, type Grants, type Overview, type Spending,
   type Unanswered, type Org, type Role,
 } from "@/lib/api"
 import { GroupToggle } from "@/components/DocumentDialog"
@@ -48,6 +48,8 @@ export function MembersDialog() {
   }, [load])
 
   const sheets = org?.workspaces.map((w) => w.name) ?? []
+  const [tab, setTab] = useState<Tab>("overview")
+  useEffect(() => { if (membersOpen) setTab("overview") }, [membersOpen])
 
   return (
     <Dialog open={membersOpen} onOpenChange={(o) => { set({ membersOpen: o }); if (!o) void boot() }}>
@@ -55,28 +57,45 @@ export function MembersDialog() {
           on a phone the invite row pushed the whole dialog off the right edge. */}
       <DialogContent className="max-h-[90dvh] grid-cols-[minmax(0,1fr)] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-[22px] font-semibold">Members</DialogTitle>
+          <DialogTitle className="font-display text-[22px] font-semibold">Admin</DialogTitle>
           <DialogDescription>
-            Who can open {me?.org?.name ?? "your organisation"}'s sheets, and what each person may do there.
-            Changes apply from their next request.
+            {me?.org?.name ?? "Your organisation"}: how its sheets are used, who can open them, and what they cost.
+            Changes apply from the next request.
           </DialogDescription>
         </DialogHeader>
+
+        <div role="tablist" aria-label="Admin sections" className="flex flex-wrap gap-1 border-b">
+          {TABS.map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+              className={cn("press -mb-px border-b-2 px-3 py-1.5 font-mono text-[12px] uppercase tracking-wider",
+                tab === id ? "border-ink-1 text-ink-1" : "border-transparent text-ink-3 hover:text-ink-2")}>
+              {label}
+            </button>
+          ))}
+        </div>
 
         {failed ? (
           <p role="alert" className="border-l-[3px] border-bad bg-bad-soft px-3 py-2 font-mono text-[13px]">{failed}</p>
         ) : !org ? (
-          <p className="label normal-case tracking-normal">Reading members…</p>
+          <p className="label normal-case tracking-normal">Reading…</p>
         ) : (
-          <div className="space-y-6">
-            <People org={org} sheets={sheets} act={act} />
-            <Groups org={org} act={act} />
-            <Invited org={org} act={act} />
-            <Invite sheets={sheets} act={act} domain={org.domain} />
-            <Sheets org={org} act={act} />
-            <SpendingLimits />
-            <Machines org={org} sheets={sheets} act={act} />
-            <UnansweredList />
-            <Activity />
+          <div className="space-y-6" role="tabpanel">
+            {tab === "overview" && <OverviewPanel go={setTab} />}
+            {tab === "people" && <>
+              <People org={org} sheets={sheets} act={act} />
+              <Groups org={org} act={act} />
+              <Invited org={org} act={act} />
+              <Invite sheets={sheets} act={act} domain={org.domain} />
+            </>}
+            {tab === "sheets" && <>
+              <Sheets org={org} act={act} />
+              <SpendingLimits />
+              <Machines org={org} sheets={sheets} act={act} />
+            </>}
+            {tab === "questions" && <>
+              <UnansweredList />
+              <Activity />
+            </>}
           </div>
         )}
       </DialogContent>
@@ -85,6 +104,107 @@ export function MembersDialog() {
 }
 
 type Act = (done: string, fn: () => Promise<unknown>, description?: string) => Promise<boolean>
+
+type Tab = "overview" | "people" | "sheets" | "questions"
+const TABS: [Tab, string][] = [
+  ["overview", "Overview"], ["people", "People"], ["sheets", "Sheets & spend"], ["questions", "Questions"],
+]
+
+/** Seven bars, one a day, tallest = the period's busiest day. */
+function Bars({ values, label, format }: { values: number[]; label: string; format: (n: number) => string }) {
+  const top = Math.max(...values, 0)
+  return (
+    <div className="flex h-8 items-end gap-[2px]" role="img" aria-label={`${label}: ${values.map(format).join(", ")}`}>
+      {values.map((v, i) => (
+        <div key={i} title={format(v)} className={cn("w-2 rounded-[1px]", v ? "bg-blue" : "bg-border")}
+          style={{ height: `${top ? Math.max(8, (v / top) * 100) : 8}%` }} />
+      ))}
+    </div>
+  )
+}
+
+const ago = (ts: number | null) => {
+  if (!ts) return "never"
+  const m = Math.round((Date.now() / 1000 - ts) / 60)
+  return m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`
+}
+
+/**
+ * E4.4: one screen for an admin — each sheet's sources, questions, people and
+ * spend over the last seven days, with the way into the tab that changes it.
+ */
+function OverviewPanel({ go }: { go: (t: Tab) => void }) {
+  const [data, setData] = useState<Overview | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
+  useEffect(() => {
+    getOverview(7).then(setData).catch((e) => setFailed(messageOf(e)))
+  }, [])
+  if (failed) return <p role="alert" className="border-l-[3px] border-bad bg-bad-soft px-3 py-2 font-mono text-[13px]">{failed}</p>
+  if (!data) return <p className="label normal-case tracking-normal">Reading the last seven days…</p>
+
+  const questions = data.questions_by_day.reduce((a, b) => a + b, 0)
+  const spent = data.sheets.reduce((a, s) => a + s.spend_by_day_inr.reduce((x, y) => x + y, 0), 0)
+  const unanswered = data.sheets.reduce((a, s) => a + s.unanswered + s.marked_down, 0)
+  const p = data.people
+  const stat = (n: string, what: string, tab?: Tab) => (
+    <button disabled={!tab} onClick={() => tab && go(tab)}
+      className="press flex flex-col items-start rounded-[2px] border px-3 py-2 text-left enabled:hover:border-ink-3">
+      <span className="font-display text-[22px] font-semibold tabular leading-none">{n}</span>
+      <span className="label mt-1 normal-case tracking-normal text-[12px]">{what}</span>
+    </button>
+  )
+
+  return (
+    <>
+      <Section title="Last 7 days">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {stat(String(questions), "questions answered", "questions")}
+          {stat(`${p.active} of ${p.members}`, `people asked${p.invited ? ` · ${p.invited} invited` : ""}`, "people")}
+          {stat(String(unanswered), "unanswered or marked down", "questions")}
+          {stat(rupees(spent), "spent on your sheets", "sheets")}
+        </div>
+        {data.truncated && (
+          <p className="label normal-case tracking-normal text-[12px]">Busy week: counts cover the newest 5,000 records only.</p>
+        )}
+      </Section>
+
+      <Section title={`Sheets · ${data.sheets.length}`}>
+        {data.sheets.length === 0 ? <p className="label normal-case tracking-normal">No sheets yet.</p> : (
+          <ul className="divide-y font-mono text-[13px]">
+            {data.sheets.map((s) => (
+              <li key={s.sheet} className="grid gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+                <div className="min-w-0">
+                  <div className="truncate text-ink-1">{s.sheet}</div>
+                  <div className="text-[12px] text-ink-3">
+                    {s.documents ?? "?"} documents · {s.passages ?? "?"} passages
+                    {s.drive && <> · Drive {s.drive.syncing ? "syncing" : `synced ${ago(s.drive.last_sync)}`}</>}
+                    {s.drive?.error && <span className="text-bad"> · sync failing</span>}
+                  </div>
+                  <div className="text-[12px] text-ink-3">
+                    {s.questions} questions from {s.askers} {s.askers === 1 ? "person" : "people"}
+                    {s.unanswered > 0 && <> · {s.unanswered} unanswered</>}
+                    {s.marked_down > 0 && <> · {s.marked_down} marked down</>}
+                    {s.refused > 0 && <> · {s.refused} refused</>}
+                  </div>
+                </div>
+                <div className="flex items-end gap-2">
+                  <Bars values={s.questions_by_day} label={`${s.sheet} questions a day`} format={(n) => `${n} questions`} />
+                </div>
+                <div className={cn("text-right text-[12px] tabular", s.stopped ? "text-bad" : "text-ink-3")}>
+                  {rupees(s.spend_by_day_inr.reduce((a, b) => a + b, 0))} this week
+                  <div>today {rupees(s.spent_today_inr)}{s.daily_inr > 0 ? ` of ${rupees(s.daily_inr)}` : ""}{s.stopped && " · stopped"}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="label normal-case tracking-normal text-[12px] leading-snug">
+          Days are UTC, starting 5:30 am in India. Questions to the public demo without signing in are not counted here.
+        </p>
+      </Section>
+    </>
+  )
+}
 
 const ROLE_HELP: Record<Role, string> = {
   reader: "asks questions",

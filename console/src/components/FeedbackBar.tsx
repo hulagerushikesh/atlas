@@ -13,7 +13,7 @@ const REASONS: [FeedbackReason, string][] = [
 /**
  * One click on whether an answer helped (E6.1). A thumbs-down asks why, in
  * one more click; the comment is optional. It goes to the organisation's
- * admins, in Members → Unanswered questions.
+ * admins, in Admin → Questions → Unanswered questions.
  */
 export function FeedbackBar({ sheet, question, sources, startedAt }: {
   sheet: string; question: string; sources: string[]; startedAt: number

@@ -144,7 +144,7 @@ Why and for whom: `docs/enterprise-product.md`. E1 design: `docs/e1-identity.md`
 - [x] **E4.1** Append-only audit record with a retention setting. **Live 2026-11-28.**
 - [x] **E4.2** Question text out of general logs. **Live 2026-11-28.**
 - [x] **E4.3** Budget per workspace with a hard cap. **Live 2026-11-28** (T42, T43); a sheet stops with ₹0.25 left so it does not go over.
-- [ ] **E4.4** Admin console: sources, members, usage, spend.
+- [ ] **E4.4** Admin console: sources, members, usage, spend. **Built 2026-11-30 (T48)**; ticked once live.
 
 **E5 Scale and reliability**
 - [ ] **E5.1** Keyword search inside the database; servers hold no state.
@@ -183,7 +183,7 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T15~~ | ~~Let visitors ask the demo sheet without a key, ₹10/day cap~~ | C + You | ≤₹10/day | **done 2026-11-14** — live; a keyless question answered with 4 citations, faithfulness 1.0, ₹0.20 | — |
 | ~~T5~~ | ~~Send the invitation in section 5 to five people — **no key needed** (T15 is live)~~ | You | ₹0 | **sent 2026-11-27** | — |
 | ~~T6~~ | ~~Read the logs 3 days after T5; write the findings~~ | C | ₹0 | **done 2026-11-30**: five findings under 6.4; 0 of 5 testers visited | 6.3 |
-| T7 | Fix the top finding: testers never opened the link, so the owner sends the follow-up (O9); Claude re-reads the logs 3 days later | You, then C | ₹0 | 2+ testers asked | 6.4 |
+| T7 | Fix the top finding: testers never opened the link, so the owner sends the follow-up (O9); Claude re-reads the logs 3 days later (**on or after 2026-12-03**) | You, then C | ₹0 | follow-up sent 2026-11-30; done when 2+ testers asked | 6.4 |
 | ~~T8~~ | ~~Write the interview sheet~~ | C | ₹0 | **done 2026-11-13** — `learning/interview-sheet.md`, its numbers checked by tests | 7.1 |
 | ~~T9~~ | ~~Write the case study; publish on the site~~ | C + You | ₹0 | **done 2026-11-13** — `docs/case-study.md`, linked from the landing page, live since 2026-11-13 | 7.2 |
 | ~~T10~~ | ~~Write new resume bullets as text~~ | C | ₹0 | **done 2026-11-13** — `docs/resume-bullets.md`, its numbers checked by tests | 7.3 |
@@ -225,7 +225,8 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T44~~ | Fix three faults before T6: the console names both spending limits (not "wait a minute"); a sheet whose collection was deleted reads as empty and an upload makes it again; hidden-character reuse checked live | C + You | paise | done 2026-11-28 (deleted collection tested, not tried live) | 9.1 |
 | T45 | Daily backup of passages (Qdrant → private bucket, 14 days) and Firestore (its own daily backup, 7 days); restore drill that checks and deletes its copy | C + You | ≈₹2/month | live 2026-11-29: job and 3 am schedule ran; drill from the bucket passed (8,023 passages, 115 s); Firestore drill passed 2026-11-30 (10 collections, counts equal, scratch copy deleted) | E5.4 |
 | T46 | Release gate: 40 questions with key facts; deploy refuses unless 85% are correct with no drop since the last pass, re-run only when answer code or models change | C | ≈₹27 | done 2026-11-29 — 40 of 40 correct, completeness 0.77; deploy check proven both ways; refusal-with-a-note now counted as a refusal (live at next deploy) | E6.3 |
-| T47 | Request tracing: one id on every log line, the audit entry and Cloud Run's trace; step times and refusals per question; `scripts/trace_request.py` reads it back | C + You | ₹0 | live 2026-11-30: trace field and severity seen on live lines; step times wait for the next question | E5.4 |
+| T47 | Request tracing: one id on every log line, the audit entry and Cloud Run's trace; step times and refusals per question; `scripts/trace_request.py` reads it back | C + You | ₹0 | live 2026-11-30: trace field, severity and per-step times seen on a live question (9 s, 5.5 s of it searching) | E5.4 |
+| T48 | Build E4.4: Admin page with tabs (Overview · People · Sheets & spend · Questions); Overview shows each sheet's documents, passages, Drive sync, questions a day, people, unanswered and spend for 7 days | C + You | ₹0 | built 2026-11-30; checked in a headless browser (desktop, phone); live at next deploy | E4.4 |
 
 E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and checked (T43). T44 live. T45 backups live; T46 release gate in place; Firestore restore drill once its first daily backup exists. Next T6 on or after 2026-11-30 — read invitees' questions in Members → Activity, not the logs. T6 is due on or after 2026-11-30. Left from T21 for the owner: Google's Branding page (homepage and `/privacy`) and Publish app (O7). Older Claude tasks still wait on the owner: T3 on the video (T2), T6 on the invitations (T5) plus three days, T14 on everything else being ticked. T12 is yours too.
 
@@ -274,7 +275,7 @@ E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and
 - [ ] **O8 — Five short conversations** (no longer blocks E3: Drive chosen 2026-11-27, D10; still worth doing before choosing what follows Drive, D11) with people who run
       internal tools: where docs live, how people find answers, what would
       stop their security team, what they would pay per user per month.
-- [ ] **O9 — Follow up with the five testers (T7).** One personal message each,
+- [x] **O9 — Follow up with the five testers (T7).** **Sent 2026-11-30.** One personal message each,
       not a group post. Paste this:
 
       > Quick nudge on Atlas, it takes one minute and no sign-up: open
@@ -314,6 +315,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-11-30 — Follow-up sent (O9). T48 built: Admin page with an Overview of sources, people, usage and spend. ₹0.
 - 2026-11-30 — T6 done: 0 of 5 testers visited; site checked working on phone and desktop; follow-up is O9. ₹0.
 - 2026-11-30 — E5.4 done: T47 live; full restore drill passed, Firestore included, nothing left behind. ₹0.
 - 2026-11-29 — T47 built: request tracing (id on Activity entries, step times per question, Cloud Run trace, severity). ₹0.

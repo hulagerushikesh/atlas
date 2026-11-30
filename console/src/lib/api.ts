@@ -405,6 +405,23 @@ export const setSheetLimit = (sheet: string, daily_inr: number) =>
   api(`/org/spending/${encodeURIComponent(sheet)}`, { method: "PUT", ...json({ daily_inr }) }, 8000)
     .then((r) => r.json() as Promise<SheetSpend>)
 
+/* ── The admin overview (E4.4): sources, members, usage, spend ──────────── */
+
+export interface SheetOverview extends SheetSpend {
+  documents: number | null; passages: number | null
+  drive: { files: number; last_sync: number | null; syncing: boolean; error: string } | null
+  questions: number; questions_by_day: number[]; askers: number
+  refused: number; unanswered: number; marked_down: number; spend_by_day_inr: number[]
+}
+export interface Overview {
+  days: string[]; questions_by_day: number[]; truncated: boolean
+  people: { members: number; admins: number; invited: number; active: number }
+  overall: { daily_inr: number; spend_by_day_inr: number[] }
+  sheets: SheetOverview[]
+}
+export const getOverview = (days = 7) =>
+  api(`/org/overview?days=${days}`, {}, 15000).then((r) => r.json() as Promise<Overview>)
+
 /* ── Personal keys, for AI assistants over MCP (E4) ─────────────────────── */
 
 export interface PersonalKey { key_id: string; name: string; created_at: number | null }
