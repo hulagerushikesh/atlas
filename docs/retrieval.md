@@ -50,7 +50,25 @@ cross-encoder accuracy at ANN latency.
 RETRIEVAL_TOP_K=20         # candidates fetched from each retriever
 RERANKER_TOP_K=5           # final documents returned to the caller
 RERANKER_MODEL=cross-encoder/ms-marco-MiniLM-L-6-v2
+RETRIEVAL_KEYWORD_STORE=qdrant   # E5.1; "memory" = each server's own BM25 copy
 ```
+
+### Keyword search in Qdrant (E5.1)
+
+With `RETRIEVAL_KEYWORD_STORE=qdrant` the keyword half is a second Qdrant
+collection per sheet, `<collection>__kw`, one sparse vector per passage
+(`src/atlas/ingestion/keyword.py`). Weights are BM25's saturated term
+frequency (k1 1.5, b 0.75, mean length 75 tokens, measured); Qdrant applies
+IDF over the whole sheet. Writes go to it from the indexer like the dense
+half, so every server sees them at once and none rebuilds a copy. Servers
+keep only a text-free listing (source, document, access list per passage)
+for the corpus pane and the answer cache, re-read when the sheet's version
+changes.
+
+`scripts/build_keyword_index.py` fills it from the passages already in Qdrant
+(free; the deploy runs it). It is not backed up: it is rebuilt from the sheet.
+Measured 2026-11-30 on the 40 release questions: same top keyword hit as the
+in-memory BM25 on 34 of 40, top-20 overlap 0.75; the release gate passed 40/40.
 
 ## Usage
 
