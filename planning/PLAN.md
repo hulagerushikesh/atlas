@@ -152,7 +152,7 @@ Why and for whom: `docs/enterprise-product.md`. E1 design: `docs/e1-identity.md`
 **E5 Scale and reliability**
 - [x] **E5.1** Keyword search inside the database; servers hold no state. **Live 2026-11-30 (T50)**; gate passed 40/40.
 - [x] **E5.2** Shared answer cache across servers. **Live 2026-11-30 (T51, T52):** same question asked three times live — 13.0 s, then 0.28 s and 0.32 s from the cache.
-- [ ] **E5.3** Uptime and speed targets; 50 questions a second load test (≈₹50–150, priced first).
+- [x] **E5.3** Uptime and speed targets; 50 questions a second load test. **Done 2026-11-30 (T53):** 3,000 of 3,000 repeated questions at 50 a second, p95 227 ms; new answers top out near 0.3 a second (re-ranking on CPU). ≈₹20. Uptime only weekly-checked.
 - [x] **E5.4** Backup with a timed restore drill; request tracing. **Done 2026-11-30:** backup (T45), passages drill 96 s, Firestore drill passed (every collection's count matched), tracing live (T47).
 
 **E7 Inside the assistants people use** (opened by the owner 2026-11-28; `docs/e7-mcp-server.md`).
@@ -322,6 +322,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-11-30 — E5.3 load test live: 50/s repeated questions without an error; new answers cap near 0.3/s. ≈₹20.
 - 2026-11-30 — Testers dropped (6.3, 6.4, T7) by the owner; three-day plan T53 before travel 3–15 Dec. ₹0.
 - 2026-11-30 — E5.1 live; E5.2 live with a first-request cache-key bug, fixed as T52 (waits on a deploy). ≈₹0.2.
 - 2026-11-30 — T51 built: answers shared across servers through Firestore. ₹0.

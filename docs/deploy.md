@@ -341,6 +341,31 @@ and whether the answer was a refusal. Free:
 
 Question text is never in the logs (E4.2); the Activity entry holds it.
 
+## Speed targets and the load test (E5.3)
+
+Measured on the live site 2026-11-30 (2 servers at most, 1 CPU each, 8
+requests at a time each), with a key made for the test and revoked after.
+Cost ≈₹20 (90 new answers, ₹18 of model calls).
+
+| Kind of question | Rate sent | Result |
+|---|---|---|
+| Asked before (cache) | 50 a second for 60 s | **3,000 of 3,000 answered**, p50 133 ms, p95 227 ms, p99 335 ms |
+| New, 1 every 4 s | 0.25 a second | all answered, p50 9.4 s, p95 31 s |
+| New, 1 every 2 s | 0.5 a second | all answered, p50 13 s, p95 30 s; served 0.27 a second |
+| New, 1 a second | 1 a second | all answered, p50 35 s, p95 90 s; served 0.31 a second |
+
+Targets: a repeated question under 1 s (p95) at 50 a second; a new question
+under 15 s (p50) up to one every 4 s. New answers top out near **0.3 a
+second**: both servers' CPUs reach ~0.9 and the search step (passage
+re-ranking on the CPU) grows from 1 s to 9–43 s; generation stays near 1 s.
+More servers or a lighter re-ranker would raise it; not needed at today's use.
+Uptime is not yet measured continuously (only the weekly check).
+
+```bash
+ATLAS_LOAD_KEY=... .venv/bin/python scripts/load_test.py --rate 50 --seconds 60 \
+  --fresh-rates 0.25,0.5,1 --fresh-seconds 40     # warm set ≈₹4, fresh ≈₹15
+```
+
 ## The keep-warm job
 
 `atlas-keepwarm` is a Cloud Scheduler job, created by hand rather than by
