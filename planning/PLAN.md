@@ -67,6 +67,18 @@ goes into maintenance and stops consuming sessions.
       one visit. Counted from the server logs (free).
 - [ ] **6.4** What those visits showed is written as at most five findings,
       and the top one is fixed and live.
+      **Findings, 2026-11-30 (T6), from the logs 27–30 Nov:**
+      1. No invited person has asked a question: 0 outside questions, 0 phone
+         visits (phones appear before the invite, and a test phone visit on
+         30 Nov was logged), one outside desktop opened the console and left
+         without asking. The invitation went unopened, not unanswered.
+      2. The site works for a newcomer: console and landing page load on
+         phone and desktop with the suggested question in view (checked 30 Nov).
+      3. Strangers do find the landing page (~12 outside desktop visits, some
+         from hulage.in and Google); none opened the console. Too few to act on.
+      4. The owner's Drive-sheet answers took 6–15 s; the slowest (14 s)
+         searched three times before answering (T47 traces it).
+      5. The landing page still says "842 tests" (now 1,675): the drift 6.2 exists to stop.
 
 ### M7 — The owner can present it
 
@@ -170,8 +182,8 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T4~~ | ~~Rewrite the README first screen; add the numbers check to the tests~~ | C | ₹0 | **done 2026-11-13** — 42 quotes checked; the screenshot comes with T3 | — |
 | ~~T15~~ | ~~Let visitors ask the demo sheet without a key, ₹10/day cap~~ | C + You | ≤₹10/day | **done 2026-11-14** — live; a keyless question answered with 4 citations, faithfulness 1.0, ₹0.20 | — |
 | ~~T5~~ | ~~Send the invitation in section 5 to five people — **no key needed** (T15 is live)~~ | You | ₹0 | **sent 2026-11-27** | — |
-| T6 | Read the logs 3 days after T5 (**on or after 2026-11-30**); write the findings | C | ₹0 | findings in section 8 | 6.3 |
-| T7 | Fix the top finding; deploy | C + You | ₹0 | live | 6.4 |
+| ~~T6~~ | ~~Read the logs 3 days after T5; write the findings~~ | C | ₹0 | **done 2026-11-30**: five findings under 6.4; 0 of 5 testers visited | 6.3 |
+| T7 | Fix the top finding: testers never opened the link, so the owner sends the follow-up (O9); Claude re-reads the logs 3 days later | You, then C | ₹0 | 2+ testers asked | 6.4 |
 | ~~T8~~ | ~~Write the interview sheet~~ | C | ₹0 | **done 2026-11-13** — `learning/interview-sheet.md`, its numbers checked by tests | 7.1 |
 | ~~T9~~ | ~~Write the case study; publish on the site~~ | C + You | ₹0 | **done 2026-11-13** — `docs/case-study.md`, linked from the landing page, live since 2026-11-13 | 7.2 |
 | ~~T10~~ | ~~Write new resume bullets as text~~ | C | ₹0 | **done 2026-11-13** — `docs/resume-bullets.md`, its numbers checked by tests | 7.3 |
@@ -262,6 +274,13 @@ E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and
 - [ ] **O8 — Five short conversations** (no longer blocks E3: Drive chosen 2026-11-27, D10; still worth doing before choosing what follows Drive, D11) with people who run
       internal tools: where docs live, how people find answers, what would
       stop their security team, what they would pay per user per month.
+- [ ] **O9 — Follow up with the five testers (T7).** One personal message each,
+      not a group post. Paste this:
+
+      > Quick nudge on Atlas, it takes one minute and no sign-up: open
+      > https://atlas.hulage.in/app on your phone or laptop and press
+      > "Try it". If you have one more minute, ask it anything about
+      > DuckDB. Tell me the one thing that confused you.
 
 ## 6. Decisions waiting on you
 
@@ -295,6 +314,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-11-30 — T6 done: 0 of 5 testers visited; site checked working on phone and desktop; follow-up is O9. ₹0.
 - 2026-11-30 — E5.4 done: T47 live; full restore drill passed, Firestore included, nothing left behind. ₹0.
 - 2026-11-29 — T47 built: request tracing (id on Activity entries, step times per question, Cloud Run trace, severity). ₹0.
 - 2026-11-29 — T46 done: release gate, 40 of 40 correct (completeness 0.77); deploy refuses on unchecked answer changes. ≈₹27.
