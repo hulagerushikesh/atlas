@@ -1081,10 +1081,17 @@ async def query(
     registry = get_registry(request)
     components = registry.get(corpus)
     pipeline = components.pipeline
-    cache_access = _cache_access(access, components.sparse_index)
     # The sheet's version (E2.3): part of the cache key, and what tells this
     # server its keyword copy is out of date after a change on another one.
     version = await sheet_version(ws)
+    sparse = components.sparse_index
+    if getattr(sparse, "stateless", False) is True and getattr(sparse, "listed", True) is False:
+        # E5.1: the access tokens in the cache key come from the sheet's
+        # listing. A server's first request read them before the listing
+        # existed, so its key differed from every later one and the answer it
+        # stored was never found again (seen live 2026-11-30).
+        await bring_keyword_copy_up_to_date(registry, corpus, version)
+    cache_access = _cache_access(access, sparse)
 
     # ── Streaming path ────────────────────────────────────────────────────────
     if body.stream:
