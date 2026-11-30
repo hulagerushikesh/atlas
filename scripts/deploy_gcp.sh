@@ -144,6 +144,15 @@ else
   echo "   index not checked — it is whatever was baked when that tag was built"
 fi
 
+# E5.1: keyword search runs in Qdrant. Fill each sheet's keyword collection
+# from its passages before the new revision searches it (free, about a minute;
+# again after the deploy, for anything indexed meanwhile).
+fill_keyword_index() {
+  echo "→ filling keyword collections ($1)"
+  "${PYTHON}" scripts/build_keyword_index.py
+}
+fill_keyword_index "before"
+
 echo "→ deploying ${SERVICE} to ${REGION}"
 gcloud run deploy "${SERVICE}" \
   --project "${PROJECT}" --region "${REGION}" \
@@ -163,6 +172,7 @@ OPENAI_EMBEDDING_MODEL=gemini-embedding-001,OPENAI_EMBEDDING_DIMENSIONS=1536,\
 ROUTER_DOMAIN=the DuckDB 2.0 SQL reference and guides: the SQL dialect of the DuckDB database and how to use it from Python and the command line,\
 ROUTER_DOMAIN_NAMESPACE=duckdb,\
 ATLAS_INDEX_DIR=/app/data/index,GOOGLE_CLOUD_PROJECT=${PROJECT},\
+RETRIEVAL_KEYWORD_STORE=qdrant,\
 GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID},\
 DRIVE_CLIENT_ID=${DRIVE_CLIENT_ID},DRIVE_PUBLIC_URL=${DRIVE_PUBLIC_URL},\
 DRIVE_SCHEDULER_EMAIL=${DRIVE_SCHEDULER_EMAIL},\
@@ -184,6 +194,8 @@ if gcloud run jobs describe atlas-backup --project "${PROJECT}" --region "${REGI
   gcloud run jobs update atlas-backup --project "${PROJECT}" --region "${REGION}" \
     --image "${IMAGE}" --quiet >/dev/null
 fi
+
+fill_keyword_index "after"
 
 gcloud run services describe "${SERVICE}" --project "${PROJECT}" --region "${REGION}" \
   --format 'value(status.url)'

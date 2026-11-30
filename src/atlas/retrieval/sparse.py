@@ -23,6 +23,7 @@ import asyncio
 import structlog
 
 from atlas.access import reader_access
+from atlas.ingestion.keyword import QdrantKeywordIndex
 from atlas.ingestion.sparse import BM25SparseIndex
 from atlas.interfaces.document import ChunkMetadata, DocumentType
 from atlas.interfaces.retriever import BaseRetriever, RetrievalResult, RetrievedChunk
@@ -73,3 +74,28 @@ class BM25Retriever(BaseRetriever):
             extra=m.get("extra", {}),
             acl=m.get("acl") or [],  # see dense.py: the cache's hit check reads it
         )
+
+
+class QdrantKeywordRetriever(BaseRetriever):
+    """Keyword retrieval served by Qdrant's sparse vectors (E5.1).
+
+    Same name and the same rows as BM25Retriever, so fusion, the survey and
+    every recorded run read it as the keyword half they already know.
+    """
+
+    def __init__(self, index: QdrantKeywordIndex) -> None:
+        self._index = index
+
+    @property
+    def name(self) -> str:
+        return "bm25_sparse"
+
+    async def retrieve(self, query: str, top_k: int) -> RetrievalResult:
+        results = await self._index.search_async(query, top_k, reader_access())
+        chunks = [
+            RetrievedChunk(chunk_id=entry["chunk_id"], content=entry["content"], score=score,
+                           metadata=BM25Retriever._entry_to_metadata(entry))
+            for entry, score in results
+        ]
+        logger.debug("keyword_retrieve", query=query[:60], hits=len(chunks))
+        return RetrievalResult(query=query, chunks=chunks, retriever_name=self.name)

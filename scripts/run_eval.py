@@ -82,7 +82,19 @@ def _build_pipeline(settings, namespace: str = "default"):
     )
     embedder = OpenAIEmbedder(settings.openai)
     llm = OpenAILLMProvider(settings.openai)
-    sparse_index = BM25SparseIndex(persist_path=sparse_index_path(namespace))
+    # E5.1: the keyword half the live site uses, as RETRIEVAL_KEYWORD_STORE says.
+    if settings.retrieval.keyword_store == "qdrant":
+        from qdrant_client import AsyncQdrantClient
+
+        from atlas.ingestion.keyword import QdrantKeywordIndex
+        from atlas.retrieval.sparse import QdrantKeywordRetriever
+
+        q = settings.qdrant
+        client = AsyncQdrantClient(url=q.url, api_key=q.api_key.get_secret_value()
+                                   if q.api_key else None, timeout=q.timeout_seconds)
+        keyword = QdrantKeywordRetriever(QdrantKeywordIndex(client, q.collection_name))
+    else:
+        keyword = BM25Retriever(BM25SparseIndex(persist_path=sparse_index_path(namespace)))
 
     # One instance, shared: the pipeline re-ranks a retried union with the same
     # model the retriever used, and loading it twice would cost a second copy
@@ -91,7 +103,7 @@ def _build_pipeline(settings, namespace: str = "default"):
     hybrid = HybridRetriever(
         retrievers=[
             QdrantDenseRetriever(settings.qdrant, embedder),
-            BM25Retriever(sparse_index),
+            keyword,
         ],
         config=settings.retrieval,
         reranker=reranker,
