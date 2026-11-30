@@ -293,12 +293,19 @@ def drill_qdrant(client: QdrantClient, store: Store) -> dict[str, Any]:
 # ── Firestore ─────────────────────────────────────────────────────────────────
 
 
+# Cached answers (E5.2): rebuilt by asking again, changing by the minute, and
+# not worth a read per document to count.
+DISPOSABLE = frozenset({"atlas_answer_cache"})
+
+
 def firestore_counts(db: Any) -> dict[str, int]:
     """Documents per collection path, ids replaced by * ("audit/*/audit_entries")."""
     counts: dict[str, int] = {}
 
     def walk(collections: Any, prefix: str) -> None:
         for col in collections:
+            if col.id in DISPOSABLE:
+                continue
             path = f"{prefix}{col.id}"
             n = 0
             for doc in col.list_documents():
