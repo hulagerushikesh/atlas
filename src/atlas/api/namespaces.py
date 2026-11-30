@@ -37,6 +37,8 @@ from atlas.ingestion.chunkers import get_chunker
 from atlas.ingestion.dense import QdrantDenseIndex
 from atlas.ingestion.embedder import OpenAIEmbedder
 from atlas.ingestion.indexer import DocumentIndexer
+from atlas.ingestion.keyword import SUFFIX as KEYWORD_SUFFIX
+from atlas.ingestion.keyword import QdrantKeywordIndex
 from atlas.ingestion.sparse import BM25SparseIndex, corpus_entry
 from atlas.orchestration.decomposer import QueryDecomposer
 from atlas.orchestration.faithfulness import FaithfulnessChecker
@@ -49,7 +51,7 @@ from atlas.orchestration.router import QueryRouter
 from atlas.retrieval.dense import QdrantDenseRetriever
 from atlas.retrieval.hybrid import HybridRetriever
 from atlas.retrieval.lazy import LazyCrossEncoderReranker
-from atlas.retrieval.sparse import BM25Retriever
+from atlas.retrieval.sparse import BM25Retriever, QdrantKeywordRetriever
 
 logger = structlog.get_logger(__name__)
 
@@ -93,7 +95,8 @@ def sparse_index_path(namespace: str) -> Path:
 
 def collection_to_namespace(collection: str) -> str | None:
     """Reverse mapping — returns None if not an Atlas-managed collection."""
-    if collection.startswith(_COLLECTION_PREFIX):
+    # A sheet's keyword collection (E5.1) is part of that sheet, not another.
+    if collection.startswith(_COLLECTION_PREFIX) and not collection.endswith(KEYWORD_SUFFIX):
         return collection[len(_COLLECTION_PREFIX):]
     return None
 
@@ -132,7 +135,7 @@ class NamespaceComponents:
         self,
         pipeline: RAGPipeline,
         indexer: DocumentIndexer,
-        sparse_index: BM25SparseIndex | None = None,
+        sparse_index: BM25SparseIndex | QdrantKeywordIndex | None = None,
     ) -> None:
         self.pipeline = pipeline
         self.indexer = indexer
@@ -201,12 +204,19 @@ class NamespaceRegistry:
             update={"domain": cfg.router.domain_for(namespace)}
         )
 
-        sparse = BM25SparseIndex(persist_path=sparse_index_path(namespace))
+        sparse: BM25SparseIndex | QdrantKeywordIndex
+        keyword: BM25Retriever | QdrantKeywordRetriever
+        if cfg.retrieval.keyword_store == "qdrant":
+            sparse = QdrantKeywordIndex(s.qdrant_client, collection)
+            keyword = QdrantKeywordRetriever(sparse)
+        else:
+            sparse = BM25SparseIndex(persist_path=sparse_index_path(namespace))
+            keyword = BM25Retriever(sparse)
 
         hybrid = HybridRetriever(
             retrievers=[
                 QdrantDenseRetriever(qdrant_cfg, s.embedder),
-                BM25Retriever(sparse),
+                keyword,
             ],
             config=cfg.retrieval,
             reranker=s.reranker,
@@ -303,6 +313,8 @@ class NamespaceRegistry:
         sparse = components.sparse_index
         if sparse is None:
             return SparseSync(False, False, 0, None)
+        if isinstance(sparse, QdrantKeywordIndex):
+            return await self._refresh_listing(namespace, components, sparse, generation)
 
         if generation is not None and generation != components.generation_seen:
             # Never changed since E2.3 and first sight: whatever this process
@@ -344,6 +356,30 @@ class NamespaceRegistry:
                 namespace=namespace, before=held, after=len(entries), dense=dense,
             )
             return SparseSync(True, True, len(entries), dense)
+
+    async def _refresh_listing(self, namespace: str, components: NamespaceComponents,
+                               sparse: QdrantKeywordIndex, generation: str | None) -> SparseSync:
+        """E5.1: search needs nothing here; only the passage listing (for the
+        corpus pane and the cache's access tokens) is re-read when the sheet's
+        version moved, a write on this server cleared it, or it has aged."""
+        moved = generation is not None and generation != components.generation_seen
+        if sparse.listed and not moved and self._sync_is_fresh(components):
+            return SparseSync(False, False, sparse.chunk_count(), None)
+        async with components.sync_lock:
+            if sparse.listed and not moved and self._sync_is_fresh(components):
+                return SparseSync(False, False, sparse.chunk_count(), None)
+            try:
+                await sparse.refresh()
+            except Exception as exc:  # noqa: BLE001
+                if moved:
+                    # The old listing may name access that was just narrowed.
+                    raise KeywordIndexStale(namespace) from exc
+                logger.warning("keyword_listing_refresh_failed", error=str(exc))
+                return SparseSync(True, False, sparse.chunk_count(), None)
+            if generation is not None:
+                components.generation_seen = generation
+            components.synced_at = time.monotonic()
+            return SparseSync(True, True, sparse.chunk_count(), sparse.chunk_count())
 
     async def _rebuild_for(self, namespace: str, components: NamespaceComponents,
                            generation: str) -> SparseSync:

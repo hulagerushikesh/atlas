@@ -96,6 +96,12 @@ class RetrievalConfig(BaseSettings):
     # is why it is not the default.
     sparse_sync_ttl_seconds: float = 60.0
 
+    # E5.1: where keyword search runs. "memory" is each server's own BM25
+    # copy, rebuilt from Qdrant (above); "qdrant" searches a sparse-vector
+    # collection beside the dense one, so no server holds a copy to keep in
+    # step. The deploy sets "qdrant"; tests and old eval runs keep "memory".
+    keyword_store: Literal["memory", "qdrant"] = "memory"
+
 
 # What the router is told when nothing describes the corpus. Deliberately
 # contentless: it says "whatever was ingested", so the classifier judges the

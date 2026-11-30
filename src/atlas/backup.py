@@ -242,6 +242,10 @@ def run_dump(client: QdrantClient, store: Store, now: datetime | None = None) ->
     for c in sorted(client.get_collections().collections, key=lambda c: c.name):
         if c.name.startswith(DRILL_PREFIX):
             continue  # a drill left behind by a crash is not data
+        if c.name.endswith("__kw"):
+            # E5.1's keyword collection holds the same passages as its sheet
+            # and is rebuilt from it (scripts/build_keyword_index.py).
+            continue
         meta, blob = dump_collection(client, c.name)
         store.put(f"{stamp}/qdrant/{c.name}.jsonl.gz", blob)
         store.put(f"{stamp}/qdrant/{c.name}.json", json.dumps(meta, indent=1).encode())

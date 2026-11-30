@@ -58,6 +58,7 @@ ANSWER_PATHS = (
 MODEL_KEYS = (
     "OPENAI_PRIMARY_MODEL", "OPENAI_FALLBACK_MODEL",
     "OPENAI_EMBEDDING_MODEL", "OPENAI_EMBEDDING_DIMENSIONS", "ROUTER_DOMAIN_NAMESPACE",
+    "RETRIEVAL_KEYWORD_STORE",
 )
 
 
@@ -170,6 +171,7 @@ async def _run() -> int:
         "OPENAI_EMBEDDING_MODEL": settings.openai.embedding_model,
         "OPENAI_EMBEDDING_DIMENSIONS": str(settings.openai.embedding_dimensions),
         "ROUTER_DOMAIN_NAMESPACE": settings.router.domain_namespace,
+        "RETRIEVAL_KEYWORD_STORE": settings.retrieval.keyword_store,
     }
     differ = {k: (local[k], v) for k, v in wanted.items() if local.get(k) != v}
     if differ:
