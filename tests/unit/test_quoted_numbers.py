@@ -165,3 +165,46 @@ def test_a_changed_number_is_caught(headline: dict[str, float]) -> None:
     readme = (ROOT / "README.md").read_text().replace("| **0.77** |", "| **0.80** |", 1)
     pattern = QUOTES[1][1]
     assert re.findall(pattern, readme, flags=re.MULTILINE) != [_fmt(headline["correctness"], "2")]
+
+
+# ── The landing page's hero line (6.2) ───────────────────────────────────────
+# Until 2026-11-30 it said "842 tests" and "<1 ms cache hit", unchecked, while
+# the suite had passed 1,675 and the cache figure came from a September smoke
+# test on another corpus. Each figure now has a source this file reads.
+
+HERO = "console/src/landing/Landing.tsx"
+
+
+def _hero(label: str) -> str:
+    text = (ROOT / HERO).read_text()
+    found = re.findall(rf'text-foreground">([^<]+)</b> {label}<', text)
+    assert len(found) == 1, f"{HERO}: the '{label}' figure is gone or reworded"
+    return found[0]
+
+
+def test_the_test_count_is_a_floor_the_suite_clears(request: pytest.FixtureRequest) -> None:
+    floor = int(_hero("tests").rstrip("+").replace(",", ""))
+    collected = len(request.session.items)
+    if collected < 1000:
+        pytest.skip("only a part of the suite is running; the count needs all of it")
+    assert collected >= floor, f"{HERO} claims {floor}+ tests; the suite has {collected}"
+
+
+def test_the_coverage_figure_is_the_gate_every_run_enforces() -> None:
+    gate = re.search(r"--cov-fail-under=(\d+)", (ROOT / "pyproject.toml").read_text())
+    assert gate and _hero("coverage") == f"{gate.group(1)}%+"
+
+
+def test_the_stage_count_is_the_survey_bars_stages() -> None:
+    store = (ROOT / "console/src/lib/store.ts").read_text()
+    block = store.split("export const STAGES", 1)[1].split("= [", 1)[1].split("]", 1)[0]
+    assert _hero("stages") == str(block.count("name:"))
+
+
+def test_the_release_check_figure_is_the_last_gate_record() -> None:
+    import json
+
+    record = json.loads((ROOT / "eval_data/release_gate.json").read_text())
+    questions = len(json.loads((ROOT / "eval_data/duckdb_release.json").read_text())["samples"])
+    correct = round(record["scores"]["answer_correct"] * questions)
+    assert record["passed"] and _hero("release check") == f"{correct}/{questions}"

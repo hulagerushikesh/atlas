@@ -10,6 +10,8 @@ are the DuckDB 2.0 manual, released after today's AI models were trained, so
 an answer cannot come from a model's memory. Questions about it need no key,
 within a small daily allowance; [the tour](docs/try-atlas.md) has the details.
 
+![The Atlas console: a question on the DuckDB sheet, the answer with a numbered citation on each claim, the "supported" verdict, the passages it drew on, and the time each stage took](docs/img/console.png)
+
 Measured on 16 labelled questions, 2026-11-03 ([full results](#results)):
 
 | Answers match the reference | Claims backed by a passage | Cost per question |
