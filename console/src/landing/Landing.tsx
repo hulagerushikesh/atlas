@@ -44,10 +44,11 @@ export default function Landing() {
             request after it is warm.
           </p>
           <div style={rise(320)} className="animate-rise label mt-10 flex flex-wrap gap-x-6 gap-y-1 tabular">
-            <span><b className="font-medium text-foreground">842</b> tests</span>
-            <span><b className="font-medium text-foreground">94%</b> coverage</span>
+            {/* Each figure is checked by tests/unit/test_quoted_numbers.py (6.2). */}
+            <span><b className="font-medium text-foreground">1,600+</b> tests</span>
+            <span><b className="font-medium text-foreground">90%+</b> coverage</span>
             <span><b className="font-medium text-foreground">6</b> stages</span>
-            <span><b className="font-medium text-foreground">&lt;1 ms</b> cache hit</span>
+            <span><b className="font-medium text-foreground">40/40</b> release check</span>
           </div>
         </div>
         <div style={rise(160)} className="animate-rise">

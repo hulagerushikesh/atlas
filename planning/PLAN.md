@@ -59,10 +59,12 @@ goes into maintenance and stops consuming sessions.
 
 - [ ] **6.1** A 90-second screen recording (question → answer → evidence →
       trust verdict) sits at the top of the README and on the landing page.
-- [ ] **6.2** The README's first screen is: what it is, one screenshot,
+- [x] **6.2** The README's first screen is: what it is, one screenshot,
       three measured numbers, the live link. Every number quoted in README,
       landing page and pitch is checked against one source by the test
-      suite, so they cannot drift again.
+      suite, so they cannot drift again. **Done 2026-11-30:** live-console
+      screenshot added; the landing hero line (tests, coverage, stages,
+      release check) is now checked too. The video (6.1) can replace the still later.
 - [ ] **6.3** Five outside people each ask at least two real questions in
       one visit. Counted from the server logs (free).
 - [ ] **6.4** What those visits showed is written as at most five findings,
@@ -315,6 +317,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-11-30 — 6.2 done: README screenshot; landing hero figures checked by tests (1,600+ tests, 90%+ coverage, 6 stages, 40/40). ₹0.
 - 2026-11-30 — Follow-up sent (O9). T48 built: Admin page with an Overview of sources, people, usage and spend. ₹0.
 - 2026-11-30 — T6 done: 0 of 5 testers visited; site checked working on phone and desktop; follow-up is O9. ₹0.
 - 2026-11-30 — E5.4 done: T47 live; full restore drill passed, Firestore included, nothing left behind. ₹0.
