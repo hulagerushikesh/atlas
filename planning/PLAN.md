@@ -65,10 +65,11 @@ goes into maintenance and stops consuming sessions.
       suite, so they cannot drift again. **Done 2026-11-30:** live-console
       screenshot added; the landing hero line (tests, coverage, stages,
       release check) is now checked too. The video (6.1) can replace the still later.
-- [ ] **6.3** Five outside people each ask at least two real questions in
-      one visit. Counted from the server logs (free).
-- [ ] **6.4** What those visits showed is written as at most five findings,
-      and the top one is fixed and live.
+- ~~6.3~~ Five outside people each ask at least two real questions in
+      one visit. **Dropped by the owner 2026-11-30:** the testers have no time;
+      the owner is away 3–15 Dec. Reopen if real visitors appear.
+- ~~6.4~~ What those visits showed is written as at most five findings,
+      and the top one is fixed and live. **Dropped with 6.3**; the findings below stay.
       **Findings, 2026-11-30 (T6), from the logs 27–30 Nov:**
       1. No invited person has asked a question: 0 outside questions, 0 phone
          visits (phones appear before the invite, and a test phone visit on
@@ -185,7 +186,8 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T15~~ | ~~Let visitors ask the demo sheet without a key, ₹10/day cap~~ | C + You | ≤₹10/day | **done 2026-11-14** — live; a keyless question answered with 4 citations, faithfulness 1.0, ₹0.20 | — |
 | ~~T5~~ | ~~Send the invitation in section 5 to five people — **no key needed** (T15 is live)~~ | You | ₹0 | **sent 2026-11-27** | — |
 | ~~T6~~ | ~~Read the logs 3 days after T5; write the findings~~ | C | ₹0 | **done 2026-11-30**: five findings under 6.4; 0 of 5 testers visited | 6.3 |
-| T7 | Fix the top finding: testers never opened the link, so the owner sends the follow-up (O9); Claude re-reads the logs 3 days later (**on or after 2026-12-03**) | You, then C | ₹0 | follow-up sent 2026-11-30; done when 2+ testers asked | 6.4 |
+| ~~T7~~ | ~~Fix the top finding: testers never opened the link; follow-up (O9); re-read the logs~~ | You, then C | ₹0 | **dropped 2026-11-30** with 6.3–6.4 | — |
+| T53 | Before 3 Dec (owner away 3–15 Dec): E5.3 load test (priced, approved first); owner does O2 video, O3 balance, O6 codes, E7.3 Copilot Studio; then T3, then 8.3 "maintenance" so the site runs alone | C + You | ≤₹150 | all done, or left in maintenance on 2 Dec | E5.3, 6.1, 8.1, 8.3, E7.3 |
 | ~~T8~~ | ~~Write the interview sheet~~ | C | ₹0 | **done 2026-11-13** — `learning/interview-sheet.md`, its numbers checked by tests | 7.1 |
 | ~~T9~~ | ~~Write the case study; publish on the site~~ | C + You | ₹0 | **done 2026-11-13** — `docs/case-study.md`, linked from the landing page, live since 2026-11-13 | 7.2 |
 | ~~T10~~ | ~~Write new resume bullets as text~~ | C | ₹0 | **done 2026-11-13** — `docs/resume-bullets.md`, its numbers checked by tests | 7.3 |
@@ -320,6 +322,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-11-30 — Testers dropped (6.3, 6.4, T7) by the owner; three-day plan T53 before travel 3–15 Dec. ₹0.
 - 2026-11-30 — E5.1 live; E5.2 live with a first-request cache-key bug, fixed as T52 (waits on a deploy). ≈₹0.2.
 - 2026-11-30 — T51 built: answers shared across servers through Firestore. ₹0.
 - 2026-11-30 — T50 built: keyword search in Qdrant; release gate 40/40 with it. ≈₹13.
