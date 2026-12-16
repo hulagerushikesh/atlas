@@ -158,7 +158,7 @@ Why and for whom: `docs/enterprise-product.md`. E1 design: `docs/e1-identity.md`
 **E7 Inside the assistants people use** (opened by the owner 2026-11-28; `docs/e7-mcp-server.md`).
 - [x] **E7.1** Atlas as an MCP server with personal keys; each person's assistant reads only what they can. **Built 2026-11-28** (live since T35).
 - [x] **E7.2** A real MCP client searches the live site with a personal key; Drive sharing holds. **Done 2026-11-28.**
-- [ ] **E7.3** Copilot Studio agent connected with a personal key.
+- ~~E7.3~~ Copilot Studio agent connected with a personal key. **Dropped by the owner 2026-12-16.** Never tried; reopen if a user of it asks.
 - [ ] **E7.4** OAuth sign-in, so Claude.ai and ChatGPT connectors can add Atlas (when a user asks).
 
 **E6 Quality loop**
@@ -187,7 +187,7 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T5~~ | ~~Send the invitation in section 5 to five people — **no key needed** (T15 is live)~~ | You | ₹0 | **sent 2026-11-27** | — |
 | ~~T6~~ | ~~Read the logs 3 days after T5; write the findings~~ | C | ₹0 | **done 2026-11-30**: five findings under 6.4; 0 of 5 testers visited | 6.3 |
 | ~~T7~~ | ~~Fix the top finding: testers never opened the link; follow-up (O9); re-read the logs~~ | You, then C | ₹0 | **dropped 2026-11-30** with 6.3–6.4 | — |
-| T53 | Before 3 Dec (owner away 3–15 Dec): E5.3 load test (priced, approved first); owner does O2 video, O3 balance, O6 codes, E7.3 Copilot Studio; then T3, then 8.3 "maintenance" so the site runs alone | C + You | ≤₹150 | all done, or left in maintenance on 2 Dec | E5.3, 6.1, 8.1, 8.3, E7.3 |
+| T53 | E5.3 load test (done 2026-11-30); owner does O2 video, O3 balance, O6 codes; then T3, then 8.3 "maintenance". Not finished before the trip; resumed 2026-12-16 | C + You | ≈₹20 spent | O2, O3, T3 and 8.3 done | 6.1, 8.1, 8.3 |
 | ~~T8~~ | ~~Write the interview sheet~~ | C | ₹0 | **done 2026-11-13** — `learning/interview-sheet.md`, its numbers checked by tests | 7.1 |
 | ~~T9~~ | ~~Write the case study; publish on the site~~ | C + You | ₹0 | **done 2026-11-13** — `docs/case-study.md`, linked from the landing page, live since 2026-11-13 | 7.2 |
 | ~~T10~~ | ~~Write new resume bullets as text~~ | C | ₹0 | **done 2026-11-13** — `docs/resume-bullets.md`, its numbers checked by tests | 7.3 |
@@ -322,6 +322,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-16 — Owner back: site, weekly checks and nightly backups all fine over the trip; Copilot Studio (E7.3) dropped; video is next. ₹0.
 - 2026-11-30 — E5.3 load test live: 50/s repeated questions without an error; new answers cap near 0.3/s. ≈₹20.
 - 2026-11-30 — Testers dropped (6.3, 6.4, T7) by the owner; three-day plan T53 before travel 3–15 Dec. ₹0.
 - 2026-11-30 — E5.1 live; E5.2 live with a first-request cache-key bug, fixed as T52 (waits on a deploy). ≈₹0.2.

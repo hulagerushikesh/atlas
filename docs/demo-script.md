@@ -9,16 +9,16 @@ about ₹0.20.
 1. Use a laptop-size browser window, at least **1300 pixels wide**, so the
    evidence panel is docked on the right instead of hidden in a drawer.
    Light or dark is your choice; do not switch mid-take.
-2. Open https://atlas.hulage.in/app and make sure your key is saved under
-   Settings (the gear, top right).
+2. Open https://atlas.hulage.in/app in a **private window**, without signing
+   in. No key is needed, your email stays off the screen, and the recording
+   shows what a stranger sees.
 3. **Wake the site first.** Ask any throwaway question — *not* the one below —
    and wait for the answer. The first question after a quiet spell waits
    about 15 seconds; that wait must not be in the recording.
 4. Reload the page so the answer panel is empty again.
 5. Do not ask the recorded question beforehand. A repeat inside an hour comes
    back instantly as a stored answer, and the stages will not be seen running.
-6. Hide bookmarks, other tabs and notifications. Nothing with your key on
-   screen: do not open Settings during the take.
+6. Hide bookmarks, other tabs and notifications.
 
 Record with macOS: **Cmd + Shift + 5** → "Record Selected Portion" → drag
 around the browser window → Record. Speak the lines or leave it silent and
