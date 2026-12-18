@@ -182,11 +182,12 @@ async def _run() -> int:
     runner = EvalRunner(pipeline=run_eval._build_pipeline(settings, gate.NAMESPACE),
                         metrics=metrics, concurrency=4)
     commit = gate._git("rev-parse", "HEAD").strip()
-    print(f"R1 pilot: {len(dataset.samples)} questions at {commit[:7]} (≈₹15)…")
-    result = await runner.run(dataset, PipelineConfig(name="r1-pilot",
+    name = DATASET.stem.replace("drift_", "r1-")
+    print(f"{name}: {len(dataset.samples)} questions at {commit[:7]} (≈₹15)…")
+    result = await runner.run(dataset, PipelineConfig(name=name,
                                                       description=f"commit={commit[:7]}"))
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    paths = save_report(result, output_dir=REPORTS, run_name=f"r1-pilot_{stamp}")
+    paths = save_report(result, output_dir=REPORTS, run_name=f"{name}_{stamp}")
     report = next(p for p in paths if p.suffix == ".json")
     summary = summarise(rows_from_report(json.loads(report.read_text()), _labels()))
     OUT.write_text(json.dumps({"commit": commit, "report": str(report),
@@ -200,7 +201,12 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--summarise", type=Path)
     mode.add_argument("--rescore", type=Path)
+    parser.add_argument("--repilot", action="store_true",
+                        help="use the D14 re-pilot set (registered: one re-pilot only)")
     args = parser.parse_args()
+    if args.repilot:
+        DATASET = Path("eval_data/research/drift_repilot.json")
+        OUT = Path("eval_data/research/repilot_summary.json")
     if args.summarise:
         sys.exit(_summarise(args.summarise))
     sys.exit(asyncio.run(_rescore(args.rescore) if args.rescore else _run()))

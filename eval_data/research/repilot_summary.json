@@ -1,0 +1,55 @@
+{
+ "commit": "4fc346fb3b08420179f99ecdc4c68c6aa752820d",
+ "report": "eval_data/reports/r1-repilot_20261218-211825.json",
+ "models": {
+  "OPENAI_PRIMARY_MODEL": "gemini-3.1-flash-lite",
+  "OPENAI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+  "OPENAI_EMBEDDING_MODEL": "gemini-embedding-001",
+  "OPENAI_EMBEDDING_DIMENSIONS": "1536",
+  "ROUTER_DOMAIN_NAMESPACE": "duckdb",
+  "RETRIEVAL_KEYWORD_STORE": "qdrant"
+ },
+ "n": 40,
+ "unscored": 0,
+ "wrong": 5,
+ "error": 0.125,
+ "ci95": [
+  0.05459419773541284,
+  0.26112420670238146
+ ],
+ "strata": {
+  "changed": {
+   "n": 29,
+   "wrong": 3,
+   "error": 0.10344827586206896,
+   "ci95": [
+    0.035814240381301043,
+    0.26385447247069155
+   ]
+  },
+  "unanswerable": {
+   "n": 4,
+   "wrong": 1,
+   "error": 0.25,
+   "ci95": [
+    0.045586062644636216,
+    0.6993639475573634
+   ]
+  },
+  "unchanged": {
+   "n": 7,
+   "wrong": 1,
+   "error": 0.14285714285714285,
+   "ci95": [
+    0.02567895594897479,
+    0.51313450331903
+   ]
+  }
+ },
+ "reweighted_error_exploratory": 0.137807881773399,
+ "band": [
+  0.15,
+  0.35
+ ],
+ "decision": "too easy: add harder items or the cheaper model (S2), re-pilot once"
+}

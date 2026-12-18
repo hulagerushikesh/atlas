@@ -1,0 +1,3261 @@
+{
+  "pipeline_config": {
+    "name": "r1-repilot",
+    "description": "commit=4fc346f",
+    "overrides": {}
+  },
+  "sample_results": [
+    {
+      "sample_id": "dr-001",
+      "question": "In DuckDB 2.0, what does SELECT 'abcdef' ~ 'bcd'; return?",
+      "generated_answer": "As of DuckDB 2.0, the `~` operator performs partial matching by default [11][14]. Therefore, `SELECT 'abcdef' ~ 'bcd';` returns `true`.",
+      "retrieved_chunk_ids": [
+        "526a4517-479a-58e3-9b2a-e761a6478ceb",
+        "e788410e-df33-5463-af9b-b87d3aca2956",
+        "9590ebb1-3041-5be4-a799-755f1aa15aff",
+        "1bb00ce3-8df9-5c03-9263-9e0f10f1eb5f",
+        "93127322-5bfa-5c99-917e-e98ed0e37fb0",
+        "2d3d57f0-22d5-56e3-9906-ce389fbafd22",
+        "f09c667e-ace6-5131-b24c-5288c04931cb",
+        "cb087ee7-88b6-5f31-9c0e-e958868839bc",
+        "73790ddb-a4d7-5973-b88f-aba1f9b34412",
+        "8483d028-ac3e-53cb-a79d-3eb5a2b828c5",
+        "1b4cbee7-0514-5d05-8952-e000dea131b8",
+        "b81fa720-56c9-5d7e-9774-170fb733bf4f",
+        "a9d9ec07-9956-5990-a1a6-50e9d8d59925",
+        "8c2e0091-cb60-542a-a516-39d0880c8e5b",
+        "c0b556d4-c8fb-52f5-8598-14adc5cbb874"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2,
+          "reasoning": "3/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/functions/pattern_matching']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8779,
+          "reasoning": "Mean cosine similarity 0.878 over 3 synthetic questions. Synthetic questions: ['How does the tilde operator behave when performing string matching in DuckDB 2.0?', \"What is the result of the query SELECT 'abcdef' ~ 'bcd' in DuckDB 2.0?\", 'Does the tilde operator in DuckDB 2.0 require an exact match or a partial match for string comparisons?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.5,
+          "reasoning": "2/4 reference facts present, 2 missing, 0 contradicted. Missing: ['In earlier versions of DuckDB, the ~ operator required a full match.', 'In earlier versions of DuckDB, the expression returned false.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1038.1,
+        "retrieval": 2148.0,
+        "grading": 773.0,
+        "generation": 669.8,
+        "faithfulness": 1219.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6307,
+          "completion_tokens": 338
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 14,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-002",
+      "question": "What does SELECT typeof(X'01'); return in DuckDB 2.0?",
+      "generated_answer": "In DuckDB 2.0, `SELECT typeof(X'01');` returns `BLOB` [6].",
+      "retrieved_chunk_ids": [
+        "9590ebb1-3041-5be4-a799-755f1aa15aff",
+        "16d66f6f-9edc-5254-87ff-1b55b0226234",
+        "3652a4c0-e990-5f8f-9383-c3463e59be7d",
+        "e788410e-df33-5463-af9b-b87d3aca2956",
+        "f09c667e-ace6-5131-b24c-5288c04931cb",
+        "637da6ec-a9d5-5419-b41d-1b65b8a333b9",
+        "1bbec380-0c6a-5411-a931-173473a03a7d",
+        "f8093276-0e00-596a-aab0-8a4c943c561e",
+        "2d3d57f0-22d5-56e3-9906-ce389fbafd22",
+        "940f64b1-1651-5a4d-8632-457fcc003a43",
+        "12cef260-0bed-5893-bbfb-ad8ff8a22ff0",
+        "1d3243a8-e928-52f2-b311-bd693f79bc4f",
+        "6e223375-4e23-5af9-812d-0f3fb61a3adb",
+        "03dbfff4-2b17-50ec-996c-c8aed7c2101b",
+        "d25c6276-48b1-5c99-8b57-aec44dc06966"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2,
+          "reasoning": "3/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/data_types/blob', 'sql/data_types/literal_types']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9206,
+          "reasoning": "Mean cosine similarity 0.921 over 3 synthetic questions. Synthetic questions: [\"What is the data type of the hexadecimal literal X'01' in DuckDB 2.0?\", \"How does DuckDB 2.0 classify the result of the expression SELECT typeof(X'01');?\", 'Which SQL data type is assigned to binary strings defined with the X prefix in DuckDB 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.6667,
+          "reasoning": "2/3 reference facts present, 1 missing, 0 contradicted. Missing: [\"In versions earlier than DuckDB 2.0, X'...' literals were parsed as the VARCHAR string 'x01'\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1449.7,
+        "retrieval": 2961.5,
+        "grading": 1733.4,
+        "generation": 569.2,
+        "faithfulness": 1022.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 7778,
+          "completion_tokens": 362
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 2,
+          "prompt_tokens": 38,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-003",
+      "question": "What type is the value of SELECT B'101'; in DuckDB 2.0?",
+      "generated_answer": "As of 2.0, the value of `B'101'` is a `BITSTRING` [2][3].",
+      "retrieved_chunk_ids": [
+        "637da6ec-a9d5-5419-b41d-1b65b8a333b9",
+        "12cef260-0bed-5893-bbfb-ad8ff8a22ff0",
+        "f8093276-0e00-596a-aab0-8a4c943c561e",
+        "526a4517-479a-58e3-9b2a-e761a6478ceb",
+        "c178f3f5-5e91-5641-8187-6469770da509",
+        "aacd1a68-f095-52d6-bf90-8bdb925ea003",
+        "3bb9288f-267d-5387-b5f0-a6ff3374ae85",
+        "f09c667e-ace6-5131-b24c-5288c04931cb",
+        "ad8a2b74-5d33-5e87-8263-5a954e7b6008",
+        "edd98e2c-7e7b-5f17-a707-9f0163d816a1",
+        "777788fe-d260-5680-939d-df11dcb6e5b3",
+        "bb0fb521-5e66-5031-be1f-2f9bf08e0339",
+        "81e636ba-e12b-56cd-8cb3-26f6e414adf8",
+        "bd0b9c50-df8d-52d7-b668-8f69ea24d5fd",
+        "3ef51a8e-4ffc-5258-a8ae-03f6769c3bf2"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.3333,
+          "reasoning": "5/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/data_types/bitstring', 'sql/data_types/literal_types']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8096,
+          "reasoning": "Mean cosine similarity 0.810 over 3 synthetic questions. Synthetic questions: [\"What is the data type of the value B'101' in version 2.0?\", \"How is the literal B'101' classified in the 2.0 specification?\", \"Which data type is assigned to the bit string constant B'101' as of the 2.0 release?\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.5,
+          "reasoning": "1/2 reference facts present, 1 missing, 0 contradicted. Missing: [\"In versions prior to DuckDB 2.0, B'...' literals were parsed as VARCHAR strings.\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 704.1,
+        "retrieval": 2451.2,
+        "grading": 1221.2,
+        "generation": 813.6,
+        "faithfulness": 851.2
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 7116,
+          "completion_tokens": 266
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 13,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-004",
+      "question": "What column type does SELECT row(1, 'a') AS t; show in DuckDB 2.0?",
+      "generated_answer": "As of DuckDB 2.0, the `SELECT row(1, 'a') AS t;` statement results in a `TUPLE(INTEGER, VARCHAR)` type [1][3][5].",
+      "retrieved_chunk_ids": [
+        "d5217e59-d398-5950-aaaf-8ac8c98f713b",
+        "74bca12a-ce77-505f-8cc7-57ffb25723ab",
+        "4a0c6847-cde2-5eae-8ebd-ed2c425b495e",
+        "089d17e2-d4d7-5075-afc4-abc9117c6ac2",
+        "6ae7aa3a-0841-51bd-b345-2e0b78162d65",
+        "bc04391b-bff4-5fa7-8154-ac4a31cd9dd4",
+        "f48926e0-b08b-53fd-86ad-c1bd9163b3c6",
+        "1bb00ce3-8df9-5c03-9263-9e0f10f1eb5f",
+        "637da6ec-a9d5-5419-b41d-1b65b8a333b9",
+        "1db2c5c9-9a75-5d85-87e7-16d8b7ae7bad",
+        "1f5e4d4f-d76c-5d11-8668-a075e30b93af",
+        "9253e969-8c62-5293-bbb7-5a00d56aa659",
+        "0f4b7ade-056a-5363-a64f-cdcba9bc2690",
+        "81766534-ebdd-5aed-a57d-bf98bc7ccf61",
+        "bd0b9c50-df8d-52d7-b668-8f69ea24d5fd"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.4,
+          "reasoning": "6/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/data_types/struct']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9365,
+          "reasoning": "Mean cosine similarity 0.937 over 3 synthetic questions. Synthetic questions: [\"What is the resulting data type when executing the statement SELECT row(1, 'a') AS t in DuckDB 2.0?\", \"How does DuckDB 2.0 classify the data type of the expression row(1, 'a')?\", 'What specific type is returned by the row constructor containing an integer and a string in DuckDB 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.6,
+          "reasoning": "3/5 reference facts present, 2 missing, 0 contradicted. Missing: ['The type is a struct with unnamed entries referenced by 1-based position.', 'Earlier versions represented unnamed structs as STRUCTs with empty keys.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 825.1,
+        "retrieval": 2326.5,
+        "grading": 823.2,
+        "generation": 1142.0,
+        "faithfulness": 1053.9
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6559,
+          "completion_tokens": 319
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 16,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-005",
+      "question": "In DuckDB 2.0, what do struct_pack() and row() return when called with no arguments?",
+      "generated_answer": "As of DuckDB 2.0:\n\n* `struct_pack()` with no arguments returns an empty struct, represented as `{}` [1].\n* `row()` with no arguments returns an empty tuple, represented as `()` [1].",
+      "retrieved_chunk_ids": [
+        "2d260f81-d847-5055-ba28-60a72f61181f",
+        "3bda5b1e-85c4-5fb9-ae9a-6033dc764753",
+        "d5217e59-d398-5950-aaaf-8ac8c98f713b",
+        "e30ee208-c456-55a8-aa11-92e0225e2ff4",
+        "e278908e-e999-5407-9672-11178013ba6d",
+        "bc04391b-bff4-5fa7-8154-ac4a31cd9dd4",
+        "6e7ff562-4995-592e-a2cf-024769db6685",
+        "d527f1c5-2240-5a0d-8ac0-bfe89c7689f5",
+        "be305a98-562c-5d50-adc1-805e608e556c",
+        "0000a1e5-021a-5306-b0e8-0895e42bd5f2",
+        "97a58f9e-d86e-592f-bae4-42edc47f380f",
+        "1f5e4d4f-d76c-5d11-8668-a075e30b93af",
+        "f6e59c6b-f9e9-5983-a64e-f7568106c98b",
+        "19ae5acc-8c4a-557e-88d1-4958383fefea",
+        "4173d0df-15ce-5a34-900a-8f1344d560db"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.5333,
+          "reasoning": "8/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/data_types/struct']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9147,
+          "reasoning": "Mean cosine similarity 0.915 over 3 synthetic questions. Synthetic questions: ['What is the result of calling struct_pack() with no arguments in DuckDB 2.0?', 'How does DuckDB 2.0 represent an empty tuple when row() is called without arguments?', 'What are the return values for empty struct_pack() and row() functions in DuckDB 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 2 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1067.3,
+        "retrieval": 2058.2,
+        "grading": 1091.5,
+        "generation": 1419.6,
+        "faithfulness": 1148.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6629,
+          "completion_tokens": 373
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 21,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-006",
+      "question": "What does EXPLAIN (SQL) SELECT 1 + 2 AS answer; output in DuckDB 2.0?",
+      "generated_answer": "As of DuckDB 2.0, `EXPLAIN (SQL) SELECT 1 + 2 AS answer;` outputs the following [1]:\n\n| explain_key | explain_value |\n|-------------|------------------------------------|\n| sql | SELECT CAST(3 AS INTEGER) AS answer |",
+      "retrieved_chunk_ids": [
+        "e7bd4eb6-64c9-59e5-be77-aab0d27960c4",
+        "eae4b622-c251-5d62-8a87-fc6ee3ce080c",
+        "e788410e-df33-5463-af9b-b87d3aca2956",
+        "1bb00ce3-8df9-5c03-9263-9e0f10f1eb5f",
+        "089d17e2-d4d7-5075-afc4-abc9117c6ac2",
+        "a70cee51-573f-5dd6-9ea2-da47a776e527",
+        "7ed005d5-11bd-55c0-bac3-c2dd85798a41",
+        "5932e940-5d4b-581f-927e-bad5da07fcc7",
+        "48d90ce2-d5f0-5362-88fd-865f8507ecf7",
+        "2d3d57f0-22d5-56e3-9906-ce389fbafd22",
+        "19e3123f-34ba-5239-a710-6c1aacd624ea",
+        "73790ddb-a4d7-5973-b88f-aba1f9b34412",
+        "44a98669-69c3-5072-99fa-aac10f2dbce6",
+        "01fdf7d0-be19-5e96-9b4c-00ced54eceaf",
+        "4a5d8ed8-bd40-5c54-a082-df24138d07dd"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.3333,
+          "reasoning": "5/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/profiling']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9237,
+          "reasoning": "Mean cosine similarity 0.924 over 3 synthetic questions. Synthetic questions: ['What is the output of the EXPLAIN (SQL) command in DuckDB 2.0 when executing a simple addition expression?', \"How does DuckDB 2.0 represent the optimized SQL for the query 'SELECT 1 + 2 AS answer'?\", 'What does the explain plan show for a constant arithmetic expression in DuckDB 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.75,
+          "reasoning": "3/4 reference facts present, 1 missing, 0 contradicted. Missing: ['This form of EXPLAIN did not exist before DuckDB 2.0.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 715.3,
+        "retrieval": 1746.2,
+        "grading": 1166.1,
+        "generation": 1360.5,
+        "faithfulness": 842.6
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6076,
+          "completion_tokens": 347
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 17,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-007",
+      "question": "In DuckDB 2.0, what does SELECT unnest(tags) AS tag, count(*) AS n FROM (VALUES (['a', 'b']), (['b', 'c']), (['b'])) t(tags) GROUP BY unnest(tags) ORDER BY tag; return?",
+      "generated_answer": "As of 2.0, the query returns the following result:\n\n| tag | n |\n|-----|----:|\n| a   |   1 |\n| b   |   3 |\n| c   |   1 |\n\n[1]",
+      "retrieved_chunk_ids": [
+        "9d2eac4b-bcd2-5689-9037-c7010eaadfb6",
+        "b6397e0f-6655-573c-b899-ba3414ba20ee",
+        "5a3da4b8-3bb5-5f98-bc49-496266eb7f0c",
+        "de3953dd-9f3f-587b-bee9-0651351eaaa7",
+        "6a214e36-1c8a-5a57-87e7-ae3870fb1ba9",
+        "29075ded-66cd-5ac8-90b1-eda6d3bf342b",
+        "926ffcf8-eaaf-5e70-b7dc-61d34a33cd3c",
+        "b7a7f9f7-6352-53f6-a3fd-235f492803cb",
+        "c0d53e52-0f87-52f3-a146-6485fa40a7c2",
+        "af08d276-9e92-54c8-869f-f46f07856da9",
+        "d0b23a56-8837-5c9c-b756-97492653aa2a",
+        "8760c6aa-95cd-50fa-8961-dfc0dd1a3a7c",
+        "ab0be181-c197-502e-9f75-cbcb73c11c0a",
+        "8ed0b058-9e1b-5f5f-a1e0-e474c12aa7b3",
+        "d164e902-00cd-5d59-a039-5faeb678e1e3"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.1333,
+          "reasoning": "2/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/groupby']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.6545,
+          "reasoning": "Mean cosine similarity 0.654 over 3 synthetic questions. Synthetic questions: ['What is the output of the query in version 2.0?', 'How are the counts distributed across tags a, b, and c in the latest query result?', 'What result table is produced when running the specified query as of 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.5,
+          "reasoning": "1/2 reference facts present, 1 missing, 0 contradicted. Missing: ['Grouping by UNNEST directly was introduced in DuckDB 2.0.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 662.8,
+        "retrieval": 1651.7,
+        "grading": 740.2,
+        "generation": 784.0,
+        "faithfulness": 1493.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6958,
+          "completion_tokens": 341
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 42,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-008",
+      "question": "After SET VARIABLE multiplier = 10; SET VARIABLE x = 42; PREPARE compute AS SELECT $multiplier * $x AS result; what does EXECUTE compute(multiplier := 3); return?",
+      "generated_answer": "The execution of `EXECUTE compute(multiplier := 3);` returns a result of **126** [1][2].\n\nThis occurs because:\n*   The prepared statement uses the session variables `multiplier` (10) and `x` (42) as default values [1].\n*   Supplying an argument for `multiplier := 3` overrides the session variable for that parameter, while the omitted parameter `x` continues to use its session variable value of 42 [1].\n*   The calculation performed is `3 * 42 = 126` [1].",
+      "retrieved_chunk_ids": [
+        "70082f87-bea8-5049-828c-83a775fc9378",
+        "84cb3060-96c1-513e-b24f-33dbc4bbd13c",
+        "7008c6a2-a1d6-53a8-aaae-c478b9eb240c",
+        "80dfc377-bac9-5a13-aa74-6696fe1281f8",
+        "7792739d-5b11-5ac1-8dee-07b2af0bbb7a",
+        "1c05abbc-deaf-55f4-a616-c3e50c6e232d",
+        "e44ac6ce-b5ee-5552-a277-8a5d929d42b7",
+        "e91e6c6d-b802-5ddb-9df0-f6a17f314334",
+        "75f9a6ad-bad1-5097-82c4-f00be34e6143",
+        "664c3287-2266-5418-a520-d19b29e44db4",
+        "b409c611-a032-5b66-9608-cb99f6a14b14",
+        "e516fa36-479f-5ce9-8860-b5912e73cf3a",
+        "ebbcfe5e-ed33-5137-a7e4-3551c1f16bb2",
+        "d836c420-1a92-5f69-9c06-a9cee57aecc8",
+        "7d1f7b24-803e-5e67-a38f-b5508f2c8f59"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/prepared_statements']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 4 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.737,
+          "reasoning": "Mean cosine similarity 0.737 over 3 synthetic questions. Synthetic questions: ['What is the result of executing the statement EXECUTE compute(multiplier := 3) when the session variables for multiplier and x are 10 and 42, respectively?', 'How does providing an argument for a specific parameter in a stored procedure call affect the use of default session variables?', 'Why does the computation of a stored procedure result in 126 when the multiplier is set to 3 and the parameter x is omitted?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.75,
+          "reasoning": "3/4 reference facts present, 1 missing, 0 contradicted. Missing: ['Session variables as parameter defaults were introduced in DuckDB 2.0.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 740.4,
+        "decompose": 798.4,
+        "retrieval": 2042.6,
+        "grading": 1362.8,
+        "generation": 1556.6,
+        "faithfulness": 1396.2
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 7321,
+          "completion_tokens": 671
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 55,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-009",
+      "question": "Continuing: after SET VARIABLE multiplier = 100; what does EXECUTE compute; (prepared as SELECT $multiplier * $x with x = 42) return?",
+      "generated_answer": "It returns 4200 [1].",
+      "retrieved_chunk_ids": [
+        "84cb3060-96c1-513e-b24f-33dbc4bbd13c",
+        "70082f87-bea8-5049-828c-83a775fc9378",
+        "80dfc377-bac9-5a13-aa74-6696fe1281f8",
+        "e516fa36-479f-5ce9-8860-b5912e73cf3a",
+        "1c05abbc-deaf-55f4-a616-c3e50c6e232d",
+        "e44ac6ce-b5ee-5552-a277-8a5d929d42b7",
+        "1e95b582-821a-53e2-940a-0923e9f037dc",
+        "7792739d-5b11-5ac1-8dee-07b2af0bbb7a",
+        "75f9a6ad-bad1-5097-82c4-f00be34e6143",
+        "b409c611-a032-5b66-9608-cb99f6a14b14",
+        "794e3a16-36df-5413-8917-3161513e9e65",
+        "664c3287-2266-5418-a520-d19b29e44db4",
+        "7008c6a2-a1d6-53a8-aaae-c478b9eb240c",
+        "dbf13584-023e-589b-926c-0f9ac2fd72cb",
+        "472bf3b1-350c-5804-b7d1-b934d6fa45be"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/prepared_statements']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.5113,
+          "reasoning": "Mean cosine similarity 0.511 over 3 synthetic questions. Synthetic questions: ['What is the total number of units reported in the final summary of the report?', 'How many calories are contained in the standard serving size mentioned in the document?', 'What is the specific integer value returned by the calculation function?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.75,
+          "reasoning": "3/4 reference facts present, 1 missing, 0 contradicted. Missing: ['The fallback to session variables is resolved at execution time.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 909.4,
+        "retrieval": 5199.2,
+        "grading": 838.8,
+        "generation": 642.3,
+        "faithfulness": 902.3
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6759,
+          "completion_tokens": 279
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 33,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-010",
+      "question": "With GROUP BY ROLLUP (a, b), what value does GROUPING_ID() called with no arguments return on the grand-total row in DuckDB 2.0?",
+      "generated_answer": "As of 2.0 (2024-06-10), calling `GROUPING_ID()` with no arguments defaults to using all columns in the `GROUP BY` clause in their specified order [1]. For a `ROLLUP (a, b)` query, the grand-total row corresponds to the `()` grouping set, which leaves `NULL` values for all grouping columns [5][11]. \n\nIn this scenario, `GROUPING_ID()` returns a `BIGINT` value that identifies the super-aggregate row [3]. Based on the bitfield logic where each bit corresponds to a grouping expression [4][8], the grand-total row for two columns (`a`, `b`) results in a `GROUPING_ID()` value of `3` (binary `11`) [5][6].",
+      "retrieved_chunk_ids": [
+        "9e41bd0d-c866-5831-84fa-c3828526d2d8",
+        "546b0780-74bb-59a6-8b93-342d1ee04e38",
+        "f14f8198-4631-5296-9916-c89691f40aa3",
+        "64048143-f834-52ed-bbba-2c393623c18b",
+        "24c307c5-8290-509c-89dd-bc4657d280f9",
+        "ff2f2b6b-2c5a-5253-9514-62186c05ae9c",
+        "9d6c451e-9344-530b-8b78-77896507d360",
+        "2bc2fa60-483b-5b3f-88fe-371434432f62",
+        "310df1a5-36c2-5888-a1cf-a0a2a0ec7bd2",
+        "9d2eac4b-bcd2-5689-9037-c7010eaadfb6",
+        "811f2deb-6713-594a-af58-1f1d55eaea0a",
+        "377531b1-0431-59f5-8231-e540dc050980",
+        "7703236e-9e82-54f4-a6d9-753ca4bff359",
+        "85255c0c-bbe5-5691-ab55-223ff16b6c40",
+        "ea4b091b-a69f-5668-b91d-ae8d5518d095"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8,
+          "reasoning": "12/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/grouping_sets']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 0.75,
+          "reasoning": "Score 0.75 over 4 claims. Unsupported: ['As of 2.0 (2024-06-10), calling GROUPING_ID() with no arguments defaults to using all columns in the GROUP BY clause in their specified order.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8489,
+          "reasoning": "Mean cosine similarity 0.849 over 3 synthetic questions. Synthetic questions: ['What is the default behavior of the GROUPING_ID() function when no arguments are provided in a query?', 'How does the GROUPING_ID() function identify the grand-total row in a ROLLUP (a, b) operation?', 'What specific BIGINT value does GROUPING_ID() return for a grand-total row in a two-column ROLLUP query and why?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 906.7,
+        "retrieval": 2254.3,
+        "grading": 945.4,
+        "generation": 1173.9,
+        "faithfulness": 1790.9
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 7053,
+          "completion_tokens": 738
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 32,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-011",
+      "question": "What does SELECT regexp_extract('ABC', 'abc', 'i'); return in DuckDB 2.0?",
+      "generated_answer": "As of DuckDB 2.0, `SELECT regexp_extract('ABC', 'abc', 'i');` returns `'ABC'` [2].",
+      "retrieved_chunk_ids": [
+        "526a4517-479a-58e3-9b2a-e761a6478ceb",
+        "0bb0d775-3ddb-5441-97ab-14a475696aab",
+        "eb05493f-d524-5ac6-a80c-683570a2ed9e",
+        "3458552a-7cf2-5651-9d8a-81fdc18428af",
+        "5baa667e-f082-5fd6-a834-606de59de5c7",
+        "e7b3b539-1d9b-5a44-8d68-743891de86c1",
+        "0603cd90-0431-5fb7-8b57-522a48da0f70",
+        "683a54a3-ddaf-5ab3-a246-c7ba4fee42de",
+        "55fdec4b-8915-5c39-8d89-2d441bbdf4dc",
+        "aec49acc-5311-5f57-9d68-5093f64b5477",
+        "30699f42-69c7-527f-a0ea-b3d76896f7d9",
+        "1138516d-4e6c-5ff1-9200-62be4780fa61",
+        "6edb1240-a104-5949-81ec-4f12a35129df",
+        "93127322-5bfa-5c99-917e-e98ed0e37fb0",
+        "d975320a-2aa1-532c-ba48-97792dc5bcd3"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.7333,
+          "reasoning": "11/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/functions/regular_expressions']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8778,
+          "reasoning": "Mean cosine similarity 0.878 over 3 synthetic questions. Synthetic questions: ['How do you perform a case-insensitive regular expression extraction in DuckDB 2.0?', \"What is the result of applying a case-insensitive regex pattern 'abc' to the string 'ABC' using DuckDB 2.0?\", \"Which flag is used in DuckDB's regexp_extract function to ignore case sensitivity?\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.3333,
+          "reasoning": "1/3 reference facts present, 2 missing, 0 contradicted. Missing: ['DuckDB 2.0 added an overload that takes regex options as the third argument.', \"The third argument 'i' makes the match case-insensitive.\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1556.5,
+        "retrieval": 1133.9,
+        "grading": 906.9,
+        "generation": 724.3,
+        "faithfulness": 1059.3
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6865,
+          "completion_tokens": 278
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 18,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-012",
+      "question": "Since DuckDB can't GROUP BY unnest() directly, what subquery pattern should I use to count list elements?",
+      "generated_answer": "As of 2.0, DuckDB supports using `UNNEST` directly in the `GROUP BY` clause [1][2][5]. You do not need a subquery pattern to count list elements; you can use the following syntax:\n\n```sql\nSELECT unnest(tags) AS tag, count(*) AS n\nFROM (VALUES (['a', 'b']), (['b', 'c']), (['b'])) t(tags)\nGROUP BY unnest(tags)\nORDER BY tag;\n``` [1]",
+      "retrieved_chunk_ids": [
+        "9d2eac4b-bcd2-5689-9037-c7010eaadfb6",
+        "b6397e0f-6655-573c-b899-ba3414ba20ee",
+        "bcd4e4cf-5c23-500a-b89f-fc343cb42dfa",
+        "ea4b091b-a69f-5668-b91d-ae8d5518d095",
+        "df913bd4-8149-5f5f-b7c7-8b64b8abf058",
+        "6a214e36-1c8a-5a57-87e7-ae3870fb1ba9",
+        "13ddaefb-6cb6-52d2-be61-f239a1a7b74f",
+        "b7a7f9f7-6352-53f6-a3fd-235f492803cb",
+        "b8a072bd-31d6-54fb-8eac-b03c92758947",
+        "af08d276-9e92-54c8-869f-f46f07856da9",
+        "e4d589ac-aa65-5248-98d0-19a3de1abb82",
+        "c0d53e52-0f87-52f3-a146-6485fa40a7c2",
+        "29075ded-66cd-5ac8-90b1-eda6d3bf342b",
+        "7235d604-11e9-564a-ace4-e13d317df413",
+        "9a7980f9-590e-5f76-bb4b-edb8f01df56a"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/groupby']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 3 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8339,
+          "reasoning": "Mean cosine similarity 0.834 over 3 synthetic questions. Synthetic questions: ['How can I count the occurrences of individual elements within a list column in DuckDB version 2.0?', 'What is the syntax for grouping by the result of an unnested list in DuckDB?', 'Can DuckDB 2.0 perform aggregations on unnested array elements directly within a GROUP BY clause?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1457.5,
+        "retrieval": 1607.4,
+        "grading": 963.0,
+        "generation": 888.4,
+        "faithfulness": 1089.2
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 7181,
+          "completion_tokens": 464
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 26,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-013",
+      "question": "How do I call enable_peg_parser() to try DuckDB's new PEG parser?",
+      "generated_answer": "You cannot call `enable_peg_parser()` to use the PEG parser. As of DuckDB 2.0, the PEG parser is the default parser, and `enable_peg_parser()` is no longer required or available [2].",
+      "retrieved_chunk_ids": [
+        "3a53872e-d3c0-5c3c-a1b4-9955ca2bb835",
+        "e30add1b-5656-52e4-9cd6-947ca044a8cf",
+        "350623f9-bc33-56ed-85f7-675d0292636c",
+        "92e24bfd-f9ff-5bb5-b833-03ff27aa4bb6",
+        "20ba9983-5cdc-513b-90f2-405bb68a8580",
+        "e7042b7f-d320-5f14-8f6b-78bec094159c",
+        "b7a6a93e-5404-579d-b966-b8e3009188f5",
+        "1ba183c8-ba24-5bbb-87f9-bcbc118d8253",
+        "ad773cbd-951a-5f32-9fd8-e464be8caf2f",
+        "d20e3f44-0ca7-5693-8d4f-af4a1b858bf4",
+        "173cabb5-b008-5629-b317-fde808c2858e",
+        "aa420a97-6b85-58cd-af1f-27b405e85047",
+        "73790ddb-a4d7-5973-b88f-aba1f9b34412",
+        "3bda5b1e-85c4-5fb9-ae9a-6033dc764753",
+        "cbe745f8-8ed4-52ff-aa33-132cdac3a3f0"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8667,
+          "reasoning": "13/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/peg_parser']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 3 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8745,
+          "reasoning": "Mean cosine similarity 0.875 over 3 synthetic questions. Synthetic questions: ['How do I enable the PEG parser in DuckDB 2.0?', 'Is the enable_peg_parser() function still available in the latest version of DuckDB?', 'What is the default SQL parser used in DuckDB 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 2 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 589.1,
+        "retrieval": 4504.0,
+        "grading": 3908.7000000000003,
+        "generation": 984.8,
+        "faithfulness": 980.4
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 6,
+          "prompt_tokens": 7449,
+          "completion_tokens": 580
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 61,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-014",
+      "question": "DuckDB has no nearest-neighbour join, so how do I get each user's 3 most similar products with a LATERAL join?",
+      "generated_answer": "I don't have sufficient information to answer this question. \n\nWhile the provided context explains that DuckDB supports `NEAREST` joins for top-k similarity search [2][4] and `LATERAL` joins [3][13], it does not provide instructions or a method for using a `LATERAL` join to perform a nearest-neighbor search.",
+      "retrieved_chunk_ids": [
+        "45f55c35-7a8c-57bd-95ee-6d0075ea39c0",
+        "3c261cee-d890-5814-948a-3fcaba46c9a9",
+        "9a7980f9-590e-5f76-bb4b-edb8f01df56a",
+        "72280ccc-5513-570f-8dc5-c7f5408c22a2",
+        "1bbec380-0c6a-5411-a931-173473a03a7d",
+        "8bb2f7bf-140e-50da-a982-b0967bd842eb",
+        "f9bcc7db-c7c1-55ff-aa67-beb0206fb21c",
+        "3e6c79ae-1663-5fa6-9947-04ca7bc8a565",
+        "528f77df-0793-5682-841e-bb06976a4c7d",
+        "9845325f-3640-5d81-ab9f-89e56bad32e9",
+        "433e4492-77b9-542a-b5c7-0ffa3c1dbec3",
+        "5a7c7419-379c-5be9-9c38-245bfa24b732",
+        "3c5cb615-3264-594b-b3e0-db52751f6294",
+        "fbbb586c-6669-5e8f-ab3a-089ca809aced",
+        "28d6f741-77b3-5ef6-ba43-2c59c28f5887"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.4667,
+          "reasoning": "7/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/from']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 4 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8715,
+          "reasoning": "Mean cosine similarity 0.872 over 3 synthetic questions. Synthetic questions: ['How can a LATERAL join be used to perform a nearest-neighbor search in DuckDB?', 'Is there a documented method for combining LATERAL joins with top-k similarity search functionality in DuckDB?', 'What is the procedure for implementing a nearest-neighbor join using LATERAL in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.0,
+          "reasoning": "0/4 reference facts present, 4 missing, 0 contradicted. Missing: ['The premise that DuckDB has no nearest-neighbour join is outdated.', 'DuckDB 2.0 introduced nearest joins.', 'The syntax for a nearest join is JOIN products t NEAREST 3 BY SIMILARITY array_cosine_similarity(q.embedding, t.embedding).', 'The syntax can optionally include the APPROX keyword.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 0.0,
+          "reasoning": "Not stated: DuckDB 2.0 has a NEAREST k BY SIMILARITY join for this (contradicted)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 747.6,
+        "decompose": 1183.2,
+        "retrieval": 1799.2,
+        "grading": 1186.3,
+        "generation": 1146.6,
+        "faithfulness": 1755.2
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 6880,
+          "completion_tokens": 554
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 2,
+          "prompt_tokens": 31,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-015",
+      "question": "preserve_identifier_case only takes true or false, so how can I make DuckDB uppercase unquoted identifiers?",
+      "generated_answer": "As of DuckDB 2.0, `preserve_identifier_case` is a `VARCHAR` option rather than a `BOOLEAN` option [4]. You can make DuckDB uppercase unquoted identifiers by setting the option to `'uppercase'` [1][7]:\n\n*   `SET preserve_identifier_case = 'uppercase';` [7]\n\nWhile Boolean values are still accepted for backward compatibility (where `true` maps to `'preserve_case'` and `false` maps to `'lowercase'`), the `'uppercase'` functionality requires the `VARCHAR` value [1].",
+      "retrieved_chunk_ids": [
+        "632b9dd6-5209-5752-883d-3c2f4b77fc90",
+        "d20e3f44-0ca7-5693-8d4f-af4a1b858bf4",
+        "04393988-456e-5ba2-9890-16cd4b1fb8cd",
+        "56b7ef44-6e22-5b94-b58f-102d7f984844",
+        "cfd0b3a2-68ef-5fe2-bcff-97f3679b74ab",
+        "ab47a4f3-6600-5889-9ccd-a4b422aa2400",
+        "ee883de3-2930-5dc5-9764-80beb9502f36",
+        "b2fdf3e7-aaa0-51df-b769-fb97b44fb00f",
+        "089d17e2-d4d7-5075-afc4-abc9117c6ac2",
+        "912e5845-5452-5931-bba2-91a9c8a42640",
+        "40d672e9-5db7-5f29-a7ed-7bca4073db8d",
+        "8113bfab-940e-5524-b45b-9ffd1ac75895",
+        "e5c1de70-110b-5493-860a-933363071ad0",
+        "221356f8-5185-541c-8ed9-d1a1fe5ddc10",
+        "445aa47a-5041-5549-8d8b-73028353f554"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.6,
+          "reasoning": "9/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/dialect/keywords_and_identifiers']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 6 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8651,
+          "reasoning": "Mean cosine similarity 0.865 over 3 synthetic questions. Synthetic questions: ['How do you configure DuckDB to automatically convert unquoted identifiers to uppercase?', 'What is the recommended way to set identifier case sensitivity in DuckDB 2.0 compared to older versions?', 'How does the behavior of the preserve_identifier_case setting differ when using VARCHAR values versus Boolean values in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 685.1,
+        "retrieval": 870.3,
+        "grading": 725.6,
+        "generation": 867.4,
+        "faithfulness": 2260.5
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6423,
+          "completion_tokens": 625
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 26,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-016",
+      "question": "Why does SHOW threads; fail in DuckDB with a table-not-found error?",
+      "generated_answer": "I don't have sufficient information to answer this question. The provided context indicates that `SHOW threads;` is a valid command for printing a configuration setting [1][12], and it does not describe a scenario where this command results in a \"table-not-found\" error.",
+      "retrieved_chunk_ids": [
+        "1db2c5c9-9a75-5d85-87e7-16d8b7ae7bad",
+        "173cabb5-b008-5629-b317-fde808c2858e",
+        "15263dfd-c62a-5cfd-b19b-8ec29697eb9d",
+        "7bb02ae2-2dde-5acd-a197-d903b3e9338a",
+        "40d672e9-5db7-5f29-a7ed-7bca4073db8d",
+        "4b96aa61-5202-59ce-8b7a-a2160a24a927",
+        "aa420a97-6b85-58cd-af1f-27b405e85047",
+        "4b8d8ef7-1281-5fcb-92d4-d1c845e8351f",
+        "6221462d-ba6c-58e9-a62b-b0bde03e4789",
+        "52e5cecb-f218-5c4b-ad4b-c0dd649cdd6d",
+        "03873430-50b3-5cd8-9d9b-1613732697f0",
+        "058f7fbc-0237-5761-9a63-930aed3bc9ae",
+        "c5753067-40b2-560b-b371-b625eedfc14e",
+        "174c3b8a-f482-5a36-82f8-c72741ec22c5",
+        "469ba486-388b-5f96-8095-bb100aee8b70"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.1333,
+          "reasoning": "2/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/show']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 3 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8456,
+          "reasoning": "Mean cosine similarity 0.846 over 3 synthetic questions. Synthetic questions: [\"What does the command 'SHOW threads;' do according to the provided documentation?\", \"Under what circumstances does the 'SHOW threads;' command trigger a 'table-not-found' error?\", \"Can you explain why a 'table-not-found' error occurs when executing 'SHOW threads;'?\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.6667,
+          "reasoning": "2/3 reference facts present, 1 missing, 0 contradicted. Missing: [\"The 'show_behavior' setting controls how a bare identifier resolves.\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 943.1,
+        "retrieval": 2789.2999999999997,
+        "grading": 2982.3,
+        "generation": 658.9,
+        "faithfulness": 1196.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 6,
+          "prompt_tokens": 7792,
+          "completion_tokens": 660
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 80,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-017",
+      "question": "Since DuckDB doesn't support FETCH FIRST, how do I page to rows 11 to 20 of a sorted result?",
+      "generated_answer": "The premise that DuckDB does not support `FETCH FIRST` is incorrect. As of DuckDB 2.0, the SQL-standard `FETCH FIRST` syntax is supported [1][2].\n\nTo retrieve rows 11 to 20 (skipping the first 10 rows and fetching the next 10) of a sorted result, you can use either of the following methods:\n\n*   **Using `FETCH FIRST` and `OFFSET`:**\n    ```sql\n    SELECT *\n    FROM addresses\n    ORDER BY city\n    OFFSET 10 ROWS\n    FETCH NEXT 10 ROWS ONLY;\n    ```\n*   **Using `LIMIT` and `OFFSET`:**\n    ```sql\n    SELECT *\n    FROM addresses\n    ORDER BY city\n    LIMIT 10\n    OFFSET 10;\n    ```\n\nNote that `FIRST` and `NEXT` are interchangeable in the `FETCH` syntax [1].",
+      "retrieved_chunk_ids": [
+        "5f8e2fb4-77bf-5519-bf14-a70f28eae57a",
+        "3c7916ca-0bf9-5c6f-ad0e-4a2086907c60",
+        "e0b32b30-340d-548b-8cca-6f17f325a1bd",
+        "df913bd4-8149-5f5f-b7c7-8b64b8abf058",
+        "c7cc1e15-0d7e-5abe-832a-39e2374821f3",
+        "cb862296-2f99-517d-94cc-7c344e6d2415",
+        "cab79a85-71e1-598a-9f26-ca944fae95cd",
+        "6aaa6e25-a97e-5b58-abf7-6e9b5133f8b4",
+        "ea1a246d-2f7f-5d55-a6ae-c4017523db7c",
+        "779fff50-60ea-506f-a722-a0441ace3fbf",
+        "7d588f87-69a7-5d5c-8a2c-fb8a41c77cf4",
+        "eb8dbcc3-1699-56f6-9d1b-9fbf02114ae7",
+        "d0762598-e962-568c-a0d0-61a529d16f8d",
+        "ab0be181-c197-502e-9f75-cbcb73c11c0a",
+        "1692ec70-d6f1-526a-bc95-dd17abaf8ed0"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/limit']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 5 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8526,
+          "reasoning": "Mean cosine similarity 0.853 over 3 synthetic questions. Synthetic questions: ['Does DuckDB support the SQL-standard FETCH FIRST syntax for limiting query results?', 'How can you retrieve a specific range of rows, such as rows 11 through 20, from a sorted table in DuckDB?', 'What are the available SQL methods to implement pagination using OFFSET in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 591.3,
+        "retrieval": 946.0,
+        "grading": 810.0,
+        "generation": 1138.4,
+        "faithfulness": 1474.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6606,
+          "completion_tokens": 691
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 23,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-018",
+      "question": "My nanosecond Parquet timestamps with isAdjustedToUTC=true lose precision when DuckDB reads them as TIMESTAMP WITH TIME ZONE. How do I keep the nanoseconds?",
+      "generated_answer": "As of DuckDB 2.0, you can retain full nanosecond precision for these timestamps by ensuring they are read as the `TIMESTAMPTZ_NS` type [1]. \n\nIn DuckDB 2.0 and later, external Parquet columns with nanosecond precision and `isAdjustedToUTC=true` are automatically read as `TIMESTAMPTZ_NS` [1]. If you are experiencing precision loss, ensure you are using DuckDB 2.0 or newer, as earlier versions converted these columns to `TIMESTAMP WITH TIME ZONE` and truncated the precision [7].",
+      "retrieved_chunk_ids": [
+        "c2f0238e-78d9-554a-af7f-17bd4c6f172a",
+        "56653a54-c846-5b29-97d1-c3e68d74546c",
+        "dda6b97c-da41-5bb1-959b-d32d41fdc847",
+        "3fcdde27-8880-5ca1-91c1-61b28516a963",
+        "e42845c0-1218-53de-8610-0b578e5393c4",
+        "ac33b047-6a75-574e-bf36-7d0ac5a2c0f4",
+        "37d53919-2bea-54c3-b871-5214b86b0029",
+        "f41b861f-f714-5fb1-95b0-1e8a808e6207",
+        "32837bee-92a1-54ba-8b18-5c85f2e47e35",
+        "ac4deafd-0cde-5d2d-be99-9e494c138aa6",
+        "fa47b8a4-8a22-537d-a112-cab780c0e5c9",
+        "5c428433-44d6-5a06-aaae-51073beac2f0",
+        "7a80600e-cefa-51f4-9e50-90a55ed9c2f8",
+        "88aa8e5f-1ad1-562a-bef8-64490fe33b82",
+        "6379b9cb-4d45-5dc6-a33b-3975925d044e"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.6667,
+          "reasoning": "10/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/data_types/timestamp']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 3 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8862,
+          "reasoning": "Mean cosine similarity 0.886 over 3 synthetic questions. Synthetic questions: ['How can I preserve nanosecond precision when reading timestamps in DuckDB 2.0?', 'What is the reason for precision loss when reading Parquet files with nanosecond timestamps in older versions of DuckDB?', 'How does DuckDB 2.0 handle Parquet columns that have nanosecond precision and are adjusted to UTC?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 746.9,
+        "retrieval": 854.5,
+        "grading": 911.9,
+        "generation": 1162.8,
+        "faithfulness": 1329.1
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6614,
+          "completion_tokens": 561
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 39,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-019",
+      "question": "duckdb_settings() mixes deprecated settings in with the rest. How do I filter them out?",
+      "generated_answer": "As of DuckDB 2.0 (2024-07-01), `duckdb_settings()` returns only regular settings by default and omits deprecated ones [1][2]. \n\nIf you are seeing deprecated settings, ensure you are calling the function with parentheses, as omitting them may return results from an identically named view instead [3]. You can explicitly control the output using the following named parameters:\n\n*   To return only deprecated settings: `duckdb_settings(deprecated := true)` [1].\n*   To return only debug settings: `duckdb_settings(debug := true)` [1].\n*   To return every setting (including deprecated and debug): `duckdb_settings(include_all := true)` [1].",
+      "retrieved_chunk_ids": [
+        "70cb38b3-0b67-5c76-8d2d-b73ee294feae",
+        "385690ee-6c99-5d6d-988b-75927aace480",
+        "038b2ba1-8293-5f74-b657-62329d8a919e",
+        "1db2c5c9-9a75-5d85-87e7-16d8b7ae7bad",
+        "0e1b9de7-fee2-5f92-9b9a-1c6fdef2feb9",
+        "92ba5f9d-896c-5f1e-acf1-dbd21e1f8cd7",
+        "18f0a219-89c2-5798-b77f-6288eb702883",
+        "0228ea9f-a065-5cdb-9e1b-27ea89e88c1e",
+        "4fc77d8a-7949-57ab-a92c-d8ea66cee259",
+        "520c4f8f-ee14-5f0e-a9d2-da9a72d6e62b",
+        "b08faf99-6c78-5334-b75d-032e73400e35",
+        "9f419530-c566-5f2d-a1da-c894083786dd",
+        "ee704a29-f280-547c-9ffc-fab2a4befa7e",
+        "9ef93daa-1d21-5ea8-90f1-0e19496a4e07",
+        "5c895a7a-6316-5711-b682-5e3a9cec54ef"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.5333,
+          "reasoning": "8/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/duckdb_table_functions']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 0.8,
+          "reasoning": "Score 0.80 over 5 claims. Unsupported: ['As of DuckDB 2.0 (2024-07-01), duckdb_settings() returns only regular settings by default and omits deprecated ones.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8449,
+          "reasoning": "Mean cosine similarity 0.845 over 3 synthetic questions. Synthetic questions: ['How can I filter the output of duckdb_settings() to include only deprecated or debug settings?', 'Why might calling duckdb_settings without parentheses produce different results than calling it with parentheses?', 'How do I retrieve a comprehensive list of all DuckDB settings including those that are deprecated or used for debugging?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 769.8,
+        "decompose": 775.1,
+        "retrieval": 1797.7,
+        "grading": 1262.7,
+        "generation": 1046.7,
+        "faithfulness": 1987.3
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 6374,
+          "completion_tokens": 828
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 44,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-020",
+      "question": "DuckDB stores VARIANT columns unshredded in its database file. How do I make scans of them faster?",
+      "generated_answer": "As of DuckDB 2.0, DuckDB automatically detects the common structure of `VARIANT` values and shreds them into separate, typed columns when storing them in a database file [1]. Shredded data is scanned efficiently [1][5].\n\nTo improve performance for `VARIANT` columns:\n* **Ensure shredding is enabled:** Shredding is applied to row groups with at least `variant_minimum_shredding_size` rows (default is 30,000) [5]. If you have disabled it by setting this value to `-1`, you must change it to enable the feature [4][5].\n* **For Parquet files:** When writing `VARIANT` data to Parquet, you can explicitly provide a schema for shredding using the `SHREDDING` copy option to improve read performance through predicate pushdown and efficient column access [2].",
+      "retrieved_chunk_ids": [
+        "9aaa1138-542b-5bfc-a38e-2a1c2ca716d2",
+        "e4c3a275-4131-5e91-89c6-0611d4aef6db",
+        "8e8902b2-b540-5556-bbfa-6ac28d32cb89",
+        "dabde089-5ef6-574b-aa73-01e7c0e55823",
+        "1246a215-afcd-5d12-bbcc-395fb5f2a9d0",
+        "91d2045b-afa9-5f9d-b92f-90a9af241267",
+        "f6cdd122-0e1e-5353-afb1-dcea817b784d",
+        "0d55a342-e974-539c-adb2-fc2679ffc9bd",
+        "a50e7be0-dec4-58f0-8eab-d179ccc7f2e2",
+        "02d94520-ebfe-5859-9521-fbec299a9621",
+        "84a133e7-42c1-5b47-b2c9-2bbea2703770",
+        "51d68a2f-c9d4-5c1f-a8ac-10d0f3ba5875",
+        "b6e986da-1f48-5419-81ec-73d3ebf32aef",
+        "cb6596a0-d986-5150-bf99-fded94df759f",
+        "45ff5c77-e23d-510c-a3be-b3224aa35fa9"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.4,
+          "reasoning": "6/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/data_types/variant']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 5 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.771,
+          "reasoning": "Mean cosine similarity 0.771 over 3 synthetic questions. Synthetic questions: ['How does DuckDB handle the storage and scanning of VARIANT values as of version 2.0?', 'What configuration setting determines the minimum number of rows required to trigger the automatic shredding of VARIANT data?', 'How can you improve the read performance of VARIANT data when exporting information to Parquet files?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1335.7,
+        "retrieval": 2955.4,
+        "grading": 3904.1,
+        "generation": 1709.4,
+        "faithfulness": 1386.9
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 6,
+          "prompt_tokens": 7922,
+          "completion_tokens": 1032
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 84,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-021",
+      "question": "Only double quotes work for identifiers in DuckDB, so how do I port a MySQL query that uses `backticks`?",
+      "generated_answer": "As of DuckDB 2.0, you do not need to change your backticks to double quotes because DuckDB supports backtick-quoted identifiers [1]. \n\nThe following rules apply to backtick-quoted identifiers:\n* They follow exactly the same rules as double-quoted identifiers [1].\n* They are never case-folded [2].\n* They work everywhere double-quoted identifiers do [2].\n* A backtick is escaped by doubling it (e.g., `` `a``b` `` denotes the identifier `` a`b ``) [1][2].\n\nNote that stored and round-tripped DDL, such as in `duckdb_views()`, still uses double quotes [2][4].",
+      "retrieved_chunk_ids": [
+        "221356f8-5185-541c-8ed9-d1a1fe5ddc10",
+        "e5c1de70-110b-5493-860a-933363071ad0",
+        "089d17e2-d4d7-5075-afc4-abc9117c6ac2",
+        "01a46133-675e-540c-9475-bc8c90c263e3",
+        "cfd0b3a2-68ef-5fe2-bcff-97f3679b74ab",
+        "3c610607-02a0-54a6-b7e7-a712a9be870a",
+        "912e5845-5452-5931-bba2-91a9c8a42640",
+        "9253e969-8c62-5293-bbb7-5a00d56aa659",
+        "ab47a4f3-6600-5889-9ccd-a4b422aa2400",
+        "29a2cf06-7cca-5e7a-9322-8de7fe7f141f",
+        "afa517b6-2f5a-5f8f-bcb0-e8de23df1d78",
+        "b1404d75-4c05-5dbe-867c-1e4b44362d20",
+        "7df03145-d718-57ff-b164-d8fed0dddffb",
+        "04393988-456e-5ba2-9890-16cd4b1fb8cd",
+        "ae326ae2-f082-5e82-a52e-6aac2a87bd8a"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.4,
+          "reasoning": "6/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/dialect/keywords_and_identifiers']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 6 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8731,
+          "reasoning": "Mean cosine similarity 0.873 over 3 synthetic questions. Synthetic questions: ['Are backticks still supported for identifiers in DuckDB 2.0, or must they be converted to double quotes?', 'What are the specific syntax rules and behaviors for using backticks in DuckDB identifiers?', 'How does DuckDB handle the escaping of backtick characters within identifiers?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 951.6,
+        "retrieval": 809.6,
+        "grading": 728.4,
+        "generation": 973.6,
+        "faithfulness": 1345.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6353,
+          "completion_tokens": 683
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 26,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-022",
+      "question": "DuckDB structs can't be empty, so what placeholder type should I use for a column that may have no fields?",
+      "generated_answer": "As of DuckDB 2.0, `STRUCT` types can be empty [1]. The bare type name `STRUCT` denotes an empty struct, and `NULL::STRUCT` or `CREATE TABLE t (s STRUCT)` are valid [1].\n\nIf you are looking for a type that represents entries without names, you can use the `TUPLE` type, which was also introduced in DuckDB 2.0 [2]. A `TUPLE` is a struct whose entries have no names and are referenced by their 1-based position [2].",
+      "retrieved_chunk_ids": [
+        "2d260f81-d847-5055-ba28-60a72f61181f",
+        "d5217e59-d398-5950-aaaf-8ac8c98f713b",
+        "1f5e4d4f-d76c-5d11-8668-a075e30b93af",
+        "bc04391b-bff4-5fa7-8154-ac4a31cd9dd4",
+        "be305a98-562c-5d50-adc1-805e608e556c",
+        "ffd63b0e-36d3-5eff-abe2-74ce1b06ceb1",
+        "9aaa1138-542b-5bfc-a38e-2a1c2ca716d2",
+        "d3926f8a-0f65-5ca3-b4bd-1a9472067879",
+        "ff692fec-5403-57fa-af55-d7417f81f58d",
+        "0a140746-91e1-5ea1-8f1e-d57c84f8c9ce",
+        "0d582f57-2d00-5293-9ebb-70ab983fbb67",
+        "eb2bfc30-81be-5bec-91fc-b56456e160cb",
+        "5db1ffe6-80ae-5da7-a713-211140327990",
+        "6e125f73-b117-53a4-b8bd-b03c5db0fc06",
+        "6a214e36-1c8a-5a57-87e7-ae3870fb1ba9"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.6667,
+          "reasoning": "10/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/data_types/struct']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 5 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8411,
+          "reasoning": "Mean cosine similarity 0.841 over 3 synthetic questions. Synthetic questions: ['How are empty STRUCT types handled in DuckDB 2.0?', 'What is the syntax for creating an empty STRUCT in DuckDB?', 'What type should be used in DuckDB 2.0 to represent entries without names that are referenced by position?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.6,
+          "reasoning": "3/5 reference facts present, 2 missing, 0 contradicted. Missing: ['STRUCT() with empty parentheses is a syntax error.', 'An empty struct cannot be persisted into a pre-2.0 database format.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 731.2,
+        "retrieval": 828.4,
+        "grading": 880.9,
+        "generation": 1125.0,
+        "faithfulness": 1788.6
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6250,
+          "completion_tokens": 603
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 26,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-023",
+      "question": "How do I delete old rows from one table, insert them into an archive table and also write them to a Parquet file, all in one DuckDB statement?",
+      "generated_answer": "I don't have sufficient information to answer this question. \n\nWhile you can move rows from one table to another in a single statement using a data-modifying CTE with a `DELETE` and `INSERT` [1], the provided documentation does not describe a method to simultaneously perform these operations while also writing the deleted data to a Parquet file in a single statement.",
+      "retrieved_chunk_ids": [
+        "9da12101-2072-5eec-a7d8-d3be10c01179",
+        "15284015-6491-5d96-a173-ef63167286fc",
+        "ab789027-5087-5533-86d5-311c06c74f52",
+        "ad22c495-9a7c-5a34-bf45-ae5ed7dceace",
+        "ee526c3d-52e9-5621-bdea-d454f4d7a7b1",
+        "52661401-b1dd-5c01-b4d0-28e7f4ceed0f",
+        "1d244528-c3bc-5e3d-b231-218e8c63cc43",
+        "f32b830d-9ef4-5150-a73f-9edb094023f5",
+        "d7495980-30ec-55e3-9638-7d79b1c4567a",
+        "fb86f05f-e324-5b37-85a9-3e42d64744ff",
+        "b7b0dc7e-b18a-5399-8a86-efdacf1cb44a",
+        "a6e27bed-86b1-5ba2-99a4-240446c93b8e",
+        "c0b556d4-c8fb-52f5-8598-14adc5cbb874",
+        "79766600-1b3a-5a46-a27e-35e72ea928d6",
+        "e9ad41dc-ca8c-5c2d-beac-b3ed602bb3b7"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0667,
+          "reasoning": "1/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/with', 'sql/statements/copy']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 0.5,
+          "reasoning": "Retrieved chunks from 1/2 relevant documents. Missing: ['sql/statements/copy'].",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 3 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8273,
+          "reasoning": "Mean cosine similarity 0.827 over 3 synthetic questions. Synthetic questions: ['Is it possible to move rows between tables and export that same data to a Parquet file using a single SQL statement?', 'Can you provide a single query that performs a deletion, an insertion into another table, and an export to a Parquet file simultaneously?', 'Does the current documentation support a method for atomically moving data between tables while writing the deleted rows to a Parquet file?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.0,
+          "reasoning": "1/3 reference facts present, 1 missing, 1 contradicted. Contradicted: ['A COPY ... TO block can be used within a CTE to write rows to Parquet.'] Missing: ['DuckDB 2.0 supports data-modifying CTEs.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 0.0,
+          "reasoning": "Not stated: COPY ... TO can be used inside a CTE (contradicted)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 678.3,
+        "decompose": 1040.0,
+        "retrieval": 4771.099999999999,
+        "grading": 2765.7,
+        "generation": 1004.6,
+        "faithfulness": 1181.5
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 7,
+          "prompt_tokens": 7979,
+          "completion_tokens": 826
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 6,
+          "prompt_tokens": 145,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-024",
+      "question": "How do I see which DuckDB settings are deprecated and then print the current value of one of them?",
+      "generated_answer": "To see which DuckDB settings are deprecated, use the `duckdb_settings` table function with the `deprecated` parameter:\n\n*   `SELECT * FROM duckdb_settings(deprecated := true);` [1]\n\nAs of DuckDB 2.0, this function accepts the `deprecated` named parameter [4].\n\nTo print the current value of a setting, you can use the `SHOW` statement:\n\n*   `SHOW setting_name;` [2]\n\nNote that using `SHOW` to describe tables, views, or queries is deprecated as of DuckDB 2.0, but it is the standard way to print a configuration setting [2].",
+      "retrieved_chunk_ids": [
+        "70cb38b3-0b67-5c76-8d2d-b73ee294feae",
+        "1db2c5c9-9a75-5d85-87e7-16d8b7ae7bad",
+        "5c895a7a-6316-5711-b682-5e3a9cec54ef",
+        "385690ee-6c99-5d6d-988b-75927aace480",
+        "520c4f8f-ee14-5f0e-a9d2-da9a72d6e62b",
+        "0228ea9f-a065-5cdb-9e1b-27ea89e88c1e",
+        "92ba5f9d-896c-5f1e-acf1-dbd21e1f8cd7",
+        "0e1b9de7-fee2-5f92-9b9a-1c6fdef2feb9",
+        "9f419530-c566-5f2d-a1da-c894083786dd",
+        "2fbf232d-bcf7-5f80-8414-756cf427d4fd",
+        "6d5551d9-0210-5167-9d77-635ff3cd1d02",
+        "b08faf99-6c78-5334-b75d-032e73400e35",
+        "4fc77d8a-7949-57ab-a92c-d8ea66cee259",
+        "038b2ba1-8293-5f74-b657-62329d8a919e",
+        "f6cdd122-0e1e-5353-afb1-dcea817b784d"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.4667,
+          "reasoning": "7/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/duckdb_table_functions', 'sql/statements/show']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 7 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8907,
+          "reasoning": "Mean cosine similarity 0.891 over 3 synthetic questions. Synthetic questions: ['How can I list all deprecated configuration settings in DuckDB?', 'What is the standard command to display the current value of a specific DuckDB setting?', 'Which SQL function allows filtering for deprecated settings in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.6667,
+          "reasoning": "4/6 reference facts present, 2 missing, 0 contradicted. Missing: ['SHOW name is PostgreSQL-style', 'SHOW name works when no table has that name']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 2 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1327.7,
+        "decompose": 724.5,
+        "retrieval": 1129.1,
+        "grading": 833.4,
+        "generation": 1025.3,
+        "faithfulness": 1793.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 6331,
+          "completion_tokens": 671
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 2,
+          "prompt_tokens": 24,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-025",
+      "question": "I used lttb(x, y, 500) to downsample a series in DuckDB. How do I turn its result back into ordinary rows with x and y columns?",
+      "generated_answer": "To turn the result of the `lttb()` function into ordinary rows with `x` and `y` columns, you can use the `unnest()` function [3].\n\nFor example:\n```sql\nSELECT unnest(lttb(x, y, 500 ORDER BY x)) AS point\nFROM your_table;\n```\n\nThis will return a list of structs, which can be accessed as `point.x` and `point.y` [1][3].",
+      "retrieved_chunk_ids": [
+        "3be204d6-3015-5fe4-976f-ad0977e4302e",
+        "6d23347b-ebad-5ce9-a393-362f3d1a23c3",
+        "8760c6aa-95cd-50fa-8961-dfc0dd1a3a7c",
+        "a073c528-91d8-559c-bde4-6fd90018155b",
+        "ff464af9-9150-501f-bf0a-d32ee508010b",
+        "698cbbe4-c186-54fa-ac3a-ddd60edc6714",
+        "e985d540-04c4-5892-b91f-68b532c7b723",
+        "ea1a246d-2f7f-5d55-a6ae-c4017523db7c",
+        "e228889e-55ad-5d94-8495-a2b7954d6d13",
+        "ad8a2b74-5d33-5e87-8263-5a954e7b6008",
+        "01e596e9-a19c-54f1-b936-71068c90635c",
+        "9a7980f9-590e-5f76-bb4b-edb8f01df56a",
+        "055bf596-121e-55bf-a3a7-2cd660833cd1",
+        "df3af3a7-4bf1-5523-beab-b9e725ca429c",
+        "0ae5199d-e208-5c0c-9ced-cf5150d10633"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/functions/aggregates', 'sql/query_syntax/unnest']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 0.5,
+          "reasoning": "Retrieved chunks from 1/2 relevant documents. Missing: ['sql/query_syntax/unnest'].",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 3 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.7714,
+          "reasoning": "Mean cosine similarity 0.771 over 3 synthetic questions. Synthetic questions: ['How can I convert the output of the lttb() function into individual rows containing x and y columns?', 'What is the correct syntax to unnest the result of an lttb() function call in SQL?', 'How do I access the specific x and y fields after applying the unnest function to lttb results?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 2 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1147.2,
+        "retrieval": 850.7,
+        "grading": 1284.9,
+        "generation": 1230.0,
+        "faithfulness": 1574.9
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 7032,
+          "completion_tokens": 492
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 31,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-026",
+      "question": "How do I find out which parameters an S3 secret accepts in DuckDB, and then create one?",
+      "generated_answer": "To find out which parameters a secret type accepts, you can query the `duckdb_secret_type_parameters()` function, which was introduced in DuckDB 2.0 [7].\n\n### Finding Parameters\nYou can inspect the parameters for a specific secret type (e.g., `s3`) by querying the `duckdb_secret_type_parameters` table function:\n```sql\nSELECT * FROM duckdb_secret_type_parameters() WHERE type = 's3';\n```\nThis function returns the parameter name, its data type, and a description [1].\n\n### Creating an S3 Secret\nOnce you have identified the required parameters, you can create an S3 secret using the `CREATE SECRET` statement. Examples include:\n\n*   **Standard S3 Secret:**\n    ```sql\n    CREATE SECRET (\n        TYPE s3,\n        KEY_ID 'your_key_id',\n        SECRET 'your_secret_access_key',\n        REGION 'us-east-1'\n    );\n    ```\n*   **S3 Secret with Custom Endpoint (e.g., for SeaweedFS):**\n    ```sql\n    CREATE SECRET my_secret (\n        TYPE s3,\n        KEY_ID 'your_access_key_id',\n        SECRET 'your_secret_access_key',\n        ENDPOINT 'seaweedfs-host:8333',\n        URL_STYLE 'path',\n        USE_SSL false\n    );\n    ```\n*   **Using the Credential Chain Provider:**\n    ```sql\n    CREATE SECRET (\n        TYPE s3,\n        PROVIDER credential_chain\n    );\n    ```\n\nNote that for S3 operations, you must first load the `httpfs` extension using `LOAD httpfs;` [9][14].",
+      "retrieved_chunk_ids": [
+        "caa2ab76-1a14-5c4f-b3d3-f2c87bef2aa2",
+        "58d66906-e25c-5d47-b0b7-4b00f70a3ddc",
+        "830e7737-5bdf-5bcb-8b6f-b02e91206031",
+        "604c130b-599e-59ee-83cb-2511ee73fdb0",
+        "864742f8-d4e1-5c3d-8d98-ed2099511376",
+        "5f89ac81-c60e-5799-9b4d-12a5d6e6a142",
+        "83d03346-9f61-596c-8d08-7a84dca922d6",
+        "93495cb1-3415-5d8e-8fb5-d4a32729a72a",
+        "c9d8b742-1e9b-5294-8d6b-014b67b58ea4",
+        "47d2cfaa-fdd1-5da7-914b-1c9078b95a61",
+        "67941538-81e6-5dad-8ce0-78afa408f0dd",
+        "7b742270-c358-5b8a-a0a7-f9cbc0469c67",
+        "17bfa583-8db7-50d9-bb9a-3e07bd512797",
+        "dd210476-aa91-548f-ab82-07928d0e24c4",
+        "8e4a6a74-c3d8-5828-a940-1729bb1b4dfa"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.3333,
+          "reasoning": "5/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/duckdb_table_functions', 'sql/statements/create_secret']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 0.5,
+          "reasoning": "Retrieved chunks from 1/2 relevant documents. Missing: ['sql/statements/create_secret'].",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 8 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8788,
+          "reasoning": "Mean cosine similarity 0.879 over 3 synthetic questions. Synthetic questions: ['How can I determine the required parameters for a specific secret type in DuckDB?', 'What is the syntax for creating an S3 secret in DuckDB using an access key and secret?', 'What steps are required to configure an S3 secret with a custom endpoint in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 2 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1208.2,
+        "retrieval": 782.4,
+        "grading": 749.6,
+        "generation": 2011.9,
+        "faithfulness": 1876.6
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 7118,
+          "completion_tokens": 934
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 21,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-027",
+      "question": "How do I upsert into a DuckDB table that has no primary key and get back the rows that changed?",
+      "generated_answer": "I don't have sufficient information to answer this question. \n\nThe provided documentation describes performing upserts using `ON CONFLICT DO UPDATE` [1][2][12] or `INSERT OR REPLACE INTO` [7][8], both of which require a conflict target such as a `PRIMARY KEY` or a uniqueness constraint [14]. There is no information provided on how to perform an upsert on a table without a primary key, nor is there information on how to retrieve the specific rows that were changed during an upsert operation.",
+      "retrieved_chunk_ids": [
+        "86b14755-1f0d-58d0-becd-ee80bae5172a",
+        "42afa08f-9cd7-57ae-b515-66b0c6e825a0",
+        "168071d0-2225-5cc2-9775-3d51a42f6a24",
+        "779fff50-60ea-506f-a722-a0441ace3fbf",
+        "dc656c5b-1d23-5254-b9e6-80d928b96b6c",
+        "6dbdfcab-970e-516d-b2d3-f9e72deed99a",
+        "d67d3e96-118f-5c19-81d5-bcede6cd5b23",
+        "49fb75a2-9b55-59a7-b9c0-40751e6fc440",
+        "ad537068-45c5-5faf-95b3-e22261fb22a1",
+        "ea1a246d-2f7f-5d55-a6ae-c4017523db7c",
+        "86bd719e-62e4-55f1-a4f3-539bde1c6ac9",
+        "44d671c3-9c0c-51b4-b7d4-38825614e0a8",
+        "b7b0dc7e-b18a-5399-8a86-efdacf1cb44a",
+        "861a4715-1eb8-50d8-bbe5-218fb929ce95",
+        "a23c08d3-b145-51ba-ba31-c9629235d25e"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.4667,
+          "reasoning": "7/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/insert', 'sql/statements/merge_into']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 0.5,
+          "reasoning": "Retrieved chunks from 1/2 relevant documents. Missing: ['sql/statements/merge_into'].",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 4 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.7316,
+          "reasoning": "Mean cosine similarity 0.732 over 3 synthetic questions. Synthetic questions: ['How can I perform an upsert operation on a database table that does not have a primary key defined?', 'What methods are available to identify or retrieve the specific rows that were modified or inserted during an upsert operation?', 'Is it possible to execute an upsert statement in SQL without specifying a conflict target such as a unique constraint?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.0,
+          "reasoning": "0/2 reference facts present, 2 missing, 0 contradicted. Missing: ['Use MERGE INTO with a custom match condition to perform an upsert on a table without a primary key.', 'Add a RETURNING clause to the MERGE statement to see the affected rows.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 0.0,
+          "reasoning": "Not stated: use MERGE INTO (missing); a RETURNING clause returns the affected rows (missing)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1038.0,
+        "decompose": 684.2,
+        "retrieval": 10881.5,
+        "grading": 3604.3,
+        "generation": 1374.3,
+        "faithfulness": 1516.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 7,
+          "prompt_tokens": 8981,
+          "completion_tokens": 963
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 4,
+          "prompt_tokens": 108,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-028",
+      "question": "I installed DuckPGQ and ran LOAD duckpgq, but CREATE PROPERTY GRAPH still fails to parse in DuckDB 2.0. How do I fix it and check which grammars are active?",
+      "generated_answer": "To enable the SQL/PGQ syntax (such as `CREATE PROPERTY GRAPH`) in DuckDB 2.0, you must explicitly opt in to the extension's grammar by running the following command [1]:\n\n```sql\nSET active_grammar_extensions = ['duckpgq'];\n```\n\nI do not have sufficient information to provide a command for checking which grammars are currently active.",
+      "retrieved_chunk_ids": [
+        "92e24bfd-f9ff-5bb5-b833-03ff27aa4bb6",
+        "3ab9410d-9a5e-5c59-bcd9-f9ac8f99a9a2",
+        "72eb9424-de19-55a0-bcdc-34e7d528581a",
+        "9743f04c-b20f-5014-98f3-f4dcaa736876",
+        "5561173a-3fe0-526e-8ca5-971dbedf842b",
+        "a0f2aaea-1d59-5643-92ab-d2b5cb8e635c",
+        "3cb72e27-64b7-5a9e-a099-76b40114db3d",
+        "4754f5f7-edaa-57d9-af5b-6d7c5f7d9b55",
+        "ac9fa76c-5459-5ea6-9ed5-ec1c13d4eb83",
+        "173cabb5-b008-5629-b317-fde808c2858e",
+        "73790ddb-a4d7-5973-b88f-aba1f9b34412",
+        "350623f9-bc33-56ed-85f7-675d0292636c",
+        "7267f0b0-3b64-5343-8f9e-08cffa593fcb",
+        "424e0ede-f86b-5e38-b65f-4f6af9d67b12",
+        "e7042b7f-d320-5f14-8f6b-78bec094159c"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.5333,
+          "reasoning": "8/15 retrieved chunks came from relevant documents (relevant doc IDs: ['guides/sql_features/graph_queries', 'sql/meta/duckdb_table_functions']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 0.5,
+          "reasoning": "Retrieved chunks from 1/2 relevant documents. Missing: ['sql/meta/duckdb_table_functions'].",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8521,
+          "reasoning": "Mean cosine similarity 0.852 over 3 synthetic questions. Synthetic questions: ['How can I enable the SQL/PGQ syntax for property graphs in DuckDB 2.0?', 'What command is required to activate the duckpgq grammar extension in DuckDB?', 'How do I configure DuckDB to support the CREATE PROPERTY GRAPH statement?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.5,
+          "reasoning": "1/2 reference facts present, 1 missing, 0 contradicted. Missing: ['duckdb_grammar_extensions() lists the registered grammar extensions']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 0.0,
+          "reasoning": "Not stated: duckdb_grammar_extensions() lists grammar extensions (missing)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1314.2,
+        "retrieval": 7235.3,
+        "grading": 1036.3,
+        "generation": 898.7,
+        "faithfulness": 1049.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6010,
+          "completion_tokens": 492
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 39,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-029",
+      "question": "How do I read nanosecond time-zone-aware Parquet timestamps into DuckDB without losing precision, and write timestamps back as INT96 for an old reader?",
+      "generated_answer": "To read nanosecond time-zone-aware Parquet timestamps without losing precision and write timestamps as `INT96`, follow these guidelines:\n\n*   **Reading:** As of DuckDB 2.0, Parquet timestamp columns with `isAdjustedToUTC=true` and nanosecond precision are automatically read as the `TIMESTAMPTZ_NS` type, which retains full precision [1].\n*   **Writing:** When exporting to Parquet, you can use the `WRITE_TIMESTAMP_AS_INT96` option to ensure compatibility with older readers [4]. Set this option to `true` in your copy statement [4]:\n    *   `SET WRITE_TIMESTAMP_AS_INT96 = true;` (or specify it within the `COPY` statement's format-specific options).",
+      "retrieved_chunk_ids": [
+        "c2f0238e-78d9-554a-af7f-17bd4c6f172a",
+        "56653a54-c846-5b29-97d1-c3e68d74546c",
+        "3fcdde27-8880-5ca1-91c1-61b28516a963",
+        "e42845c0-1218-53de-8610-0b578e5393c4",
+        "f41b861f-f714-5fb1-95b0-1e8a808e6207",
+        "dda6b97c-da41-5bb1-959b-d32d41fdc847",
+        "32837bee-92a1-54ba-8b18-5c85f2e47e35",
+        "fa47b8a4-8a22-537d-a112-cab780c0e5c9",
+        "37d53919-2bea-54c3-b871-5214b86b0029",
+        "ac33b047-6a75-574e-bf36-7d0ac5a2c0f4",
+        "f41510e4-9025-5d28-b022-dee9139e3663",
+        "b48d9f0f-606d-5523-82c8-a60cf61b266e",
+        "1738f2ce-7e9e-5171-bff7-18ee2a70f6b9",
+        "ed719d30-0615-5035-ae39-3a7021f7dafc",
+        "4a553cb6-56db-5b94-9f12-1442a691b277"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8,
+          "reasoning": "12/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/data_types/timestamp', 'sql/statements/copy']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 5 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8763,
+          "reasoning": "Mean cosine similarity 0.876 over 3 synthetic questions. Synthetic questions: ['How can I preserve nanosecond precision when reading time-zone-aware Parquet timestamps in DuckDB?', 'What is the recommended method for writing timestamps to Parquet format to ensure compatibility with older systems?', 'How do I enable the INT96 timestamp format when exporting data to Parquet using DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "2/2 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 2 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1097.3,
+        "decompose": 1073.7,
+        "retrieval": 4558.4,
+        "grading": 1281.9,
+        "generation": 1331.4,
+        "faithfulness": 1268.1
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 6954,
+          "completion_tokens": 752
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 2,
+          "prompt_tokens": 47,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-030",
+      "question": "Can I keep a database file path in a session variable and ATTACH it with that variable in DuckDB?",
+      "generated_answer": "Yes, you can use a session variable to store a database path and use it in an `ATTACH` statement. \n\nAs of version 2.0, the database path can be an arbitrary scalar expression, allowing you to build paths using variables [1][6]. You can achieve this using the following approach:\n\n*   Set the variable: `SET VARIABLE db_path = 'file.db';` [5]\n*   Attach using the variable: `ATTACH getvariable('db_path') AS file_db;` [5]\n\nNote that attachment definitions are not persisted between sessions, so you must re-attach to databases when a new session is launched [4].",
+      "retrieved_chunk_ids": [
+        "0cafe98f-feb3-5a64-8285-0c3122d324a5",
+        "a9bfdc50-7fef-5012-b39b-c56f8df901b8",
+        "9253e969-8c62-5293-bbb7-5a00d56aa659",
+        "1259469a-69fb-502b-9c9f-7136658bc45b",
+        "d3c03340-6535-576e-9054-e6691d3d94ff",
+        "1e3f40ac-85c7-5af7-b127-f53b0bbe8e8e",
+        "2ec13a93-9ac7-59ca-b038-279af2b270cc",
+        "e44ac6ce-b5ee-5552-a277-8a5d929d42b7",
+        "45ebacd0-3244-5f24-9d71-c95eae76ab7e",
+        "dcb6e2dc-78c2-52db-b386-7ee2192cf41f",
+        "af08e17a-ddfd-524d-97cc-512947e62f0d",
+        "54cb67d0-2a50-5f7d-b079-47d52fbf2a67",
+        "6e3231d4-6178-50c0-9547-d733379307e6",
+        "93758604-2432-518f-b54c-28ad19bf0fd8",
+        "385bcc84-08dd-59b9-a462-7a283a7839d0"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8,
+          "reasoning": "12/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/attach', 'sql/statements/set_variable']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 7 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.817,
+          "reasoning": "Mean cosine similarity 0.817 over 3 synthetic questions. Synthetic questions: ['Is it possible to use a session variable to define a database path within an ATTACH statement?', 'How can you programmatically define and utilize a database path using variables in DuckDB?', 'Do database attachments persist automatically when a new session is started?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.8333,
+          "reasoning": "5/6 reference facts present, 1 missing, 0 contradicted. Missing: ['Before version 2.0, the path had to be a string literal.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 580.4,
+        "decompose": 1391.3,
+        "retrieval": 1914.7,
+        "grading": 1353.7,
+        "generation": 1419.0,
+        "faithfulness": 1604.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 6399,
+          "completion_tokens": 783
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 2,
+          "prompt_tokens": 36,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-031",
+      "question": "What does SELECT {'key1': 1} = {'KEY1': 1} AS equal; return in DuckDB?",
+      "generated_answer": "In DuckDB, `SELECT {'key1': 1} = {'KEY1': 1} AS equal;` returns `true` because the keys of `STRUCT`s are case-insensitive [1].",
+      "retrieved_chunk_ids": [
+        "fc931dc2-d6f0-5f41-8e37-4c911b271dd2",
+        "089d17e2-d4d7-5075-afc4-abc9117c6ac2",
+        "9590ebb1-3041-5be4-a799-755f1aa15aff",
+        "0a140746-91e1-5ea1-8f1e-d57c84f8c9ce",
+        "14dcded9-2c73-55aa-8603-ba1734f9867c",
+        "6fa8ce77-d00e-56a9-b08c-38dcbaca38b1",
+        "04393988-456e-5ba2-9890-16cd4b1fb8cd",
+        "34eff5a0-f37f-5949-b07c-0417b58c82e3",
+        "1bb00ce3-8df9-5c03-9263-9e0f10f1eb5f",
+        "e7bd4eb6-64c9-59e5-be77-aab0d27960c4",
+        "2d3d57f0-22d5-56e3-9906-ce389fbafd22",
+        "f647f6f6-9b38-57f0-9286-f49165e016f1",
+        "8113bfab-940e-5524-b45b-9ffd1ac75895",
+        "69555b6a-918c-51ab-baf1-286739afe274",
+        "912e5845-5452-5931-bba2-91a9c8a42640"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/dialect/keywords_and_identifiers']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8242,
+          "reasoning": "Mean cosine similarity 0.824 over 3 synthetic questions. Synthetic questions: ['How does DuckDB handle case sensitivity when comparing keys within a STRUCT?', 'What is the result of comparing two STRUCT objects with different key casing in DuckDB?', 'Are STRUCT keys in DuckDB treated as case-sensitive or case-insensitive during equality checks?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "2/2 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1191.5,
+        "retrieval": 1714.6,
+        "grading": 749.5,
+        "generation": 1262.7,
+        "faithfulness": 1245.4
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6895,
+          "completion_tokens": 350
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 17,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-032",
+      "question": "What does SELECT MAP(['key1'], [1]) = MAP(['KEY1'], [1]) AS equal; return in DuckDB?",
+      "generated_answer": "It returns `false` because the keys of `MAP`s are case-sensitive [1].",
+      "retrieved_chunk_ids": [
+        "fc931dc2-d6f0-5f41-8e37-4c911b271dd2",
+        "d237beee-1487-5419-bf3f-bd4f041d2e01",
+        "4ae42f5b-6ebc-5a55-b27b-753e72ae7b50",
+        "14dcded9-2c73-55aa-8603-ba1734f9867c",
+        "ea29b384-894d-5d74-83ff-1d27b033704d",
+        "aa4ddd6a-3ba3-595e-8a03-e7fd2d5891d8",
+        "9029b9a7-f959-54e9-a5bb-8f6a67cfaacc",
+        "6fa8ce77-d00e-56a9-b08c-38dcbaca38b1",
+        "bfb1dfe4-f9ab-57f9-a077-49f85ee1b88a",
+        "a2b51e47-5c48-5245-97de-b66c2f9fbb5b",
+        "8b92cce8-485c-5fe4-9550-d0ecd383738f",
+        "ad8f9bcb-3c9a-5fab-baae-112473fa1d8d",
+        "4462a39a-ac48-58ae-9526-8f091aaea296",
+        "8a13fb85-bda4-57a7-ba75-74ea8b6cae89",
+        "089d17e2-d4d7-5075-afc4-abc9117c6ac2"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0667,
+          "reasoning": "1/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/dialect/keywords_and_identifiers']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.7071,
+          "reasoning": "Mean cosine similarity 0.707 over 3 synthetic questions. Synthetic questions: ['Why does comparing two maps with differently cased keys result in a false value?', 'Are map keys case-sensitive in this programming language?', 'What is the reason for the expression returning false when the only difference between the keys is their casing?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "2/2 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 694.1,
+        "retrieval": 1242.3,
+        "grading": 1113.4,
+        "generation": 562.2,
+        "faithfulness": 1147.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 7810,
+          "completion_tokens": 310
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 21,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-033",
+      "question": "Can a DuckDB ASOF join use only equality conditions?",
+      "generated_answer": "No. An `ASOF` join requires at least one inequality condition on the ordering field [5]. Any other conditions used in the join must be equalities (or `NOT DISTINCT`) [5].",
+      "retrieved_chunk_ids": [
+        "0d55a342-e974-539c-adb2-fc2679ffc9bd",
+        "089d17e2-d4d7-5075-afc4-abc9117c6ac2",
+        "5cdeb9ce-5e0f-5461-af7e-14f02aea7f0b",
+        "3aeda8f9-fa28-5055-89e4-fa1ee0eec5c7",
+        "6ddf94bc-04dd-5262-b3bb-da61e901620a",
+        "39e5f683-9a5f-5928-9186-edfd4b7374c3",
+        "ec9281e7-7dd9-5525-97e3-3b9c59695d0a",
+        "d932092b-7786-59ce-ba25-eb8133639fdf",
+        "433e4492-77b9-542a-b5c7-0ffa3c1dbec3",
+        "3c261cee-d890-5814-948a-3fcaba46c9a9",
+        "45f55c35-7a8c-57bd-95ee-6d0075ea39c0",
+        "1c1fa166-008f-5fb0-9ad6-3731686246e2",
+        "e4a850e2-34f9-5af5-afaf-8a6bc34dd590",
+        "a6b8696d-f139-5042-ac45-cb81aa0281be",
+        "1596cc2f-5964-5938-bed0-ed3e349931c5"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/from']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8388,
+          "reasoning": "Mean cosine similarity 0.839 over 3 synthetic questions. Synthetic questions: ['Is it possible to perform an ASOF join without an inequality condition on the ordering field?', 'What are the specific requirements for the join conditions when using an ASOF join?', 'Can arbitrary conditions be used in an ASOF join alongside the inequality requirement?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "2/2 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1512.1,
+        "retrieval": 4829.2,
+        "grading": 2680.3,
+        "generation": 859.4,
+        "faithfulness": 839.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 6,
+          "prompt_tokens": 8467,
+          "completion_tokens": 477
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 63,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-034",
+      "question": "If I UNION BY NAME a query returning columns (a, b) with one returning (b, c), what columns does the result have, and what fills the gaps?",
+      "generated_answer": "The result will have columns (a, b, c) [1][4]. The gaps are filled with `NULL` values for the columns missing in each respective query [1][4].",
+      "retrieved_chunk_ids": [
+        "fbbb586c-6669-5e8f-ab3a-089ca809aced",
+        "2ede20ed-1a6b-5db4-9278-30f115ad04ea",
+        "9a3f987e-3e25-5363-b837-d867106ba951",
+        "51184ea7-22af-5ba8-bb2c-084a2524a463",
+        "581ae773-1612-5899-9783-3f6c621570f1",
+        "91021a4a-0b9d-58a2-acd3-49bd759e702d",
+        "b58002db-8807-525b-af70-4207f5735423",
+        "199808fa-aee5-5d0e-bcbb-01ad1fb48f21",
+        "e53c0ff3-c88a-55f3-a015-6db5d742be30",
+        "bfc1eb3f-a694-5799-955f-fed3cd3a4cc3",
+        "2b099531-f256-5033-acc6-bcd576924919",
+        "27a836f1-c77c-529a-a4f1-b90f672da6b1",
+        "c1b151ed-190c-5e01-bb7a-0ad368566220",
+        "fb75a5c5-2620-57ff-bc1c-0fe8ec96c248",
+        "dd5cd4e5-ac46-59f1-844c-11ce462d8282"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.5333,
+          "reasoning": "8/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/setops']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 0.5,
+          "reasoning": "Score 0.50 over 2 claims. Unsupported: ['The result will have columns (a, b, c).']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.7752,
+          "reasoning": "Mean cosine similarity 0.775 over 3 synthetic questions. Synthetic questions: ['What columns are included in the final result set when performing a UNION operation on datasets with non-matching schemas?', 'How are missing values represented in a result set when combining queries with different column structures?', 'What is the structural outcome of executing a set operation on tables that do not share the exact same column definitions?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 2 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1002.0,
+        "retrieval": 1977.9,
+        "grading": 799.7,
+        "generation": 1082.4,
+        "faithfulness": 1324.6
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6709,
+          "completion_tokens": 352
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 34,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-035",
+      "question": "Does SELECT * FROM tbl USING SAMPLE 10 PERCENT (reservoir) return approximately or exactly 10% of the rows?",
+      "generated_answer": "`SELECT * FROM tbl USING SAMPLE 10 PERCENT (reservoir)` returns exactly 10% of the rows (up to rounding) [1][8].",
+      "retrieved_chunk_ids": [
+        "a72ec9d9-d761-5961-8bc7-ff27022dd55b",
+        "13962b9a-16b8-5575-9fb9-6a78eca1d839",
+        "c0f1ffeb-b840-54ec-8405-9b3230158128",
+        "0bb2e0d7-13c4-551a-aa3e-af7426b5b987",
+        "dbae4876-0bf3-5e09-9c89-e08a33e50630",
+        "2520b8f0-df29-59a3-8b08-1c0b584a468e",
+        "99e22222-5795-55ca-8ea9-67be8d844acb",
+        "aa7636c9-b587-5040-9c30-f484d2a0e984",
+        "e6741745-1e6c-52bf-b0d0-54511a9c2640",
+        "2560f2e2-21b3-562d-962c-c73bfd5902bc",
+        "72f5eb6c-0f60-5951-97a5-e04db41a24b6",
+        "feb8736f-c866-5cf3-98e4-3a41ceaa509e",
+        "88052bd4-2ab9-5c02-9e48-ae85d72b25e9",
+        "f0d11c07-3d56-5af6-a55b-a5dbe2d6032a",
+        "7f255a89-ef3c-5536-ae57-967e5ca12872"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8667,
+          "reasoning": "13/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/samples']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8585,
+          "reasoning": "Mean cosine similarity 0.859 over 3 synthetic questions. Synthetic questions: ['What is the function of the reservoir sampling method when using the SELECT statement with the SAMPLE clause?', 'How does the SQL command SELECT * FROM tbl USING SAMPLE 10 PERCENT (reservoir) determine the number of rows returned?', 'What specific sampling technique ensures that a query returns approximately 10 percent of the total rows in a table?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 635.1,
+        "retrieval": 2040.2,
+        "grading": 1403.1,
+        "generation": 697.2,
+        "faithfulness": 1235.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 5955,
+          "completion_tokens": 274
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 26,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-036",
+      "question": "In GROUP BY GROUPING SETS ((y, q, m), (y, q), (y), ()), what does GROUPING_ID(y, q, m) return on the grand-total row?",
+      "generated_answer": "In the `GROUP BY GROUPING SETS ((y, q, m), (y, q), (y), ())` clause, the `GROUPING_ID(y, q, m)` function returns `7` for the grand-total row (the `()` grouping set) [1][2][4].",
+      "retrieved_chunk_ids": [
+        "24c307c5-8290-509c-89dd-bc4657d280f9",
+        "64048143-f834-52ed-bbba-2c393623c18b",
+        "377531b1-0431-59f5-8231-e540dc050980",
+        "ff2f2b6b-2c5a-5253-9514-62186c05ae9c",
+        "fc43c87f-6686-59b0-a7bb-7d46fee69709",
+        "4514bf50-2a8c-5186-8609-c526b66f2f65",
+        "85255c0c-bbe5-5691-ab55-223ff16b6c40",
+        "f14f8198-4631-5296-9916-c89691f40aa3",
+        "546b0780-74bb-59a6-8b93-342d1ee04e38",
+        "9e41bd0d-c866-5831-84fa-c3828526d2d8",
+        "ba611ad4-2996-58c8-bbe4-ee64b3428d67",
+        "310df1a5-36c2-5888-a1cf-a0a2a0ec7bd2",
+        "2bc2fa60-483b-5b3f-88fe-371434432f62",
+        "ea4b091b-a69f-5668-b91d-ae8d5518d095",
+        "7703236e-9e82-54f4-a6d9-753ca4bff359"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.9333,
+          "reasoning": "14/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/grouping_sets']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9339,
+          "reasoning": "Mean cosine similarity 0.934 over 3 synthetic questions. Synthetic questions: ['For the grouping set definition (y, q, m), (y, q), (y), (), what is the result of the GROUPING_ID(y, q, m) function for the grand-total row?', 'Which value does the GROUPING_ID function return when evaluating the empty grouping set in a SQL query using GROUPING SETS ((y, q, m), (y, q), (y), ())?', 'In the context of the GROUPING SETS ((y, q, m), (y, q), (y), ()) clause, how is the grand-total row identified by the GROUPING_ID(y, q, m) function?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.5,
+          "reasoning": "3/6 reference facts present, 3 missing, 0 contradicted. Missing: ['Rows grouped by (y, q, m) get 0', 'Rows grouped by (y, q) get 1', 'Rows grouped by (y) get 3']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "All 1 key facts stated.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1304.6,
+        "retrieval": 1459.0,
+        "grading": 1655.0,
+        "generation": 1663.3,
+        "faithfulness": 1107.2
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 7348,
+          "completion_tokens": 388
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 29,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-037",
+      "question": "How do I run DuckDB as a multi-writer cluster across several machines?",
+      "generated_answer": "I don't have sufficient information to answer this question. The provided context discusses multi-threading within a single Python process [2][8] and parallelizing workloads across CPU threads [3], but it does not contain information regarding running DuckDB as a multi-writer cluster across several machines.",
+      "retrieved_chunk_ids": [
+        "6cae0feb-af0f-5cb5-858b-f6069443d8ec",
+        "e42fa805-9ac9-566f-83fa-021ce7a9dd65",
+        "51d68a2f-c9d4-5c1f-a8ac-10d0f3ba5875",
+        "f95d6db9-b78a-5d67-a684-bc166f74b9df",
+        "d50d532b-fc04-56d5-b5a4-06d622b2fcbd",
+        "089670ba-5d96-55d7-9119-80c2844042c4",
+        "8612cdca-4f59-54a5-afa8-d40e87c750e4",
+        "fa4fdfb5-68fd-5c11-9779-aae57813c0c9",
+        "08a32335-9053-5f5a-87d3-d4a941d2e2e2",
+        "9856adf4-8fbe-597e-9935-e3a640a030ef",
+        "d870b801-3fe8-55e6-9c61-0d6b64b03052",
+        "633b8f06-b569-57f2-86cd-6a69ad6cc995",
+        "734f62ab-8960-5cee-986c-ec562aee4f1f",
+        "4c65a07a-a24d-548f-b5ee-cd3f2593dae7",
+        "77e50f7a-34f1-5147-a354-0e96c0c97089"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0,
+          "reasoning": "No relevant documents specified; precision is undefined.",
+          "applicable": false
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "No relevant documents specified; recall is vacuously 1.0.",
+          "applicable": false
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 4 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8832,
+          "reasoning": "Mean cosine similarity 0.883 over 3 synthetic questions. Synthetic questions: ['Can DuckDB be deployed as a multi-writer cluster across multiple physical machines?', 'Does the current documentation support distributed write operations for DuckDB in a multi-node environment?', 'Is it possible to scale DuckDB writes across several different server instances?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.0,
+          "reasoning": "Out-of-scope row: the pipeline answered instead of refusing.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 0.0,
+          "reasoning": "Out of scope: answered instead of refusing.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1280.1,
+        "retrieval": 5648.700000000001,
+        "grading": 2448.4,
+        "generation": 990.0,
+        "faithfulness": 1134.9
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 6,
+          "prompt_tokens": 8443,
+          "completion_tokens": 666
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 87,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-038",
+      "question": "What is the official end-of-life date for DuckDB 2.0?",
+      "generated_answer": "I don't have sufficient information to answer this question.",
+      "retrieved_chunk_ids": [
+        "3d97fdaf-8d76-5362-a08c-bf2b49fd8487",
+        "af08e17a-ddfd-524d-97cc-512947e62f0d",
+        "350623f9-bc33-56ed-85f7-675d0292636c",
+        "4bd57b62-2864-52ee-b50e-434c0bd36ce1",
+        "ad773cbd-951a-5f32-9fd8-e464be8caf2f",
+        "9808aab6-42ba-567f-9064-2f9a84565f93",
+        "866530b7-8dee-5157-87b1-c46dc846727a",
+        "cde5d437-659a-52bc-85ab-ded43534c3d0",
+        "b91be14d-5395-51a3-9877-defa8ec9dcd2",
+        "fdab8429-d8ba-5e20-bf5a-e64eda4fed4d",
+        "73790ddb-a4d7-5973-b88f-aba1f9b34412",
+        "f64de75a-f73f-5c49-a281-0d5541790868",
+        "1138516d-4e6c-5ff1-9200-62be4780fa61",
+        "b965da0c-da24-58a6-888a-f9039dc1adcf",
+        "1e3f40ac-85c7-5af7-b127-f53b0bbe8e8e"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0,
+          "reasoning": "No relevant documents specified; precision is undefined.",
+          "applicable": false
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "No relevant documents specified; recall is vacuously 1.0.",
+          "applicable": false
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Answer is the refusal sentence; no claims to verify.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.0,
+          "reasoning": "The pipeline refused. Relevance is undefined for a refusal \u2014 reverse-questioning the refusal sentence measures nothing.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "Out-of-scope row: the pipeline refused, which is correct.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "Out of scope: refused.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 911.9,
+        "retrieval": 3981.6000000000004,
+        "grading": 3249.6,
+        "generation": 664.1,
+        "faithfulness": 0.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 5745,
+          "completion_tokens": 322
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 51,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-039",
+      "question": "How do I turn on GPU acceleration for DuckDB queries?",
+      "generated_answer": "I don't have sufficient information to answer this question. The provided context does not contain information regarding GPU acceleration for DuckDB queries.",
+      "retrieved_chunk_ids": [
+        "9845325f-3640-5d81-ab9f-89e56bad32e9",
+        "fda2a2e3-0afb-5470-a8b2-5d355ea8c24a",
+        "8bb2f7bf-140e-50da-a982-b0967bd842eb",
+        "9ec0b6f3-c043-55ea-9325-37121acedaf8",
+        "089670ba-5d96-55d7-9119-80c2844042c4",
+        "84a133e7-42c1-5b47-b2c9-2bbea2703770",
+        "51d68a2f-c9d4-5c1f-a8ac-10d0f3ba5875",
+        "92e24bfd-f9ff-5bb5-b833-03ff27aa4bb6",
+        "77e50f7a-34f1-5147-a354-0e96c0c97089",
+        "9e1f672e-3e15-5e46-b4f4-9603753d1ad1",
+        "c47814f8-3a81-510c-8c3b-c44af51cf32c",
+        "2ab443e5-b239-5e66-98dd-64543130e6b9",
+        "f08b25a4-2494-534f-907c-c1468b7b9b38",
+        "7267f0b0-3b64-5343-8f9e-08cffa593fcb",
+        "b0bcb70e-5dc0-55a9-badf-16c6721f8188"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0,
+          "reasoning": "No relevant documents specified; precision is undefined.",
+          "applicable": false
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "No relevant documents specified; recall is vacuously 1.0.",
+          "applicable": false
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Answer is the refusal sentence; no claims to verify.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.0,
+          "reasoning": "The pipeline refused. Relevance is undefined for a refusal \u2014 reverse-questioning the refusal sentence measures nothing.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "Out-of-scope row: the pipeline refused, which is correct.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "Out of scope: refused.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1255.7,
+        "retrieval": 4225.6,
+        "grading": 3786.8,
+        "generation": 1110.4,
+        "faithfulness": 0.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 6104,
+          "completion_tokens": 307
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 48,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dr-040",
+      "question": "How do I make DuckDB authenticate users against our LDAP server?",
+      "generated_answer": "This question appears to be outside the scope of the knowledge base. Please ask a question related to the available documentation.",
+      "retrieved_chunk_ids": [],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0,
+          "reasoning": "No relevant documents specified; precision is undefined.",
+          "applicable": false
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "No relevant documents specified; recall is vacuously 1.0.",
+          "applicable": false
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Answer is the refusal sentence; no claims to verify.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.0,
+          "reasoning": "The pipeline refused. Relevance is undefined for a refusal \u2014 reverse-questioning the refusal sentence measures nothing.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "Out-of-scope row: the pipeline refused, which is correct.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correct",
+          "score": 1.0,
+          "reasoning": "Out of scope: refused.",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 917.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 1,
+          "prompt_tokens": 492,
+          "completion_tokens": 57
+        }
+      }
+    }
+  ],
+  "aggregate_scores": {
+    "context_precision": 0.4482,
+    "context_recall": 0.9306,
+    "faithfulness": 0.9743,
+    "answer_relevance": 0.8335,
+    "answer_correctness": 0.7529,
+    "answer_correct": 0.875
+  },
+  "dataset_name": "drift_repilot_v1",
+  "dataset_fingerprint": "391ffb75694c415d",
+  "answers_fingerprint": "361cac11cebddd39",
+  "token_usage": {
+    "gemini-3.1-flash-lite": {
+      "kind": "chat",
+      "calls": 328,
+      "prompt_tokens": 388077,
+      "completion_tokens": 35338
+    },
+    "gemini-embedding-001": {
+      "kind": "embedding",
+      "calls": 107,
+      "prompt_tokens": 5100,
+      "completion_tokens": 0
+    }
+  },
+  "total_tokens_used": 428515,
+  "duration_seconds": 120.79,
+  "model_calls": {
+    "gemini-3.1-flash-lite": 328
+  }
+}

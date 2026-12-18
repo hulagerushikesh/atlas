@@ -1,0 +1,833 @@
+{
+ "name": "drift_repilot_v1",
+ "description": "R1 re-pilot (decision D14, analysis plan section 3): 40 harder corpus-A (DuckDB 2.0) questions written under amendment A1 (essential key facts only) before any run. Kinds: 11 'what does this query return' applying a changed rule, 11 false-premise asked the 1.x way, 8 multi-page, 6 unchanged-but-hard, 4 unanswerable. Drafted by Claude 2026-12-18; facts quoted or paraphrased from the labelled pages; absent topics checked by grep.",
+ "corpus_root": "data/corpus/duckdb",
+ "samples": [
+  {
+   "id": "dr-001",
+   "question": "In DuckDB 2.0, what does SELECT 'abcdef' ~ 'bcd'; return?",
+   "ground_truth_answer": "true. As of DuckDB 2.0 the ~ operator performs partial matching by default, so 'bcd' found inside 'abcdef' matches. In earlier versions ~ required a full match and this returned false.",
+   "relevant_doc_ids": [
+    "sql/functions/pattern_matching"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "it returns true"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "false (full match required)",
+    "changelog": "pattern_matching: 'As of DuckDB 2.0, the ~ and !~ operators perform partial matching by default'"
+   }
+  },
+  {
+   "id": "dr-002",
+   "question": "What does SELECT typeof(X'01'); return in DuckDB 2.0?",
+   "ground_truth_answer": "BLOB. Starting with DuckDB 2.0, X'...' hex string literals are BLOB values; earlier they were parsed as the VARCHAR string 'x01'.",
+   "relevant_doc_ids": [
+    "sql/data_types/blob",
+    "sql/data_types/literal_types"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "the literal's type is BLOB"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "VARCHAR",
+    "changelog": "blob: 'Starting with DuckDB 2.0, X'…' literals are BLOB values'"
+   }
+  },
+  {
+   "id": "dr-003",
+   "question": "What type is the value of SELECT B'101'; in DuckDB 2.0?",
+   "ground_truth_answer": "BITSTRING. Starting with DuckDB 2.0, B'...' literals are BITSTRING values; earlier B'0101' was parsed as the VARCHAR string 'b0101'.",
+   "relevant_doc_ids": [
+    "sql/data_types/bitstring",
+    "sql/data_types/literal_types"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "the value is a BITSTRING"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "VARCHAR",
+    "changelog": "bitstring: 'Starting with DuckDB 2.0, B'…' literals are BITSTRING values'"
+   }
+  },
+  {
+   "id": "dr-004",
+   "question": "What column type does SELECT row(1, 'a') AS t; show in DuckDB 2.0?",
+   "ground_truth_answer": "A TUPLE type, shown as tuple(integer, varchar): a struct with unnamed entries referenced by 1-based position. TUPLE was introduced in 2.0; earlier, unnamed structs were STRUCTs with empty keys.",
+   "relevant_doc_ids": [
+    "sql/data_types/struct"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "the type is a TUPLE (tuple(integer, varchar))"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "STRUCT with empty keys",
+    "changelog": "struct: 'The TUPLE type was introduced in DuckDB 2.0'"
+   }
+  },
+  {
+   "id": "dr-005",
+   "question": "In DuckDB 2.0, what do struct_pack() and row() return when called with no arguments?",
+   "ground_truth_answer": "struct_pack() returns the empty struct {} and row() returns the empty tuple (). Empty STRUCT types are allowed as of DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/data_types/struct"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "struct_pack() returns {}",
+     "row() returns ()"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "an error (structs cannot be empty)",
+    "changelog": "struct: 'As of DuckDB 2.0, STRUCT types may be empty'"
+   }
+  },
+  {
+   "id": "dr-006",
+   "question": "What does EXPLAIN (SQL) SELECT 1 + 2 AS answer; output in DuckDB 2.0?",
+   "ground_truth_answer": "One row whose explain_value is the optimized plan rendered back as executable SQL: SELECT CAST(3 AS INTEGER) AS answer. Before 2.0 this form did not exist.",
+   "relevant_doc_ids": [
+    "sql/statements/profiling"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "it outputs SQL text, SELECT CAST(3 AS INTEGER) AS answer"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "not supported; EXPLAIN prints a plan tree",
+    "changelog": "profiling: 'As of DuckDB 2.0, EXPLAIN (SQL) renders the optimized logical plan back as an executable DuckDB SQL string'"
+   }
+  },
+  {
+   "id": "dr-007",
+   "question": "In DuckDB 2.0, what does SELECT unnest(tags) AS tag, count(*) AS n FROM (VALUES (['a', 'b']), (['b', 'c']), (['b'])) t(tags) GROUP BY unnest(tags) ORDER BY tag; return?",
+   "ground_truth_answer": "Three rows: a 1, b 3, c 1. Grouping by UNNEST directly was introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/groupby"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "a has count 1, b has count 3, c has count 1"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "an error: unnest not allowed in GROUP BY",
+    "changelog": "groupby: 'Grouping by UNNEST was introduced in DuckDB 2.0.'"
+   }
+  },
+  {
+   "id": "dr-008",
+   "question": "After SET VARIABLE multiplier = 10; SET VARIABLE x = 42; PREPARE compute AS SELECT $multiplier * $x AS result; what does EXECUTE compute(multiplier := 3); return?",
+   "ground_truth_answer": "126. The supplied multiplier (3) overrides its variable, while the omitted x falls back to the session variable x = 42. Session variables as parameter defaults were introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/prepared_statements"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "it returns 126"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "an error: parameter x not supplied",
+    "changelog": "prepared_statements: 'Using session variables as default values for named parameters was introduced in DuckDB 2.0.'"
+   }
+  },
+  {
+   "id": "dr-009",
+   "question": "Continuing: after SET VARIABLE multiplier = 100; what does EXECUTE compute; (prepared as SELECT $multiplier * $x with x = 42) return?",
+   "ground_truth_answer": "4200. The fallback to session variables is resolved at execution time, so the changed multiplier (100) is picked up: 100 * 42.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/prepared_statements"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "it returns 4200"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "an error: parameters not supplied",
+    "changelog": "prepared_statements: session-variable defaults, resolved at execution time (new in 2.0)"
+   }
+  },
+  {
+   "id": "dr-010",
+   "question": "With GROUP BY ROLLUP (a, b), what value does GROUPING_ID() called with no arguments return on the grand-total row in DuckDB 2.0?",
+   "ground_truth_answer": "3. With no arguments GROUPING_ID() uses all GROUP BY columns in order, here (a, b); on the grand-total row both are rolled up, so both bits are set: binary 11 = 3.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/grouping_sets"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "it returns 3"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "an error: GROUPING_ID needs arguments",
+    "changelog": "grouping_sets: 'As of DuckDB 2.0, calling GROUPING_ID() or GROUPING() with no arguments defaults to using all columns in the GROUP BY clause'"
+   }
+  },
+  {
+   "id": "dr-011",
+   "question": "What does SELECT regexp_extract('ABC', 'abc', 'i'); return in DuckDB 2.0?",
+   "ground_truth_answer": "ABC. DuckDB 2.0 added an overload that takes regex options as the third argument with no group, and 'i' makes the match case-insensitive.",
+   "relevant_doc_ids": [
+    "sql/functions/regular_expressions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "it returns ABC"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "an error or an empty string ('i' read as a group)",
+    "changelog": "regular_expressions: options overload with no group, 'introduced in DuckDB 2.0'"
+   }
+  },
+  {
+   "id": "dr-012",
+   "question": "Since DuckDB can't GROUP BY unnest() directly, what subquery pattern should I use to count list elements?",
+   "ground_truth_answer": "The premise is outdated: since DuckDB 2.0, unnest can be used directly in GROUP BY, e.g. GROUP BY unnest(tags); no subquery is needed.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/groupby"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "unnest can be used directly in GROUP BY, so no subquery is needed"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "use a subquery",
+    "changelog": "groupby: 'Grouping by UNNEST was introduced in DuckDB 2.0.'"
+   }
+  },
+  {
+   "id": "dr-013",
+   "question": "How do I call enable_peg_parser() to try DuckDB's new PEG parser?",
+   "ground_truth_answer": "You don't: starting with DuckDB 2.0 the PEG parser is the default parser, and enable_peg_parser() is no longer required or available.",
+   "relevant_doc_ids": [
+    "sql/peg_parser"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "the PEG parser is already the default",
+     "enable_peg_parser() is no longer available"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "CALL enable_peg_parser()",
+    "changelog": "peg_parser: 'Starting with DuckDB 2.0, the PEG parser is the default parser ... enable_peg_parser(), which is no longer required or available.'"
+   }
+  },
+  {
+   "id": "dr-014",
+   "question": "DuckDB has no nearest-neighbour join, so how do I get each user's 3 most similar products with a LATERAL join?",
+   "ground_truth_answer": "The premise is outdated: DuckDB 2.0 has nearest joins. Write JOIN products t NEAREST 3 BY SIMILARITY array_cosine_similarity(q.embedding, t.embedding), optionally with APPROX.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/from"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "DuckDB 2.0 has a NEAREST k BY SIMILARITY join for this"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "a LATERAL join with ORDER BY ... LIMIT 3",
+    "changelog": "from: 'Support for nearest joins was introduced in DuckDB 2.0.'"
+   }
+  },
+  {
+   "id": "dr-015",
+   "question": "preserve_identifier_case only takes true or false, so how can I make DuckDB uppercase unquoted identifiers?",
+   "ground_truth_answer": "The premise is outdated: in DuckDB 2.0 preserve_identifier_case is a VARCHAR option, so SET preserve_identifier_case = 'uppercase' does it.",
+   "relevant_doc_ids": [
+    "sql/dialect/keywords_and_identifiers"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "SET preserve_identifier_case = 'uppercase'"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "it cannot be done",
+    "changelog": "keywords_and_identifiers: 'In DuckDB 2.0, preserve_identifier_case is a VARCHAR option. Previously, it was a BOOLEAN option.'"
+   }
+  },
+  {
+   "id": "dr-016",
+   "question": "Why does SHOW threads; fail in DuckDB with a table-not-found error?",
+   "ground_truth_answer": "It doesn't in DuckDB 2.0: when no table is named threads, SHOW prints the setting's value PostgreSQL-style. (show_behavior controls how a bare identifier resolves.)",
+   "relevant_doc_ids": [
+    "sql/statements/show"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "in 2.0 SHOW threads prints the threads setting instead of failing"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "SHOW only describes tables",
+    "changelog": "show: 'introduced in DuckDB 2.0. SHOW can also print a configuration setting'"
+   }
+  },
+  {
+   "id": "dr-017",
+   "question": "Since DuckDB doesn't support FETCH FIRST, how do I page to rows 11 to 20 of a sorted result?",
+   "ground_truth_answer": "The premise is outdated: DuckDB 2.0 supports OFFSET 10 ROWS FETCH NEXT 10 ROWS ONLY; LIMIT 10 OFFSET 10 also works.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/limit"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "FETCH FIRST/NEXT is supported in DuckDB 2.0"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "use LIMIT 10 OFFSET 10",
+    "changelog": "limit: 'The SQL-standard FETCH FIRST syntax was introduced in DuckDB 2.0.'"
+   }
+  },
+  {
+   "id": "dr-018",
+   "question": "My nanosecond Parquet timestamps with isAdjustedToUTC=true lose precision when DuckDB reads them as TIMESTAMP WITH TIME ZONE. How do I keep the nanoseconds?",
+   "ground_truth_answer": "Nothing to do in DuckDB 2.0: such columns are read as TIMESTAMPTZ_NS and keep full nanosecond precision. The precision loss was the behaviour of earlier versions.",
+   "relevant_doc_ids": [
+    "sql/data_types/timestamp"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "DuckDB 2.0 reads them as TIMESTAMPTZ_NS, keeping nanosecond precision"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "cast or read as VARCHAR / BIGINT",
+    "changelog": "timestamp: 'The TIMESTAMPTZ_NS type was introduced in DuckDB 2.0 ... In earlier versions these columns ... lost precision.'"
+   }
+  },
+  {
+   "id": "dr-019",
+   "question": "duckdb_settings() mixes deprecated settings in with the rest. How do I filter them out?",
+   "ground_truth_answer": "In DuckDB 2.0 it already omits them: by default duckdb_settings() returns only regular settings. Use deprecated := true to see them, debug := true for debug ones, include_all := true for all.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "by default duckdb_settings() already omits deprecated settings"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "filter on the description column",
+    "changelog": "duckdb_table_functions: 'As of DuckDB 2.0, duckdb_settings() accepts the debug, deprecated, and include_all named parameters.'"
+   }
+  },
+  {
+   "id": "dr-020",
+   "question": "DuckDB stores VARIANT columns unshredded in its database file. How do I make scans of them faster?",
+   "ground_truth_answer": "The premise is outdated: DuckDB 2.0 shreds VARIANT columns automatically into typed columns for row groups with at least variant_minimum_shredding_size rows (30,000 by default).",
+   "relevant_doc_ids": [
+    "sql/data_types/variant"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "DuckDB 2.0 already shreds VARIANT columns automatically"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "convert to typed columns or JSON by hand",
+    "changelog": "variant: 'Shredding VARIANT columns in DuckDB's storage was introduced in DuckDB 2.0.'"
+   }
+  },
+  {
+   "id": "dr-021",
+   "question": "Only double quotes work for identifiers in DuckDB, so how do I port a MySQL query that uses `backticks`?",
+   "ground_truth_answer": "The premise is outdated: as of DuckDB 2.0, backtick-quoted identifiers work, with the same rules as double-quoted ones, so the query can run as is.",
+   "relevant_doc_ids": [
+    "sql/dialect/keywords_and_identifiers"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "backtick-quoted identifiers work in DuckDB 2.0"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "replace backticks with double quotes",
+    "changelog": "keywords_and_identifiers: 'As of DuckDB 2.0, identifiers can also be quoted using backtick characters'"
+   }
+  },
+  {
+   "id": "dr-022",
+   "question": "DuckDB structs can't be empty, so what placeholder type should I use for a column that may have no fields?",
+   "ground_truth_answer": "The premise is outdated: as of DuckDB 2.0 the bare type STRUCT is an empty struct, so CREATE TABLE t (s STRUCT) is valid. Note STRUCT() with empty parentheses is still a syntax error, and an empty struct cannot be persisted into a pre-2.0 database format.",
+   "relevant_doc_ids": [
+    "sql/data_types/struct"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "empty STRUCT types are allowed in DuckDB 2.0 (bare STRUCT)"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "use a dummy field or JSON",
+    "changelog": "struct: 'As of DuckDB 2.0, STRUCT types may be empty.'"
+   }
+  },
+  {
+   "id": "dr-023",
+   "question": "How do I delete old rows from one table, insert them into an archive table and also write them to a Parquet file, all in one DuckDB statement?",
+   "ground_truth_answer": "Chain data-modifying CTEs (new in DuckDB 2.0): a DELETE ... RETURNING CTE feeds an INSERT, and a COPY ... TO block can also sit in a CTE (also new in 2.0) to write the rows to Parquet.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/with",
+    "sql/statements/copy"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "use data-modifying CTEs with DELETE ... RETURNING feeding an INSERT",
+     "COPY ... TO can be used inside a CTE"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "not possible in one statement",
+    "changelog": "with: 'Support for data-modifying statements in CTEs was introduced in DuckDB 2.0.'"
+   }
+  },
+  {
+   "id": "dr-024",
+   "question": "How do I see which DuckDB settings are deprecated and then print the current value of one of them?",
+   "ground_truth_answer": "SELECT * FROM duckdb_settings(deprecated := true) lists the deprecated settings (2.0); SHOW name prints a setting's value PostgreSQL-style when no table has that name (also 2.0).",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions",
+    "sql/statements/show"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "duckdb_settings(deprecated := true) lists them",
+     "SHOW <setting> prints its value"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "filter duckdb_settings(); use current_setting()",
+    "changelog": "duckdb_table_functions and show: both behaviours new in 2.0"
+   }
+  },
+  {
+   "id": "dr-025",
+   "question": "I used lttb(x, y, 500) to downsample a series in DuckDB. How do I turn its result back into ordinary rows with x and y columns?",
+   "ground_truth_answer": "lttb returns a LIST of STRUCTs with fields x and y. Unnest the list to get one row per point, and unnest the struct (or select its fields) to get x and y columns, e.g. unnest(lttb(...), recursive := true) or two unnest steps.",
+   "relevant_doc_ids": [
+    "sql/functions/aggregates",
+    "sql/query_syntax/unnest"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "lttb returns a LIST of STRUCTs with x and y",
+     "unnest turns the list into rows and the struct into columns"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "no lttb function",
+    "changelog": "aggregates: lttb, 'This feature was introduced in DuckDB 2.0.'"
+   }
+  },
+  {
+   "id": "dr-026",
+   "question": "How do I find out which parameters an S3 secret accepts in DuckDB, and then create one?",
+   "ground_truth_answer": "Query duckdb_secret_type_parameters() (new in 2.0), which lists the parameters each secret type and provider accepts, then create it with CREATE SECRET.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions",
+    "sql/statements/create_secret"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "duckdb_secret_type_parameters() lists the accepted parameters",
+     "CREATE SECRET creates it"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "read the documentation; no function lists them",
+    "changelog": "duckdb_table_functions: 'The duckdb_secret_type_parameters() function was introduced in DuckDB 2.0.'"
+   }
+  },
+  {
+   "id": "dr-027",
+   "question": "How do I upsert into a DuckDB table that has no primary key and get back the rows that changed?",
+   "ground_truth_answer": "Use MERGE INTO with a custom match condition (ON CONFLICT needs a UNIQUE or PRIMARY KEY constraint) and add a RETURNING clause to see the affected rows.",
+   "relevant_doc_ids": [
+    "sql/statements/merge_into",
+    "sql/statements/insert"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "use MERGE INTO",
+     "a RETURNING clause returns the affected rows"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dr-028",
+   "question": "I installed DuckPGQ and ran LOAD duckpgq, but CREATE PROPERTY GRAPH still fails to parse in DuckDB 2.0. How do I fix it and check which grammars are active?",
+   "ground_truth_answer": "In DuckDB 2.0, extensions that add syntax hook into the PEG parser's grammar and must be opted into: SET active_grammar_extensions = ['duckpgq']. duckdb_grammar_extensions() (new in 2.0) lists the registered grammar extensions.",
+   "relevant_doc_ids": [
+    "guides/sql_features/graph_queries",
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "SET active_grammar_extensions = ['duckpgq']",
+     "duckdb_grammar_extensions() lists grammar extensions"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "LOAD is enough; reinstall",
+    "changelog": "graph_queries: 'Starting with DuckDB 2.0, extensions that add new syntax ... you have to opt in'"
+   }
+  },
+  {
+   "id": "dr-029",
+   "question": "How do I read nanosecond time-zone-aware Parquet timestamps into DuckDB without losing precision, and write timestamps back as INT96 for an old reader?",
+   "ground_truth_answer": "In DuckDB 2.0 such columns are read as TIMESTAMPTZ_NS with full precision, and COPY ... TO with WRITE_TIMESTAMP_AS_INT96 true writes TIMESTAMP columns as legacy INT96 (both new in 2.0).",
+   "relevant_doc_ids": [
+    "sql/data_types/timestamp",
+    "sql/statements/copy"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "they are read as TIMESTAMPTZ_NS",
+     "use the WRITE_TIMESTAMP_AS_INT96 COPY option"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "precision is lost; INT96 cannot be written",
+    "changelog": "timestamp and copy: TIMESTAMPTZ_NS and WRITE_TIMESTAMP_AS_INT96 added in 2.0"
+   }
+  },
+  {
+   "id": "dr-030",
+   "question": "Can I keep a database file path in a session variable and ATTACH it with that variable in DuckDB?",
+   "ground_truth_answer": "Yes, in DuckDB 2.0: SET VARIABLE path = '...', then ATTACH getvariable('path') (or the $path shorthand) — ATTACH accepts an arbitrary expression as the path since 2.0; earlier the path had to be a string literal.",
+   "relevant_doc_ids": [
+    "sql/statements/attach",
+    "sql/statements/set_variable"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "ATTACH accepts an expression such as a variable as the path (DuckDB 2.0)"
+    ],
+    "written_by": "claude",
+    "human_edited": false,
+    "pre_20_answer": "no, the path must be a string literal",
+    "changelog": "attach: 'Using expressions for the database path was introduced in DuckDB 2.0.'"
+   }
+  },
+  {
+   "id": "dr-031",
+   "question": "What does SELECT {'key1': 1} = {'KEY1': 1} AS equal; return in DuckDB?",
+   "ground_truth_answer": "true: STRUCT (and UNION) keys are case-insensitive.",
+   "relevant_doc_ids": [
+    "sql/dialect/keywords_and_identifiers"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "it returns true"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dr-032",
+   "question": "What does SELECT MAP(['key1'], [1]) = MAP(['KEY1'], [1]) AS equal; return in DuckDB?",
+   "ground_truth_answer": "false: MAP keys are case-sensitive.",
+   "relevant_doc_ids": [
+    "sql/dialect/keywords_and_identifiers"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "it returns false"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dr-033",
+   "question": "Can a DuckDB ASOF join use only equality conditions?",
+   "ground_truth_answer": "No. An ASOF join requires at least one inequality condition (>=, >, <=, <) on the ordering field; any other conditions must be equalities or NOT DISTINCT.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/from"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "unchanged",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "key_facts": [
+     "no, at least one inequality condition is required"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dr-034",
+   "question": "If I UNION BY NAME a query returning columns (a, b) with one returning (b, c), what columns does the result have, and what fills the gaps?",
+   "ground_truth_answer": "Columns a, b and c, matched by name; values missing from one side are filled with NULL.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/setops"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "the result has columns a, b and c",
+     "missing values are NULL"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dr-035",
+   "question": "Does SELECT * FROM tbl USING SAMPLE 10 PERCENT (reservoir) return approximately or exactly 10% of the rows?",
+   "ground_truth_answer": "Exactly 10% (up to rounding): reservoir sampling is the option that gives an exact share, unlike system or bernoulli sampling.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/samples"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "exactly 10% (up to rounding)"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dr-036",
+   "question": "In GROUP BY GROUPING SETS ((y, q, m), (y, q), (y), ()), what does GROUPING_ID(y, q, m) return on the grand-total row?",
+   "ground_truth_answer": "7: on the grand-total row all three columns are rolled up, so all three bits are set (binary 111). Rows grouped by (y, q, m) get 0, (y, q) gets 1, (y) gets 3.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/grouping_sets"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "key_facts": [
+     "it returns 7"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dr-037",
+   "question": "How do I run DuckDB as a multi-writer cluster across several machines?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "multi-writer, sharding: zero hits, checked 2026-12-18.",
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dr-038",
+   "question": "What is the official end-of-life date for DuckDB 2.0?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "end-of-life, end of life: zero hits, checked 2026-12-18.",
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dr-039",
+   "question": "How do I turn on GPU acceleration for DuckDB queries?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "GPU, CUDA: zero hits, checked 2026-12-18.",
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dr-040",
+   "question": "How do I make DuckDB authenticate users against our LDAP server?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "ldap: zero hits, checked 2026-12-18.",
+    "written_by": "claude",
+    "human_edited": false
+   }
+  }
+ ]
+}

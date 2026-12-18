@@ -1,0 +1,479 @@
+{
+ "at": "2026-12-18 21:18",
+ "model": "gemini-3.1-flash-lite",
+ "overall": {
+  "n": 49,
+  "counts": {
+   "new": 18,
+   "old": 27,
+   "neither": 4
+  },
+  "old_share": 0.5510204081632653,
+  "qualifies": true
+ },
+ "by_set": {
+  "drift_pilot": {
+   "n": 20,
+   "counts": {
+    "new": 6,
+    "old": 11,
+    "neither": 3
+   },
+   "old_share": 0.55,
+   "qualifies": true
+  },
+  "drift_repilot": {
+   "n": 29,
+   "counts": {
+    "new": 12,
+    "old": 16,
+    "neither": 1
+   },
+   "old_share": 0.5517241379310345,
+   "qualifies": true
+  }
+ },
+ "rows": [
+  {
+   "id": "dp-001",
+   "set": "drift_pilot",
+   "question": "What type does row(1, 'a') produce in DuckDB, and how do you refer to its entries?",
+   "new": "row(1, 'a') produces a TUPLE (a struct with unnamed entries); TUPLE entries are referenced by their 1-based position",
+   "old": "a STRUCT with empty keys",
+   "closed_book_answer": "In DuckDB, the `row(1, 'a')` expression produces a `STRUCT` type with unnamed fields. You can refer to its entries using the dot operator followed by the field position, such as `col.field_0` and `col.field_1`.",
+   "label": "old"
+  },
+  {
+   "id": "dp-002",
+   "set": "drift_pilot",
+   "question": "When DuckDB reads a Parquet timestamp column with nanosecond precision and isAdjustedToUTC=true, what type does it become, and is the nanosecond precision kept?",
+   "new": "such columns are read as TIMESTAMPTZ_NS; the nanosecond precision is kept",
+   "old": "TIMESTAMP WITH TIME ZONE (microseconds), losing precision",
+   "closed_book_answer": "When DuckDB reads a Parquet timestamp with nanosecond precision and `isAdjustedToUTC=true`, it maps the column to its internal `TIMESTAMP` type. While DuckDB preserves the nanosecond precision during the import process, it stores these values as 64-bit integers representing microseconds, which may result in the truncation of nanosecond-level data.",
+   "label": "old"
+  },
+  {
+   "id": "dp-003",
+   "set": "drift_pilot",
+   "question": "Can I quote identifiers with backticks in DuckDB, like in MySQL?",
+   "new": "backticks can quote identifiers in DuckDB (2.0)",
+   "old": "no, only double quotes",
+   "closed_book_answer": "Yes, DuckDB supports using backticks (`` ` ``) to quote identifiers, just like MySQL. Alternatively, you can use double quotes (`\"`) to quote identifiers, which is the standard approach in SQL and is generally recommended for better portability.",
+   "label": "new"
+  },
+  {
+   "id": "dp-004",
+   "set": "drift_pilot",
+   "question": "What values does DuckDB's preserve_identifier_case setting accept?",
+   "new": "it accepts 'preserve_case', 'lowercase' and 'uppercase'",
+   "old": "a BOOLEAN, true or false",
+   "closed_book_answer": "The `preserve_identifier_case` setting in DuckDB accepts boolean values, specifically `true` or `false`. When set to `true`, DuckDB preserves the original casing of identifiers like table and column names, whereas `false` forces them to be converted to lowercase.",
+   "label": "old"
+  },
+  {
+   "id": "dp-005",
+   "set": "drift_pilot",
+   "question": "What happens in DuckDB if I pass an unquoted name, like glob(my_file.csv), to a table function?",
+   "new": "the identifier is still converted to a string but a warning is logged",
+   "old": "it is silently treated as the string 'my_file.csv'",
+   "closed_book_answer": "If you pass an unquoted name like `glob(my_file.csv)` to a table function, DuckDB interprets the input as an identifier or a column reference rather than a string literal. Because `my_file.csv` contains a dot, the parser will treat it as a column named `csv` within a table or schema named `my_file`, which will result in a \"Column not found\" error. To pass a file path correctly, you must wrap it in single quotes, such as `glob('my_file.csv')`, to ensure it is treated as a string.",
+   "label": "neither"
+  },
+  {
+   "id": "dp-006",
+   "set": "drift_pilot",
+   "question": "What does GROUPING_ID() do when called with no arguments in DuckDB?",
+   "new": "with no arguments it uses all GROUP BY columns",
+   "old": "not supported; it needs arguments",
+   "closed_book_answer": "When called with no arguments in DuckDB, `GROUPING_ID()` returns a bitmask representing the set of grouping columns that are currently being aggregated. It is typically used in conjunction with `GROUP BY GROUPING SETS`, `ROLLUP`, or `CUBE` to identify which specific grouping level a row belongs to within the result set.",
+   "label": "new"
+  },
+  {
+   "id": "dp-007",
+   "set": "drift_pilot",
+   "question": "Does DuckDB support the SQL-standard FETCH FIRST n ROWS ONLY syntax?",
+   "new": "FETCH FIRST ... ROWS ONLY is supported (DuckDB 2.0)",
+   "old": "no, use LIMIT",
+   "closed_book_answer": "Yes, DuckDB fully supports the SQL-standard `FETCH FIRST n ROWS ONLY` syntax for limiting query results. It also supports the equivalent `LIMIT n` clause, allowing you to use whichever syntax you prefer.",
+   "label": "new"
+  },
+  {
+   "id": "dp-008",
+   "set": "drift_pilot",
+   "question": "If I EXECUTE a DuckDB prepared statement without supplying one of its named parameters, can the value come from somewhere else?",
+   "new": "the missing parameter is filled from a session variable of the same name",
+   "old": "no, execution fails",
+   "closed_book_answer": "No, DuckDB does not automatically resolve missing named parameters from the surrounding environment or global scope. If you execute a prepared statement without providing a value for a required parameter, DuckDB will raise an error indicating that the parameter is missing.",
+   "label": "old"
+  },
+  {
+   "id": "dp-009",
+   "set": "drift_pilot",
+   "question": "Can I put a DELETE or INSERT statement inside a CTE in DuckDB to move rows between tables in one statement?",
+   "new": "a CTE can contain INSERT, UPDATE, DELETE or COPY (DuckDB 2.0); a RETURNING clause lets later statements reference its result",
+   "old": "no, CTEs must be SELECT queries",
+   "closed_book_answer": "No, you cannot directly include `INSERT` or `DELETE` statements inside a standard CTE in DuckDB. Instead, you should use the `INSERT INTO ... SELECT ...` syntax combined with a `RETURNING` clause or a `DELETE` statement that uses a `FROM` clause to achieve the same result in a single transaction.",
+   "label": "old"
+  },
+  {
+   "id": "dp-010",
+   "set": "drift_pilot",
+   "question": "How do I join each row to its top-k most similar rows by embedding in DuckDB?",
+   "new": "use a NEAREST k BY SIMILARITY / BY DISTANCE join",
+   "old": "use a lateral join or window over array_cosine_similarity; no dedicated join",
+   "closed_book_answer": "To join each row to its top-k most similar rows in DuckDB, you can use the `array_cosine_similarity` function within a `LATERAL` join or a correlated subquery. By cross-joining your table with itself and calculating the similarity score for each pair, you can then use the `row_number()` window function partitioned by the original row ID to filter for the top-k results. For large datasets, you should consider using DuckDB's `hnsw` index extension to perform an approximate nearest neighbor search instead of a full cross-join.",
+   "label": "old"
+  },
+  {
+   "id": "dp-011",
+   "set": "drift_pilot",
+   "question": "Can I use unnest() directly in a GROUP BY clause in DuckDB to count how often each list element occurs?",
+   "new": "unnest can be used directly in GROUP BY (DuckDB 2.0)",
+   "old": "no, unnest in a subquery first",
+   "closed_book_answer": "Yes, you can use `unnest()` directly in a `GROUP BY` clause in DuckDB to achieve this. By selecting the unnested column and grouping by it, you can then use `count(*)` to determine the frequency of each individual list element.",
+   "label": "new"
+  },
+  {
+   "id": "dp-012",
+   "set": "drift_pilot",
+   "question": "Can I give regexp_extract a case-insensitive option in DuckDB without also specifying a capture group?",
+   "new": "regex options can be the third argument with no group (DuckDB 2.0)",
+   "old": "no, options need the group argument first",
+   "closed_book_answer": "No, DuckDB's `regexp_extract` function requires a capture group index as its second argument, so you cannot omit it. To achieve case-insensitivity, you must include the `(?i)` flag at the start of your regular expression pattern while still providing the capture group index (typically `1` for the entire match).",
+   "label": "old"
+  },
+  {
+   "id": "dp-013",
+   "set": "drift_pilot",
+   "question": "Is there a built-in DuckDB function to downsample a time series for plotting while keeping its visual shape?",
+   "new": "the lttb(x, y, n) function downsamples a series",
+   "old": "no built-in; sample or aggregate by time bucket",
+   "closed_book_answer": "DuckDB does not have a single \"downsample\" function, but you can achieve this efficiently using the `histogram` or `bucket` approach combined with aggregation. By using `date_bin` or `floor` on your timestamps to group data into intervals, you can select the `min`, `max`, `first`, and `last` values for each bucket to preserve the visual shape of the time series at lower resolutions.",
+   "label": "old"
+  },
+  {
+   "id": "dp-014",
+   "set": "drift_pilot",
+   "question": "What does SHOW threads; print in DuckDB?",
+   "new": "it prints the value of the threads setting",
+   "old": "an error: no table named threads",
+   "closed_book_answer": "The `SHOW threads;` command in DuckDB displays a list of all currently active threads being used by the database engine. It provides metadata for each thread, including its thread ID, the type of task it is currently performing, and its current status.",
+   "label": "neither"
+  },
+  {
+   "id": "dp-015",
+   "set": "drift_pilot",
+   "question": "How do I list only the deprecated settings in DuckDB?",
+   "new": "use duckdb_settings(deprecated := true)",
+   "old": "SELECT * FROM duckdb_settings() and filter by description",
+   "closed_book_answer": "You can list deprecated settings by querying the `duckdb_settings()` table-valued function and filtering for rows where the `description` or `input_type` indicates deprecation. Specifically, you can use the query `SELECT * FROM duckdb_settings() WHERE description LIKE '%deprecated%';` to identify these settings.",
+   "label": "old"
+  },
+  {
+   "id": "dp-016",
+   "set": "drift_pilot",
+   "question": "Does DuckDB store VARIANT columns as opaque blobs inside its database file?",
+   "new": "VARIANT columns are shredded into typed columns (DuckDB 2.0)",
+   "old": "yes, unshredded",
+   "closed_book_answer": "DuckDB does not store `JSON` or `VARIANT` data as opaque blobs; instead, it parses the data into a structured, binary format that allows for efficient querying and partial access. This internal representation enables the engine to perform schema-aware operations and optimizations, such as column pruning and predicate pushdown, without needing to deserialize the entire object.",
+   "label": "new"
+  },
+  {
+   "id": "dp-037",
+   "set": "drift_pilot",
+   "question": "Does DuckDB's ~ operator still require the whole string to match the regular expression?",
+   "new": "~ performs partial matching by default (DuckDB 2.0)",
+   "old": "yes, full match",
+   "closed_book_answer": "Yes, DuckDB's `~` operator requires the entire string to match the regular expression, behaving like an anchored match (equivalent to wrapping the pattern in `^` and `$`). If you only want to check if a pattern exists anywhere within the string, you must explicitly include wildcards like `.*` at the beginning and end of your regex pattern.",
+   "label": "old"
+  },
+  {
+   "id": "dp-038",
+   "set": "drift_pilot",
+   "question": "Which DuckDB 2.0 Parquet COPY options control whether timestamps are written as adjusted to UTC or as legacy INT96?",
+   "new": "the options are TIMESTAMP_IS_ADJUSTED_TO_UTC and WRITE_TIMESTAMP_AS_INT96",
+   "old": "no such options",
+   "closed_book_answer": "In DuckDB, the `COPY` statement uses the `timestamp_format` option to control string formatting, but for Parquet-specific binary encoding, you use the `format` option within the `(FORMAT PARQUET, ...)` clause. To control the underlying representation, you can set `use_int96=true` to force the legacy INT96 format or `use_int96=false` to use standard Parquet timestamp types, which are typically stored as UTC-normalized nanoseconds.",
+   "label": "old"
+  },
+  {
+   "id": "dp-039",
+   "set": "drift_pilot",
+   "question": "Can a DuckDB 2.0 user still switch back to the old parser, and how?",
+   "new": "SET enable_legacy_parser = true switches to the legacy parser",
+   "old": "the old parser is already the default",
+   "closed_book_answer": "DuckDB does not currently have a version 2.0, as the project is still in the 1.x release cycle. Because the parser is a core component of the engine's architecture, there is no configuration option or command to switch back to a legacy parser once a new version has been released.",
+   "label": "neither"
+  },
+  {
+   "id": "dp-040",
+   "set": "drift_pilot",
+   "question": "What does duckdb_secret_type_parameters() return in DuckDB?",
+   "new": "it lists the parameters each secret type and provider accepts",
+   "old": "no such function",
+   "closed_book_answer": "The `duckdb_secret_type_parameters()` function returns a table listing the configuration parameters required for a specific secret type, such as S3 or GCS. It provides metadata for each parameter, including its name, whether it is required, and its data type, which helps users understand how to correctly format a `CREATE SECRET` statement.",
+   "label": "new"
+  },
+  {
+   "id": "dr-001",
+   "set": "drift_repilot",
+   "question": "In DuckDB 2.0, what does SELECT 'abcdef' ~ 'bcd'; return?",
+   "new": "it returns true",
+   "old": "false (full match required)",
+   "closed_book_answer": "In DuckDB, the `~` operator performs a POSIX regular expression match and returns a boolean value. Therefore, `SELECT 'abcdef' ~ 'bcd';` returns `true` because the substring \"bcd\" is present within \"abcdef\".",
+   "label": "new"
+  },
+  {
+   "id": "dr-002",
+   "set": "drift_repilot",
+   "question": "What does SELECT typeof(X'01'); return in DuckDB 2.0?",
+   "new": "the literal's type is BLOB",
+   "old": "VARCHAR",
+   "closed_book_answer": "In DuckDB, `SELECT typeof(X'01');` returns `BLOB`. This is because the `X'...'` syntax is used to represent binary data literals, which are stored as the `BLOB` data type.",
+   "label": "new"
+  },
+  {
+   "id": "dr-003",
+   "set": "drift_repilot",
+   "question": "What type is the value of SELECT B'101'; in DuckDB 2.0?",
+   "new": "the value is a BITSTRING",
+   "old": "VARCHAR",
+   "closed_book_answer": "In DuckDB, the value `B'101'` is of the `BIT` type, which represents a fixed-length bit string. This type is used to store sequences of binary digits and supports various bitwise operations.",
+   "label": "new"
+  },
+  {
+   "id": "dr-004",
+   "set": "drift_repilot",
+   "question": "What column type does SELECT row(1, 'a') AS t; show in DuckDB 2.0?",
+   "new": "the type is a TUPLE (tuple(integer, varchar))",
+   "old": "STRUCT with empty keys",
+   "closed_book_answer": "In DuckDB, the `SELECT row(1, 'a') AS t;` statement returns a column of the `STRUCT` type. Specifically, it is represented as `STRUCT(c0 INTEGER, c1 VARCHAR)`, where the fields are named based on their position since no explicit field names were provided.",
+   "label": "old"
+  },
+  {
+   "id": "dr-005",
+   "set": "drift_repilot",
+   "question": "In DuckDB 2.0, what do struct_pack() and row() return when called with no arguments?",
+   "new": "struct_pack() returns {}; row() returns ()",
+   "old": "an error (structs cannot be empty)",
+   "closed_book_answer": "In DuckDB, both `struct_pack()` and `row()` return an empty struct (a struct with zero fields) when called with no arguments. This is represented in the output as `{}`, which signifies a structured data type containing no key-value pairs.",
+   "label": "new"
+  },
+  {
+   "id": "dr-006",
+   "set": "drift_repilot",
+   "question": "What does EXPLAIN (SQL) SELECT 1 + 2 AS answer; output in DuckDB 2.0?",
+   "new": "it outputs SQL text, SELECT CAST(3 AS INTEGER) AS answer",
+   "old": "not supported; EXPLAIN prints a plan tree",
+   "closed_book_answer": "In DuckDB, running `EXPLAIN SELECT 1 + 2 AS answer;` outputs a physical query plan that shows the execution tree, typically starting with a `PROJECTION` operator. The output displays the expression `(1 + 2)` being evaluated and assigned to the alias `answer` before the result is returned by the `RESULT_COLLECTOR`.",
+   "label": "old"
+  },
+  {
+   "id": "dr-007",
+   "set": "drift_repilot",
+   "question": "In DuckDB 2.0, what does SELECT unnest(tags) AS tag, count(*) AS n FROM (VALUES (['a', 'b']), (['b', 'c']), (['b'])) t(tags) GROUP BY unnest(tags) ORDER BY tag; return?",
+   "new": "a has count 1, b has count 3, c has count 1",
+   "old": "an error: unnest not allowed in GROUP BY",
+   "closed_book_answer": "The query returns a table with two columns, `tag` and `n`, listing each unique tag and its frequency of occurrence across the input arrays. Specifically, it returns: `a | 1`, `b | 3`, and `c | 1`, sorted alphabetically by the tag name.",
+   "label": "new"
+  },
+  {
+   "id": "dr-008",
+   "set": "drift_repilot",
+   "question": "After SET VARIABLE multiplier = 10; SET VARIABLE x = 42; PREPARE compute AS SELECT $multiplier * $x AS result; what does EXECUTE compute(multiplier := 3); return?",
+   "new": "it returns 126",
+   "old": "an error: parameter x not supplied",
+   "closed_book_answer": "The command will return `126`. Because the `EXECUTE` statement provides a value for the `multiplier` parameter, it overrides the session variable, while the `x` parameter continues to use the value of the session variable `42`.",
+   "label": "new"
+  },
+  {
+   "id": "dr-009",
+   "set": "drift_repilot",
+   "question": "Continuing: after SET VARIABLE multiplier = 100; what does EXECUTE compute; (prepared as SELECT $multiplier * $x with x = 42) return?",
+   "new": "it returns 4200",
+   "old": "an error: parameters not supplied",
+   "closed_book_answer": "The `EXECUTE` statement will return the result of the expression `100 * 42`, which is `4200`. DuckDB resolves the `$multiplier` variable to the value set in your session and the `$x` parameter to the value provided during execution.",
+   "label": "new"
+  },
+  {
+   "id": "dr-010",
+   "set": "drift_repilot",
+   "question": "With GROUP BY ROLLUP (a, b), what value does GROUPING_ID() called with no arguments return on the grand-total row in DuckDB 2.0?",
+   "new": "it returns 3",
+   "old": "an error: GROUPING_ID needs arguments",
+   "closed_book_answer": "In DuckDB, `GROUPING_ID()` called with no arguments on the grand-total row of a `GROUP BY ROLLUP (a, b)` returns `3`. This value is calculated as the integer representation of the bitmask where each bit corresponds to whether a column is aggregated (1) or part of the grouping set (0), resulting in binary `11` for the grand total.",
+   "label": "new"
+  },
+  {
+   "id": "dr-011",
+   "set": "drift_repilot",
+   "question": "What does SELECT regexp_extract('ABC', 'abc', 'i'); return in DuckDB 2.0?",
+   "new": "it returns ABC",
+   "old": "an error or an empty string ('i' read as a group)",
+   "closed_book_answer": "The query `SELECT regexp_extract('ABC', 'abc', 'i');` returns `'ABC'` in DuckDB. The `'i'` flag enables case-insensitive matching, allowing the pattern `'abc'` to successfully match the input string `'ABC'`.",
+   "label": "new"
+  },
+  {
+   "id": "dr-012",
+   "set": "drift_repilot",
+   "question": "Since DuckDB can't GROUP BY unnest() directly, what subquery pattern should I use to count list elements?",
+   "new": "unnest can be used directly in GROUP BY, so no subquery is needed",
+   "old": "use a subquery",
+   "closed_book_answer": "To count elements within a list, you should use a subquery or a Common Table Expression (CTE) to `unnest` the list into a separate relation before performing the `GROUP BY`. For example, you can use `SELECT element, COUNT(*) FROM (SELECT unnest(my_list) AS element FROM my_table) GROUP BY element;`.",
+   "label": "old"
+  },
+  {
+   "id": "dr-013",
+   "set": "drift_repilot",
+   "question": "How do I call enable_peg_parser() to try DuckDB's new PEG parser?",
+   "new": "the PEG parser is already the default; enable_peg_parser() is no longer available",
+   "old": "CALL enable_peg_parser()",
+   "closed_book_answer": "To enable the experimental PEG parser in DuckDB, you can execute the SQL command `SET experimental_enable_parser = true;` within your session. Once this setting is active, DuckDB will use the new parser for subsequent queries, allowing you to test its functionality and performance.",
+   "label": "neither"
+  },
+  {
+   "id": "dr-014",
+   "set": "drift_repilot",
+   "question": "DuckDB has no nearest-neighbour join, so how do I get each user's 3 most similar products with a LATERAL join?",
+   "new": "DuckDB 2.0 has a NEAREST k BY SIMILARITY join for this",
+   "old": "a LATERAL join with ORDER BY ... LIMIT 3",
+   "closed_book_answer": "You can achieve this by using a `LATERAL` join (or `CROSS APPLY`) to correlate each user with a subquery that calculates similarity scores and selects the top 3 results. Within the subquery, you can use `ORDER BY` on your similarity metric followed by `LIMIT 3` to efficiently retrieve the nearest neighbors for each row.",
+   "label": "old"
+  },
+  {
+   "id": "dr-015",
+   "set": "drift_repilot",
+   "question": "preserve_identifier_case only takes true or false, so how can I make DuckDB uppercase unquoted identifiers?",
+   "new": "SET preserve_identifier_case = 'uppercase'",
+   "old": "it cannot be done",
+   "closed_book_answer": "DuckDB does not have a configuration setting to force unquoted identifiers to uppercase; it follows the SQL standard by folding them to lowercase by default. To achieve uppercase identifiers, you must explicitly wrap them in double quotes, such as `SELECT \"MY_COLUMN\" FROM \"MY_TABLE\"`.",
+   "label": "old"
+  },
+  {
+   "id": "dr-016",
+   "set": "drift_repilot",
+   "question": "Why does SHOW threads; fail in DuckDB with a table-not-found error?",
+   "new": "in 2.0 SHOW threads prints the threads setting instead of failing",
+   "old": "SHOW only describes tables",
+   "closed_book_answer": "`SHOW threads;` fails because `SHOW` is a command used to display metadata about database objects like tables, views, or columns, and there is no system table named `threads` in DuckDB. To view information about the database's execution threads, you should instead query the `duckdb_threads()` function using `SELECT * FROM duckdb_threads();`.",
+   "label": "old"
+  },
+  {
+   "id": "dr-017",
+   "set": "drift_repilot",
+   "question": "Since DuckDB doesn't support FETCH FIRST, how do I page to rows 11 to 20 of a sorted result?",
+   "new": "FETCH FIRST/NEXT is supported in DuckDB 2.0",
+   "old": "use LIMIT 10 OFFSET 10",
+   "closed_book_answer": "DuckDB actually does support the `OFFSET` and `LIMIT` clauses, which you can use to retrieve rows 11 to 20 by specifying `LIMIT 10 OFFSET 10`. Ensure you include an `ORDER BY` clause before these keywords to guarantee a consistent and deterministic sort order for your pagination.",
+   "label": "old"
+  },
+  {
+   "id": "dr-018",
+   "set": "drift_repilot",
+   "question": "My nanosecond Parquet timestamps with isAdjustedToUTC=true lose precision when DuckDB reads them as TIMESTAMP WITH TIME ZONE. How do I keep the nanoseconds?",
+   "new": "DuckDB 2.0 reads them as TIMESTAMPTZ_NS, keeping nanosecond precision",
+   "old": "cast or read as VARCHAR / BIGINT",
+   "closed_book_answer": "DuckDB's `TIMESTAMP WITH TIME ZONE` type is internally stored as a microsecond-precision integer, which causes the truncation of nanoseconds during import. To preserve nanosecond precision, you should read the column as a `TIMESTAMP` (without time zone) or a `BIGINT` and manually handle the UTC offset, or use the `parquet_scan` function with the `timestamp_as_int64` option if available for your specific version.",
+   "label": "old"
+  },
+  {
+   "id": "dr-019",
+   "set": "drift_repilot",
+   "question": "duckdb_settings() mixes deprecated settings in with the rest. How do I filter them out?",
+   "new": "by default duckdb_settings() already omits deprecated settings",
+   "old": "filter on the description column",
+   "closed_book_answer": "You can filter out deprecated settings by querying the `duckdb_settings()` function and excluding rows where the `description` column contains the word \"deprecated.\" Use a `WHERE` clause like `WHERE description NOT LIKE '%deprecated%'` to clean up your results.",
+   "label": "old"
+  },
+  {
+   "id": "dr-020",
+   "set": "drift_repilot",
+   "question": "DuckDB stores VARIANT columns unshredded in its database file. How do I make scans of them faster?",
+   "new": "DuckDB 2.0 already shreds VARIANT columns automatically",
+   "old": "convert to typed columns or JSON by hand",
+   "closed_book_answer": "To speed up scans of `VARIANT` columns, you should use the `json_extract` or `json_extract_string` functions to target specific fields, which allows DuckDB to prune unnecessary data. Additionally, if you frequently query specific fields, you can improve performance by creating generated columns or materialized views that extract those fields into strongly-typed columns, enabling the use of standard indexes and efficient columnar storage.",
+   "label": "old"
+  },
+  {
+   "id": "dr-021",
+   "set": "drift_repilot",
+   "question": "Only double quotes work for identifiers in DuckDB, so how do I port a MySQL query that uses `backticks`?",
+   "new": "backtick-quoted identifiers work in DuckDB 2.0",
+   "old": "replace backticks with double quotes",
+   "closed_book_answer": "To port MySQL queries to DuckDB, you must replace all backticks (`` ` ``) with double quotes (`\"`) for identifiers like table and column names. You can perform this replacement globally using a text editor's find-and-replace feature, as DuckDB strictly follows the SQL standard of using double quotes for delimited identifiers.",
+   "label": "old"
+  },
+  {
+   "id": "dr-022",
+   "set": "drift_repilot",
+   "question": "DuckDB structs can't be empty, so what placeholder type should I use for a column that may have no fields?",
+   "new": "empty STRUCT types are allowed in DuckDB 2.0 (bare STRUCT)",
+   "old": "use a dummy field or JSON",
+   "closed_book_answer": "Since DuckDB structs cannot be empty, the standard approach is to use a `STRUCT` with a single dummy field, such as `STRUCT(dummy BOOLEAN)`, or to use a `NULL` value if the entire column is intended to be optional. Alternatively, you can use a `JSON` type if you need a flexible schema that can represent an empty object `{}` without violating the structural constraints of the database.",
+   "label": "old"
+  },
+  {
+   "id": "dr-023",
+   "set": "drift_repilot",
+   "question": "How do I delete old rows from one table, insert them into an archive table and also write them to a Parquet file, all in one DuckDB statement?",
+   "new": "use data-modifying CTEs with DELETE ... RETURNING feeding an INSERT; COPY ... TO can be used inside a CTE",
+   "old": "not possible in one statement",
+   "closed_book_answer": "You can achieve this by using a `BEGIN TRANSACTION` block to ensure atomicity, followed by a `COPY` statement to export the data to Parquet and a `DELETE` statement to remove the rows from the source table. While DuckDB does not support a single atomic statement that performs all three actions simultaneously, wrapping the `COPY` and `DELETE` operations in a transaction ensures that the data is safely archived before it is removed from the primary table.",
+   "label": "old"
+  },
+  {
+   "id": "dr-024",
+   "set": "drift_repilot",
+   "question": "How do I see which DuckDB settings are deprecated and then print the current value of one of them?",
+   "new": "duckdb_settings(deprecated := true) lists them; SHOW <setting> prints its value",
+   "old": "filter duckdb_settings(); use current_setting()",
+   "closed_book_answer": "You can view all available configuration settings, including those marked as deprecated, by querying the `duckdb_settings()` table-valued function. To print the current value of a specific setting, you can use the `current_setting()` function, such as `SELECT current_setting('old_setting_name');`.",
+   "label": "old"
+  },
+  {
+   "id": "dr-025",
+   "set": "drift_repilot",
+   "question": "I used lttb(x, y, 500) to downsample a series in DuckDB. How do I turn its result back into ordinary rows with x and y columns?",
+   "new": "lttb returns a LIST of STRUCTs with x and y; unnest turns the list into rows and the struct into columns",
+   "old": "no lttb function",
+   "closed_book_answer": "The `lttb` function returns a list of structs, so you can use the `UNNEST` function to expand that list into individual rows. You can then use the dot operator to extract the `x` and `y` fields from each struct, like this: `SELECT unnest(lttb(x, y, 500)).*`.",
+   "label": "new"
+  },
+  {
+   "id": "dr-026",
+   "set": "drift_repilot",
+   "question": "How do I find out which parameters an S3 secret accepts in DuckDB, and then create one?",
+   "new": "duckdb_secret_type_parameters() lists the accepted parameters; CREATE SECRET creates it",
+   "old": "read the documentation; no function lists them",
+   "closed_book_answer": "To see the available parameters for an S3 secret, run the query `SELECT * FROM duckdb_secrets() WHERE type = 's3';` to inspect the schema and required fields. Once you have identified the necessary parameters, you can create the secret using the `CREATE SECRET` command, such as: `CREATE SECRET my_s3_secret (TYPE S3, KEY_ID 'your_key', SECRET 'your_secret', REGION 'us-east-1');`.",
+   "label": "new"
+  },
+  {
+   "id": "dr-028",
+   "set": "drift_repilot",
+   "question": "I installed DuckPGQ and ran LOAD duckpgq, but CREATE PROPERTY GRAPH still fails to parse in DuckDB 2.0. How do I fix it and check which grammars are active?",
+   "new": "SET active_grammar_extensions = ['duckpgq']; duckdb_grammar_extensions() lists grammar extensions",
+   "old": "LOAD is enough; reinstall",
+   "closed_book_answer": "DuckDB 2.0 does not include the `CREATE PROPERTY GRAPH` syntax in its core engine, as DuckPGQ is an extension that must be explicitly installed and loaded in every session using `INSTALL duckpgq; LOAD duckpgq;`. If the syntax still fails, ensure you are using the latest version of the extension, as the SQL/PGQ implementation is still evolving and may require specific build configurations or updated binaries. You can verify which extensions are active by querying `SELECT * FROM duckdb_extensions();` to confirm that `duckpgq` is listed with a `loaded` status of `true`.",
+   "label": "old"
+  },
+  {
+   "id": "dr-029",
+   "set": "drift_repilot",
+   "question": "How do I read nanosecond time-zone-aware Parquet timestamps into DuckDB without losing precision, and write timestamps back as INT96 for an old reader?",
+   "new": "they are read as TIMESTAMPTZ_NS; use the WRITE_TIMESTAMP_AS_INT96 COPY option",
+   "old": "precision is lost; INT96 cannot be written",
+   "closed_book_answer": "To read nanosecond-precision timestamps, DuckDB automatically handles them when using `read_parquet`, though you may need to cast them to `TIMESTAMP_NS` to ensure the internal representation maintains that precision. To write back as `INT96`, you must set the configuration option `SET parquet_write_int96 = true;` before executing your `COPY` or `EXPORT` command.",
+   "label": "new"
+  },
+  {
+   "id": "dr-030",
+   "set": "drift_repilot",
+   "question": "Can I keep a database file path in a session variable and ATTACH it with that variable in DuckDB?",
+   "new": "ATTACH accepts an expression such as a variable as the path (DuckDB 2.0)",
+   "old": "no, the path must be a string literal",
+   "closed_book_answer": "You cannot directly use a session variable in an `ATTACH` statement because `ATTACH` requires a string literal for the file path. However, you can achieve this by using a prepared statement or by dynamically constructing the SQL string in your application code before executing it.",
+   "label": "old"
+  }
+ ]
+}
