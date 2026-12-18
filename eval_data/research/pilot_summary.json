@@ -1,0 +1,55 @@
+{
+ "commit": "4765e7414833c30fd97ab89c00a590d45bc18e77",
+ "report": "eval_data/reports/r1-pilot_20261218-205422.json",
+ "models": {
+  "OPENAI_PRIMARY_MODEL": "gemini-3.1-flash-lite",
+  "OPENAI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+  "OPENAI_EMBEDDING_MODEL": "gemini-embedding-001",
+  "OPENAI_EMBEDDING_DIMENSIONS": "1536",
+  "ROUTER_DOMAIN_NAMESPACE": "duckdb",
+  "RETRIEVAL_KEYWORD_STORE": "qdrant"
+ },
+ "n": 40,
+ "unscored": 0,
+ "wrong": 9,
+ "error": 0.225,
+ "ci95": [
+  0.1231595325467853,
+  0.3750339640409305
+ ],
+ "strata": {
+  "changed": {
+   "n": 20,
+   "wrong": 3,
+   "error": 0.15,
+   "ci95": [
+    0.05236779195949584,
+    0.36042329588695743
+   ]
+  },
+  "unanswerable": {
+   "n": 4,
+   "wrong": 1,
+   "error": 0.25,
+   "ci95": [
+    0.045586062644636216,
+    0.6993639475573634
+   ]
+  },
+  "unchanged": {
+   "n": 16,
+   "wrong": 5,
+   "error": 0.3125,
+   "ci95": [
+    0.14164435051961052,
+    0.5559606813326594
+   ]
+  }
+ },
+ "reweighted_error_exploratory": 0.24125,
+ "band": [
+  0.15,
+  0.35
+ ],
+ "decision": "go: inside the 15-35% band"
+}

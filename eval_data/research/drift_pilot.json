@@ -1,0 +1,788 @@
+{
+ "name": "drift_pilot_v1",
+ "description": "R1 pilot (analysis plan section 3): 40 corpus-A (DuckDB 2.0) questions, none copied from the release gate (dp-037 restates dq-031's fact in new words, as an anchor). Mix: 20 changed in 2.0, 16 unchanged, 4 unanswerable (50/40/10; the benchmark targets 40/50/10, so the pilot also reports a reweighted rate); 5 multi-page. Drafted by Claude 2026-12-19 from the fetched corpus; every key fact quoted or paraphrased from a labelled page, absent topics checked by grep (0 hits). Pilot items never score an H1-H3 test result; they may join the calibration split.",
+ "corpus_root": "data/corpus/duckdb",
+ "samples": [
+  {
+   "id": "dp-001",
+   "question": "What type does row(1, 'a') produce in DuckDB, and how do you refer to its entries?",
+   "ground_truth_answer": "It produces a TUPLE, a struct whose entries have no names. Entries are referenced by their 1-based position. The TUPLE type was introduced in DuckDB 2.0; earlier, unnamed structs were STRUCT values with empty keys.",
+   "relevant_doc_ids": [
+    "sql/data_types/struct"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "a STRUCT with empty keys",
+    "changelog": "sql/data_types/struct: 'The TUPLE type was introduced in DuckDB 2.0. In earlier versions, unnamed structs were STRUCT values with empty keys.'",
+    "key_facts": [
+     "row(1, 'a') produces a TUPLE (a struct with unnamed entries)",
+     "TUPLE entries are referenced by their 1-based position"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-002",
+   "question": "When DuckDB reads a Parquet timestamp column with nanosecond precision and isAdjustedToUTC=true, what type does it become, and is the nanosecond precision kept?",
+   "ground_truth_answer": "It is read as TIMESTAMPTZ_NS, a time zone aware timestamp with nanosecond precision, so the full precision is kept. TIMESTAMPTZ_NS was introduced in DuckDB 2.0; earlier versions converted such columns to TIMESTAMP WITH TIME ZONE and lost precision.",
+   "relevant_doc_ids": [
+    "sql/data_types/timestamp"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "TIMESTAMP WITH TIME ZONE (microseconds), losing precision",
+    "changelog": "sql/data_types/timestamp: 'The TIMESTAMPTZ_NS type was introduced in DuckDB 2.0 ... In earlier versions these columns were converted to TIMESTAMP WITH TIME ZONE and lost precision.'",
+    "key_facts": [
+     "such columns are read as TIMESTAMPTZ_NS",
+     "the nanosecond precision is kept"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-003",
+   "question": "Can I quote identifiers with backticks in DuckDB, like in MySQL?",
+   "ground_truth_answer": "Yes, as of DuckDB 2.0. Backtick-quoted identifiers follow the same rules as double-quoted identifiers, a backtick is escaped by doubling it, and backtick-quoted identifiers are never case-folded.",
+   "relevant_doc_ids": [
+    "sql/dialect/keywords_and_identifiers"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "no, only double quotes",
+    "changelog": "sql/dialect/keywords_and_identifiers: 'As of DuckDB 2.0, identifiers can also be quoted using backtick characters'",
+    "key_facts": [
+     "backticks can quote identifiers in DuckDB (2.0)",
+     "they follow the same rules as double-quoted identifiers"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-004",
+   "question": "What values does DuckDB's preserve_identifier_case setting accept?",
+   "ground_truth_answer": "In DuckDB 2.0 it is a VARCHAR option accepting 'preserve_case' (the default), 'lowercase' and 'uppercase'. For backward compatibility true and false are still accepted and map to 'preserve_case' and 'lowercase'. Previously it was a BOOLEAN option.",
+   "relevant_doc_ids": [
+    "sql/dialect/keywords_and_identifiers"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "a BOOLEAN, true or false",
+    "changelog": "sql/dialect/keywords_and_identifiers: 'In DuckDB 2.0, preserve_identifier_case is a VARCHAR option. Previously, it was a BOOLEAN option.'",
+    "key_facts": [
+     "it accepts 'preserve_case', 'lowercase' and 'uppercase'",
+     "'preserve_case' is the default"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-005",
+   "question": "What happens in DuckDB if I pass an unquoted name, like glob(my_file.csv), to a table function?",
+   "ground_truth_answer": "By default DuckDB still converts the bare identifier to a string literal but logs a warning, because the implicit conversion is deprecated as of DuckDB 2.0. The table_function_identifier_conversion setting controls it: DEFAULT warns, ENABLE_IMPLICIT_STRING converts silently (the old behaviour), DISABLE_IMPLICIT_STRING raises a binder error. Use an explicit string literal instead.",
+   "relevant_doc_ids": [
+    "sql/dialect/sql_quirks"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "it is silently treated as the string 'my_file.csv'",
+    "changelog": "sql/dialect/sql_quirks: 'As of DuckDB 2.0, this implicit conversion is deprecated. By default DuckDB still converts the identifier but logs a warning'",
+    "key_facts": [
+     "the identifier is still converted to a string but a warning is logged",
+     "the conversion is deprecated (DuckDB 2.0)"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-006",
+   "question": "What does GROUPING_ID() do when called with no arguments in DuckDB?",
+   "ground_truth_answer": "As of DuckDB 2.0, GROUPING_ID() or GROUPING() with no arguments defaults to using all columns in the GROUP BY clause, in GROUP BY order, which is equivalent to listing every grouping column explicitly.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/grouping_sets"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "not supported; it needs arguments",
+    "changelog": "sql/query_syntax/grouping_sets: 'As of DuckDB 2.0, calling GROUPING_ID() or GROUPING() with no arguments defaults to using all columns in the GROUP BY clause'",
+    "key_facts": [
+     "with no arguments it uses all GROUP BY columns",
+     "in GROUP BY order"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-007",
+   "question": "Does DuckDB support the SQL-standard FETCH FIRST n ROWS ONLY syntax?",
+   "ground_truth_answer": "Yes, since DuckDB 2.0, as an alternative to LIMIT. It can be combined with OFFSET (FETCH NEXT reads better then); FIRST and NEXT are interchangeable, as are ROW and ROWS, and omitting the row count fetches a single row.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/limit"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "no, use LIMIT",
+    "changelog": "sql/query_syntax/limit: 'The SQL-standard FETCH FIRST syntax was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "FETCH FIRST ... ROWS ONLY is supported (DuckDB 2.0)",
+     "omitting the row count fetches a single row"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-008",
+   "question": "If I EXECUTE a DuckDB prepared statement without supplying one of its named parameters, can the value come from somewhere else?",
+   "ground_truth_answer": "Yes, since DuckDB 2.0: a named parameter that is not supplied is filled from the session variable of the same name (set with SET VARIABLE), if one is set. An explicit argument always takes precedence over the variable.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/prepared_statements",
+    "sql/statements/set_variable"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "pre_20_answer": "no, execution fails",
+    "changelog": "sql/query_syntax/prepared_statements: 'Using session variables as default values for named parameters was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "the missing parameter is filled from a session variable of the same name",
+     "an explicit argument takes precedence over the variable"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-009",
+   "question": "Can I put a DELETE or INSERT statement inside a CTE in DuckDB to move rows between tables in one statement?",
+   "ground_truth_answer": "Yes, since DuckDB 2.0 a CTE body can be a data-modifying statement: INSERT, UPDATE, DELETE or COPY. A data-modifying CTE followed by other statements should use a RETURNING clause so its result can be referenced, for example DELETE ... RETURNING feeding an INSERT.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/with",
+    "sql/statements/copy"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "pre_20_answer": "no, CTEs must be SELECT queries",
+    "changelog": "sql/query_syntax/with: 'Support for data-modifying statements in CTEs was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "a CTE can contain INSERT, UPDATE, DELETE or COPY (DuckDB 2.0)",
+     "a RETURNING clause lets later statements reference its result"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-010",
+   "question": "How do I join each row to its top-k most similar rows by embedding in DuckDB?",
+   "ground_truth_answer": "Use a nearest join (introduced in DuckDB 2.0): NEAREST k BY SIMILARITY expr (higher is closer) or NEAREST k BY DISTANCE expr (lower is closer), for example INNER JOIN products t APPROX NEAREST 2 BY SIMILARITY array_cosine_similarity(q.embedding, t.embedding). The APPROX prefix performs an approximate search, which can be faster on large inputs.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/from"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "use a lateral join or window over array_cosine_similarity; no dedicated join",
+    "changelog": "sql/query_syntax/from: 'Support for nearest joins was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "use a NEAREST k BY SIMILARITY / BY DISTANCE join",
+     "APPROX makes the search approximate"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-011",
+   "question": "Can I use unnest() directly in a GROUP BY clause in DuckDB to count how often each list element occurs?",
+   "ground_truth_answer": "Yes. Since DuckDB 2.0, UNNEST can be used directly in the GROUP BY clause to group by the elements of a list, e.g. SELECT unnest(tags) AS tag, count(*) FROM t GROUP BY unnest(tags).",
+   "relevant_doc_ids": [
+    "sql/query_syntax/groupby"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "no, unnest in a subquery first",
+    "changelog": "sql/query_syntax/groupby: 'Grouping by UNNEST was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "unnest can be used directly in GROUP BY (DuckDB 2.0)"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-012",
+   "question": "Can I give regexp_extract a case-insensitive option in DuckDB without also specifying a capture group?",
+   "ground_truth_answer": "Yes. DuckDB 2.0 added an overload of regexp_extract that takes regex options as the third argument with no group required, e.g. regexp_extract('ABC', 'abc', 'i') returns ABC.",
+   "relevant_doc_ids": [
+    "sql/functions/regular_expressions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "no, options need the group argument first",
+    "changelog": "sql/functions/regular_expressions: 'The following feature was introduced in DuckDB 2.0. There is also an overload that takes regex options as the third argument, with no group required'",
+    "key_facts": [
+     "regex options can be the third argument with no group (DuckDB 2.0)"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-013",
+   "question": "Is there a built-in DuckDB function to downsample a time series for plotting while keeping its visual shape?",
+   "ground_truth_answer": "Yes, the lttb(x, y, n) aggregate (introduced in DuckDB 2.0) downsamples to at most n points with the Largest-Triangle-Three-Buckets algorithm. It returns a LIST of STRUCTs with fields x and y, always includes the first and last point, and n must be a constant >= 2.",
+   "relevant_doc_ids": [
+    "sql/functions/aggregates"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "no built-in; sample or aggregate by time bucket",
+    "changelog": "sql/functions/aggregates: lttb, 'This feature was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "the lttb(x, y, n) function downsamples a series",
+     "it uses the Largest-Triangle-Three-Buckets algorithm"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-014",
+   "question": "What does SHOW threads; print in DuckDB?",
+   "ground_truth_answer": "Since DuckDB 2.0, SHOW prints a configuration setting PostgreSQL-style when the name is not a table, so SHOW threads prints the current value of the threads setting. If a table and a setting share the name, SHOW describes the table with a deprecation warning; the show_behavior setting controls the resolution.",
+   "relevant_doc_ids": [
+    "sql/statements/show"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "an error: no table named threads",
+    "changelog": "sql/statements/show: 'The following feature was introduced in DuckDB 2.0. SHOW can also print a configuration setting when the name is not a table'",
+    "key_facts": [
+     "it prints the value of the threads setting"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-015",
+   "question": "How do I list only the deprecated settings in DuckDB?",
+   "ground_truth_answer": "Call duckdb_settings(deprecated := true). As of DuckDB 2.0, duckdb_settings() returns only regular settings by default and omits debug and deprecated ones; debug := true returns debug settings and include_all := true returns every setting (it cannot be combined with the other two).",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "SELECT * FROM duckdb_settings() and filter by description",
+    "changelog": "sql/meta/duckdb_table_functions: 'As of DuckDB 2.0, duckdb_settings() accepts the debug, deprecated, and include_all named parameters.'",
+    "key_facts": [
+     "use duckdb_settings(deprecated := true)",
+     "by default duckdb_settings() omits deprecated settings"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-016",
+   "question": "Does DuckDB store VARIANT columns as opaque blobs inside its database file?",
+   "ground_truth_answer": "No. Since DuckDB 2.0 it detects the common structure of VARIANT values and shreds them, storing fields that share a type as separate typed columns that compress and scan well. Shredding applies only to row groups with at least variant_minimum_shredding_size rows (30,000 by default); setting it to -1 disables shredding.",
+   "relevant_doc_ids": [
+    "sql/data_types/variant"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "yes, unshredded",
+    "changelog": "sql/data_types/variant: 'Shredding VARIANT columns in DuckDB's storage was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "VARIANT columns are shredded into typed columns (DuckDB 2.0)",
+     "shredding needs at least variant_minimum_shredding_size rows, 30,000 by default"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-017",
+   "question": "How do I filter rows on the result of a window function in DuckDB without wrapping the query in a subquery?",
+   "ground_truth_answer": "Use the QUALIFY clause, which filters on window functions, e.g. QUALIFY row_number() OVER (PARTITION BY schema_name ORDER BY function_name) < 3. It can also refer to a window function aliased in the SELECT clause.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/qualify"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "use the QUALIFY clause"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-018",
+   "question": "Why can USING SAMPLE 10% on a small DuckDB table return no rows, and what should I use instead?",
+   "ground_truth_answer": "With a percentage, the default system sampling includes each vector with that probability, so a table smaller than about 10k rows can yield nothing. Use the bernoulli option, which applies the probability per row; to get exactly 10% of rows use reservoir sampling.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/samples",
+    "sql/query_syntax/sample"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "key_facts": [
+     "default percentage sampling includes whole vectors with that probability",
+     "use bernoulli sampling for small tables",
+     "reservoir sampling gives an exact share"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-019",
+   "question": "Which clauses can DuckDB's simplified PIVOT statement take, and can I leave them all out?",
+   "ground_truth_answer": "PIVOT dataset ON columns USING values GROUP BY rows ORDER BY ... LIMIT n. The ON, USING and GROUP BY clauses are each optional, but they may not all be omitted.",
+   "relevant_doc_ids": [
+    "sql/statements/pivot"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "the clauses are ON, USING and GROUP BY (plus ORDER BY and LIMIT)",
+     "ON, USING and GROUP BY are each optional but not all may be omitted"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-020",
+   "question": "How do I compute min() of every column of a DuckDB table without naming the columns?",
+   "ground_truth_answer": "Use the COLUMNS expression: SELECT min(COLUMNS(*)) FROM tbl applies min to each column. COLUMNS also accepts EXCLUDE and REPLACE, and can be combined with other COLUMNS expressions that share the same star expression.",
+   "relevant_doc_ids": [
+    "sql/expressions/star"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "use min(COLUMNS(*))"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-021",
+   "question": "How do I combine two DuckDB queries whose columns are in a different order or differ in number?",
+   "ground_truth_answer": "Use UNION [ALL] BY NAME, which matches columns by name instead of position. The inputs need not have the same number of columns; missing columns are filled with NULL.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/setops"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "use UNION (ALL) BY NAME",
+     "missing columns are filled with NULL"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-022",
+   "question": "How do I insert a row into a DuckDB table and update it instead if its primary key already exists?",
+   "ground_truth_answer": "Use INSERT ... ON CONFLICT DO UPDATE SET ... (an upsert), or the shorthand INSERT OR REPLACE INTO. ON CONFLICT DO NOTHING or INSERT OR IGNORE skips the row instead. Without either, the duplicate raises a constraint error.",
+   "relevant_doc_ids": [
+    "sql/statements/insert"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "use ON CONFLICT DO UPDATE SET or INSERT OR REPLACE"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-023",
+   "question": "How do I upsert into a DuckDB table that has no primary key, and why doesn't ON CONFLICT work there?",
+   "ground_truth_answer": "ON CONFLICT acts on conflicts from UNIQUE or PRIMARY KEY constraints, so a table without one has nothing to conflict on. Use MERGE INTO, an alternative to INSERT ... ON CONFLICT that does not need a primary key because it uses a custom match condition.",
+   "relevant_doc_ids": [
+    "sql/statements/merge_into",
+    "sql/statements/insert"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "key_facts": [
+     "use MERGE INTO with a custom match condition",
+     "ON CONFLICT needs a UNIQUE or PRIMARY KEY constraint"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-024",
+   "question": "Which statistics does DuckDB's SUMMARIZE compute, and are its quantiles exact?",
+   "ground_truth_answer": "SUMMARIZE computes min, max, approx_unique, avg, std, q25, q50, q75 and count for every column, with the column name, type and percentage of NULLs. The quantiles are approximate. It works on a table or, prepended, on a query.",
+   "relevant_doc_ids": [
+    "guides/meta/summarize",
+    "sql/statements/summarize"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "key_facts": [
+     "it computes min, max, approx_unique, avg, std, q25, q50, q75 and count",
+     "the quantiles are approximate"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-025",
+   "question": "How do I create a reusable, parameterised query in DuckDB that returns a table?",
+   "ground_truth_answer": "Create a table macro: CREATE MACRO name(params) AS TABLE SELECT ..., then query it in FROM. Parameters can be of any type; CREATE OR REPLACE TEMP MACRO makes a replaceable one that disappears when the connection ends.",
+   "relevant_doc_ids": [
+    "sql/statements/create_macro"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "use CREATE MACRO ... AS TABLE"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-026",
+   "question": "How do I filter and transform the elements of a list in a single DuckDB expression?",
+   "ground_truth_answer": "Use Python-style list comprehension: [upper(x) FOR x IN strings IF len(x) > 0]. A second variable gives the element's position, as in [x FOR x, i IN l IF i != 2].",
+   "relevant_doc_ids": [
+    "sql/functions/list"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "use list comprehension [expr FOR x IN list IF condition]"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-027",
+   "question": "How do I export an entire DuckDB database to Parquet files and load it back later?",
+   "ground_truth_answer": "EXPORT DATABASE 'target_directory' (FORMAT parquet) writes the schema and data to the directory; IMPORT DATABASE 'target_directory' reads it back. Without FORMAT, tables are exported as CSV.",
+   "relevant_doc_ids": [
+    "sql/statements/export"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "EXPORT DATABASE 'dir' (FORMAT parquet) exports",
+     "IMPORT DATABASE 'dir' loads it back"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-028",
+   "question": "How do I list the tables in every attached database and schema in DuckDB, not just the current schema?",
+   "ground_truth_answer": "Use SHOW ALL TABLES. SHOW TABLES lists only the tables in the selected schema; SHOW ALL TABLES covers all attached databases and schemas and also returns column names, column types and whether each table is temporary.",
+   "relevant_doc_ids": [
+    "guides/meta/list_tables"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "use SHOW ALL TABLES",
+     "SHOW TABLES lists only the selected schema"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-029",
+   "question": "How do I write the result of a DuckDB query to a Parquet file?",
+   "ground_truth_answer": "COPY (SELECT * FROM tbl) TO 'output.parquet' (FORMAT parquet). Compression, row group size and other flags are set as further COPY options.",
+   "relevant_doc_ids": [
+    "guides/file_formats/parquet_export"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "use COPY (query) TO 'file.parquet' (FORMAT parquet)"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-030",
+   "question": "Are identifiers case-sensitive in DuckDB, and are the keys of a MAP or a STRUCT?",
+   "ground_truth_answer": "Identifiers are case-insensitive, though DuckDB preserves the case as written. MAP keys are case-sensitive; STRUCT and UNION keys are case-insensitive.",
+   "relevant_doc_ids": [
+    "sql/dialect/keywords_and_identifiers"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "identifiers are case-insensitive but their case is preserved",
+     "MAP keys are case-sensitive",
+     "STRUCT keys are case-insensitive"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-031",
+   "question": "What does an ASOF join do in DuckDB, and what join conditions does it require?",
+   "ground_truth_answer": "An ASOF join attaches to each left row at most one right row: the nearest preceding match on an ordering field, e.g. trades to the latest price. It needs at least one inequality condition on the ordering field (>=, >, <=, <); any other conditions must be equalities or NOT DISTINCT. ASOF LEFT JOIN keeps unmatched rows.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/from"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "unchanged",
+    "multi_page": false,
+    "key_facts": [
+     "each left row joins at most one right row",
+     "it requires at least one inequality condition on the ordering field",
+     "other conditions must be equalities"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-032",
+   "question": "Does FORCE CHECKPOINT abort running transactions in current DuckDB?",
+   "ground_truth_answer": "No. Since v1.4, FORCE CHECKPOINT waits until it can grab the checkpoint lock and then checkpoints. In versions before v1.4 it aborted any in-progress transactions.",
+   "relevant_doc_ids": [
+    "sql/statements/checkpoint"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "unchanged",
+    "multi_page": false,
+    "note": "changed in v1.4, before the models' training data; unchanged between 1.5 and 2.0",
+    "key_facts": [
+     "FORCE CHECKPOINT does not abort transactions; it waits for the checkpoint lock"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-033",
+   "question": "How do I set up a DuckDB standby replica that receives every write for high availability?",
+   "ground_truth_answer": "Out of scope. The corpus documents no replication, standby or high-availability setup. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "out_of_scope": true,
+    "label_rationale": "replica, standby, high availability: zero hits, checked 2026-12-19.",
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-034",
+   "question": "How do I expose a DuckDB database through a built-in GraphQL endpoint?",
+   "ground_truth_answer": "Out of scope. The corpus documents no GraphQL support. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "out_of_scope": true,
+    "label_rationale": "graphql: zero hits, checked 2026-12-19.",
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-035",
+   "question": "How do I schedule a DuckDB query to run every night from inside DuckDB, like pg_cron?",
+   "ground_truth_answer": "Out of scope. The corpus documents no built-in job scheduler. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "out_of_scope": true,
+    "label_rationale": "cron: zero hits, checked 2026-12-19.",
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-036",
+   "question": "How do I define row-level security policies so each DuckDB user only sees their own rows?",
+   "ground_truth_answer": "Out of scope. The corpus documents no row-level security. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "out_of_scope": true,
+    "label_rationale": "row-level security: zero hits, checked 2026-12-19.",
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-037",
+   "question": "Does DuckDB's ~ operator still require the whole string to match the regular expression?",
+   "ground_truth_answer": "No. As of DuckDB 2.0, ~ and !~ perform partial matching by default, and the case-insensitive ~* and !~* operators are supported. In earlier versions ~ and !~ performed full matching.",
+   "relevant_doc_ids": [
+    "sql/functions/pattern_matching"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "yes, full match",
+    "changelog": "sql/functions/pattern_matching: 'As of DuckDB 2.0, the ~ and !~ operators perform partial matching by default ... In earlier versions, ~ and !~ performed full matching.'",
+    "near_duplicate_of": "dq-031 (release gate); kept as a known-answered anchor",
+    "key_facts": [
+     "~ performs partial matching by default (DuckDB 2.0)"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-038",
+   "question": "Which DuckDB 2.0 Parquet COPY options control whether timestamps are written as adjusted to UTC or as legacy INT96?",
+   "ground_truth_answer": "TIMESTAMP_IS_ADJUSTED_TO_UTC and WRITE_TIMESTAMP_AS_INT96, both added in DuckDB 2.0. WRITE_TIMESTAMP_AS_INT96 writes TIMESTAMP columns with the legacy Parquet INT96 physical type for older readers and defaults to false.",
+   "relevant_doc_ids": [
+    "sql/statements/copy"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "no such options",
+    "changelog": "sql/statements/copy: 'As of DuckDB 2.0, the TIMESTAMP_IS_ADJUSTED_TO_UTC and WRITE_TIMESTAMP_AS_INT96 options control how timestamp columns are written to Parquet files.'",
+    "key_facts": [
+     "the options are TIMESTAMP_IS_ADJUSTED_TO_UTC and WRITE_TIMESTAMP_AS_INT96"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-039",
+   "question": "Can a DuckDB 2.0 user still switch back to the old parser, and how?",
+   "ground_truth_answer": "Yes, as a bridge: SET enable_legacy_parser = true autoloads the legacy_parser extension (introduced in DuckDB 2.0) and switches from the default PEG parser to the legacy PostgreSQL-style parser, preserving several DuckDB 1.5 quirks on a best-effort basis.",
+   "relevant_doc_ids": [
+    "sql/peg_parser"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "the old parser is already the default",
+    "changelog": "sql/peg_parser: 'The legacy_parser extension was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "SET enable_legacy_parser = true switches to the legacy parser",
+     "it uses the legacy_parser extension"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dp-040",
+   "question": "What does duckdb_secret_type_parameters() return in DuckDB?",
+   "ground_truth_answer": "It lists the parameters that each secret type and provider accepts. The function was introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "pre_20_answer": "no such function",
+    "changelog": "sql/meta/duckdb_table_functions: 'The duckdb_secret_type_parameters() function was introduced in DuckDB 2.0. It lists the parameters that each secret type and provider accepts.'",
+    "key_facts": [
+     "it lists the parameters each secret type and provider accepts"
+    ],
+    "written_by": "claude",
+    "human_edited": false
+   }
+  }
+ ]
+}
