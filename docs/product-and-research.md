@@ -1,7 +1,8 @@
 # Atlas: the product track and the research track
 
-**Status: DRAFT for the owner's decision (D12), written 2026-12-18.**
-Nothing here is scheduled until the owner approves it in `planning/PLAN.md`.
+**Status: APPROVED by the owner 2026-12-18 (D12), with the Apache-2.0
+licence.** Milestones and tasks are tracked in `planning/PLAN.md`; this note is
+the design behind them.
 
 The owner's direction, 2026-12-18: Atlas is mid-development, not finished.
 Two tracks run side by side. One is a **product** people actually use. The other

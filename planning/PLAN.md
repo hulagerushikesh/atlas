@@ -1,10 +1,11 @@
 # Atlas — the plan
 
 **Read this file first, every session. It is the only planning file that is
-current.** Last updated 2026-11-24.
+current.** Last updated 2026-12-18.
 
 Status of this plan: **APPROVED by the owner, 2026-11-12.** Work proceeds
-through section 4 in order.
+through section 4 in order. **Since 2026-12-18 (D12): two tracks, product
+(P1–P4) and research (R0–R4)**, designed in `docs/product-and-research.md`.
 
 ---
 
@@ -57,7 +58,7 @@ goes into maintenance and stops consuming sessions.
 
 ### M6 — A stranger gets it in two minutes
 
-- [ ] **6.1** A 90-second screen recording (question → answer → evidence →
+- [ ] **6.1** *(Paused until P1 ships, D12.)* A 90-second screen recording (question → answer → evidence →
       trust verdict) sits at the top of the README and on the landing page.
 - [x] **6.2** The README's first screen is: what it is, one screenshot,
       three measured numbers, the live link. Every number quoted in README,
@@ -100,9 +101,8 @@ goes into maintenance and stops consuming sessions.
       in plain words instead of failing.
 - [x] **8.2** A weekly automatic check, costing under ₹1 a month, that
       contacts the owner only when something is wrong.
-- [ ] **8.3** Loose ends closed: ~~old Gemini key revoked (O4)~~ (revoked 2026-11-19) · ~~old FastAPI
-      documents kept or deleted~~ (kept, D3) · ~~the "depth setting ignored on a repeat
-      question" defect fixed or accepted~~ (accepted, D4) · this file marked "maintenance" (last, once everything else is ticked).
+- ~~8.3~~ Loose ends closed and this file marked "maintenance". **Withdrawn 2026-12-18 (D12):**
+      the project is active again; the three loose ends were all closed (O4, D3, D4).
 
 ### M9 — Ready for a 10,000-person company (opened by the owner 2026-11-19, D7)
 
@@ -166,6 +166,38 @@ Why and for whom: `docs/enterprise-product.md`. E1 design: `docs/e1-identity.md`
 - [x] **E6.2** Unanswered-questions report for knowledge owners. **Live 2026-11-28.**
 - [x] **E6.3** 40-question set, release blocked on a drop, answers correct ≥0.85 (≈₹30). **Done 2026-11-29 (T46):** 40 of 40 correct; deploy refuses when answer code changes without a passing run.
 
+### P1–P4 — The product track (approved by the owner 2026-12-18, D12)
+
+Design, "done when" tests and order: `docs/product-and-research.md` §3 and §7.
+
+**P1 Bring your own documents** — a stranger gets a cited answer on their own files within 5 minutes.
+- [ ] **P1.1** "New sheet" in the console: upload up to 20 files or 300 pages a person; unreadable files named.
+- [ ] **P1.2** A free allowance per person (proposed ₹3/day) inside the site cap; plain message when spent.
+- [ ] **P1.3** An empty sheet suggests three questions from the person's own files.
+- [ ] **P1.4** Product numbers recorded (time to first answer, second-day return, thumbs down, cost per person), no question text.
+
+**P2 Run it yourself** — clone to first cited answer in 15 minutes, proven in CI.
+- [x] **P2.1** Apache-2.0 licence; full git history scanned for secrets before announcing. **Done 2026-12-18:** 245 commits, nothing secret found.
+- [ ] **P2.2** One-command local start with a local search database and sample documents; optional ₹0 local embeddings.
+- [ ] **P2.3** Quickstart page, run in CI on every change.
+
+**P3 A trust badge you can count on** (from R2).
+- [ ] **P3.1** The badge states a measured accuracy from R2's calibration.
+- [ ] **P3.2** Below a set confidence, Atlas holds back and says why.
+- [ ] **P3.3** "This changed in a newer version" warning when documents contradict the model's memory.
+
+**P4 Second connector** — only once two people ask for the same one.
+- [ ] **P4.1** Confluence or SharePoint, chosen by demand.
+
+### R0–R4 — The research track (approved by the owner 2026-12-18, D12)
+
+Question: *when a RAG system says its answer is supported, how often is it right, and does that hold when the documents change version?* Hypotheses H1–H3 and rigour rules: `docs/product-and-research.md` §4–§5. Ceiling ≈₹850, every run asked.
+- [ ] **R0** Literature review (~30 papers), pre-registered analysis plan, go/no-go per question. ₹0.
+- [ ] **R1** Drift benchmark, ~300 questions over three post-cutoff releases; owner checks 60; judge agrees ≥85%. ≈₹100.
+- [ ] **R2** Main study, H1–H3 on held-out questions, with confidence intervals. ≈₹700.
+- [ ] **R3** Permission-safe reuse note against the December 2026 paper. ≈₹50.
+- [ ] **R4** Preprint, open benchmark and code, or a written decision not to submit.
+
 ### The stop rule
 
 **Nothing new is built** — no features, no polish, no research — unless
@@ -187,7 +219,10 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T5~~ | ~~Send the invitation in section 5 to five people — **no key needed** (T15 is live)~~ | You | ₹0 | **sent 2026-11-27** | — |
 | ~~T6~~ | ~~Read the logs 3 days after T5; write the findings~~ | C | ₹0 | **done 2026-11-30**: five findings under 6.4; 0 of 5 testers visited | 6.3 |
 | ~~T7~~ | ~~Fix the top finding: testers never opened the link; follow-up (O9); re-read the logs~~ | You, then C | ₹0 | **dropped 2026-11-30** with 6.3–6.4 | — |
-| T53 | E5.3 load test (done 2026-11-30); owner does O2 video, O3 balance, O6 codes; then T3, then 8.3 "maintenance". Not finished before the trip; resumed 2026-12-16 | C + You | ≈₹20 spent | O2, O3, T3 and 8.3 done | 6.1, 8.1, 8.3 |
+| T53 | E5.3 load test (done 2026-11-30); owner does O3 balance, O6 codes. Video (O2, T3) paused until P1 ships; 8.3 withdrawn (D12, 2026-12-18) | C + You | ≈₹20 spent | O3 done | 8.1 |
+| ~~T54~~ | ~~P2.1: Apache-2.0 licence, NOTICE for the fetched document sets, package metadata; scan all history for secrets~~ | C | ₹0 | **done 2026-12-18** — 245 commits scanned for 12 kinds of key and secret-named files: none found (only test placeholders and the example settings file); the wheel carries the licence | P2.1 |
+| T55 | R0: literature review, pre-registered analysis plan, power estimate for R1, go/no-go per research question | C | ₹0 | a 1-page verdict for the owner plus the plan committed | R0 |
+| T56 | P1 design: who may create sheets, limits, the allowance, what is recorded; then build P1.1–P1.4 | C, then You (deploy) | ₹0 build | design note approved, then P1's "done when" test passes | P1.1–P1.4 |
 | ~~T8~~ | ~~Write the interview sheet~~ | C | ₹0 | **done 2026-11-13** — `learning/interview-sheet.md`, its numbers checked by tests | 7.1 |
 | ~~T9~~ | ~~Write the case study; publish on the site~~ | C + You | ₹0 | **done 2026-11-13** — `docs/case-study.md`, linked from the landing page, live since 2026-11-13 | 7.2 |
 | ~~T10~~ | ~~Write new resume bullets as text~~ | C | ₹0 | **done 2026-11-13** — `docs/resume-bullets.md`, its numbers checked by tests | 7.3 |
@@ -302,7 +337,7 @@ E3 (Drive) is done; the owner chose MCP next (D11, 2026-11-28). E4.3 is live and
 | ~~D9~~ **Decided 2026-11-23: yes to both** | **E2's two choices** (`docs/e2-permissions.md` §2): (a) organisation admins read only the documents their groups allow, no bypass; (b) a new upload is open to everyone on its sheet unless the editor narrows it | **Yes to both.** (a) matches Google Drive and what security teams ask for; (b) keeps today's behaviour, so nothing breaks for current users |
 | ~~D10~~ **Decided 2026-11-27: Google Drive first** | Which connector first (E3)? | The owner chose Drive without waiting for the five conversations; their company's Copilot setup (SharePoint/OneDrive, Confluence, Jira, Teams, MCP servers) is the reference in `docs/e3-drive-connector.md` §2 |
 | D11 | **After Drive, which next?** *(Next decided 2026-11-28: MCP server, E7.)* And whether to pay the yearly Google security assessment (≈₹45,000/year, reported) to let any company connect Drive, or rely on companies marking Atlas "Trusted" | **Next: Atlas as an MCP server, then Confluence** (`docs/e3-drive-connector.md` §7). **Assessment: not yet** — only when a paying company refuses the Trusted route |
-| **D12** | **Two tracks, product and research** (owner's direction 2026-12-18; draft in `docs/product-and-research.md`). Five choices: (1) adopt P1–P4 and R0–R4 as milestones, in the order of §7; (2) licence for the public repository; (3) research spend ceiling ≈₹850, each run still asked; (4) pause the video (6.1) until P1 ships and withdraw "maintenance" (8.3); (5) the owner labels 60 benchmark items in R1 (≈2 hours) | **Yes to all; Apache-2.0.** Start with R0 and the licence: both ₹0, and R0 may cut a research question before anything is spent. P4 waits for two people asking for the same connector |
+| ~~D12~~ **Decided 2026-12-18: yes to all five; Apache-2.0** | **Two tracks, product and research** (owner's direction 2026-12-18; draft in `docs/product-and-research.md`). Five choices: (1) adopt P1–P4 and R0–R4 as milestones, in the order of §7; (2) licence for the public repository; (3) research spend ceiling ≈₹850, each run still asked; (4) pause the video (6.1) until P1 ships and withdraw "maintenance" (8.3); (5) the owner labels 60 benchmark items in R1 (≈2 hours) | **Yes to all; Apache-2.0.** Start with R0 and the licence: both ₹0, and R0 may cut a research question before anything is spent. P4 waits for two people asking for the same connector |
 | D3 | Old FastAPI documents: keep or delete | **Decided 2026-11-13: keep** |
 | D4 | "Depth setting ignored on a repeat question" | **Decided 2026-11-13: accepted** — known, never hit a real user |
 | ~~D5~~ **Decided 2026-11-13: yes, ₹10/day cap; task T15** | **Let visitors ask the demo documents without a key?** Today nobody can try Atlas unless you hand them a key. | **Yes, with a hard limit:** no key needed for the demo documents only, capped at about **₹10 a day** in total and a few questions a minute per visitor; uploads and everything else stay key-only. Worst case ≈ ₹300 a month if someone abuses it every day; the cap can be lowered or switched off in one setting. If no: every invitation and the README must say "ask me for a key". This would become a new task before T5. |
@@ -323,6 +358,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-18 — D12 approved: P1–P4 and R0–R4 added, 8.3 withdrawn, video paused; P2.1 done (Apache-2.0, history clean). ₹0.
 - 2026-12-18 — Owner set two tracks (product and research); draft plan for D12 written, nothing scheduled yet. ₹0.
 - 2026-12-16 — Owner back: site, weekly checks and nightly backups all fine over the trip; Copilot Studio (E7.3) dropped; video is next. ₹0.
 - 2026-11-30 — E5.3 load test live: 50/s repeated questions without an error; new answers cap near 0.3/s. ≈₹20.
@@ -485,7 +521,7 @@ Completed **<task ID and plain name>** and pushed <where> / nothing pushed.
 
 **<Nothing needed from you. / The one thing needed from you.>**
 
-This task: <N>% · Plan: <ticked> of 36 · Whole project: <20 + ticked> of 56
+This task: <N>% · Plan: <ticked> of 52 · Whole project: <20 + ticked> of 72
 ```
 
 - Plain words for a non-engineer. No file paths, commit ids, branch names,

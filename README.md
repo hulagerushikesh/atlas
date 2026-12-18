@@ -539,3 +539,10 @@ make eval-compare BASELINE=eval_data/reports/<previous>.json
 
 The A/B comparator applies a 0.02 significance threshold before reporting a
 delta as meaningful.
+
+## Licence
+
+Atlas is licensed under the [Apache License 2.0](LICENSE). The document
+corpora it is measured on are not part of this repository; `make fetch-corpus`
+downloads them from their own projects, under their own licences (DuckDB and
+FastAPI documentation: MIT). See [NOTICE](NOTICE).
