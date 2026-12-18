@@ -148,6 +148,17 @@ The secondary question (R3) asks whether evidence-keyed reuse stays leak-free
 and how it compares with the December 2026 paper. It becomes a short technical
 note, not a paper, unless R0 finds a real gap.
 
+**R0's findings, 2026-12-18 (waiting on the owner's decision, D13).** H2 and R3
+are already published by others. R0 therefore recommends three changes:
+
+- **H2 is reframed** to *test* existing signals rather than invent one.
+- **R3 becomes a free note.**
+- **A ₹15 pilot opens R1.** Atlas must be wrong on 15–35% of its questions, or a
+  trust signal has nothing to predict.
+
+Verdict: [research/r0-literature-review.md](research/r0-literature-review.md).
+Final hypotheses and tests: [research/r0-analysis-plan.md](research/r0-analysis-plan.md).
+
 ## 5. Research milestones
 
 | ID | What | Output | Cost | Done when |
@@ -173,9 +184,9 @@ note, not a paper, unless R0 finds a real gap.
 - Software manuals only, so the results may not hold for HR policies or tickets.
 - Three releases is a small number of "shifts".
 
-The R0 power analysis sizes R1. Our rough estimate is that 300 questions detect
-differences of about 8 percentage points, against about 25 points for today's
-16 questions.
+R0's power analysis: 300 questions detect paired differences of about 7
+percentage points, against about 30 points for today's 16 questions (the
+analysis plan, section 7, gives the assumptions).
 
 ## 6. How the two tracks feed each other
 
