@@ -31,11 +31,12 @@ import shutil
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 import structlog
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 
-from atlas.api import audit, sheet_budget, tenancy
+from atlas.api import audit, self_serve, sheet_budget, tenancy
 from atlas.api.authz import authorize
 from atlas.api.dependencies import get_app_state, get_registry
 from atlas.api.routes.query import _enforce_budget
@@ -246,6 +247,20 @@ async def ingest_upload(
     spend = await sheet_budget.meter_for(ws, app_state.spend)
     await _enforce_budget(spend)
 
+    # P1: a personal sheet also has its stranger-sized limits (self_serve.py).
+    personal = self_serve.is_personal(ws.org_id)
+    own = self_serve.config()
+    record: dict[str, Any] = {}
+    files_now: dict[str, int] = {}
+    if personal:
+        record = await self_serve.record_for(ws)
+        files_now = dict(record.get("files") or {})
+        wait = self_serve.wait_seconds(record, own, time.time())
+        if wait:
+            raise HTTPException(status_code=429, headers={"Retry-After": str(wait)}, detail={
+                "code": "upload_too_soon",
+                "message": f"A personal sheet takes one upload a minute. Try again in {wait} s."})
+
     rejected: list[RejectedUpload] = []
     accepted: list[str] = []
     tmpdir = Path(tempfile.mkdtemp(prefix="atlas-upload-"))
@@ -288,6 +303,13 @@ async def ingest_upload(
                            f"{limits.max_upload_total_bytes}-byte total",
                 ))
                 continue
+            if personal:
+                step = self_serve.plan_upload(
+                    files_now, [(name, len(body), self_serve.estimate_pages(name, body))], own)
+                if step.rejected:
+                    rejected.append(RejectedUpload(filename=name, reason=step.rejected[0][1]))
+                    continue
+                files_now = step.files
 
             (tmpdir / name).write_bytes(body)
             total += len(body)
@@ -304,6 +326,10 @@ async def ingest_upload(
                 },
             )
 
+        if personal:
+            # Counted from here, so a failing upload cannot be retried in a loop.
+            record["last_upload_at"] = time.time()
+            await self_serve.save(ws, record)
         registry = get_registry(request)
         # Same reason as `/ingest`: write on top of the vector store's
         # contents, not on top of one container's partial view of them.
@@ -332,6 +358,9 @@ async def ingest_upload(
     ))
     if result.documents_processed:
         await sheet_changed(registry, corpus, ws, app_state.cache)
+    if personal:
+        record["files"] = files_now
+        await self_serve.save(ws, record)
 
     logger.info(
         "ingest_upload_complete",

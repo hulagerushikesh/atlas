@@ -28,16 +28,19 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from atlas.api import tenancy
+from atlas.api import self_serve, tenancy
 from atlas.api.budget import SpendMeter
 from atlas.cost import USD_TO_INR
 
 KIND = "sheet_budget"
 MAX_DAILY_INR = 100_000.0
 HEADROOM_INR = 0.25   # one question costs about ₹0.20 (2026-11-28, live)
+POOL_SCOPE = "self-serve"
 
 _limits: dict[str, tuple[float, float]] = {}      # workspace id -> (₹ a day, read at)
 _meters: dict[tuple[str, str], SpendMeter] = {}   # (workspace id, parent scope) -> meter
+_pools: dict[str, SpendMeter] = {}                # parent scope -> self-serve pool
+_allowance_scopes: set[str] = set()               # meter scopes of personal sheets
 
 
 def scope(ws: tenancy.Workspace) -> str:
@@ -51,6 +54,11 @@ async def daily_inr(ws: tenancy.Workspace) -> float:
         return found[0]
     record = await tenancy.get_tenancy().get_record(KIND, ws.id) or {}
     limit = float(record.get("daily_inr") or 0.0)
+    if self_serve.is_personal(ws.org_id):
+        # P1: a personal sheet's admin is its stranger, so their own figure
+        # may lower the allowance but never lift it.
+        cap = self_serve.config().person_daily_inr
+        limit = min(limit, cap) if limit > 0 else cap
     _limits[ws.id] = (limit, time.time())
     return limit
 
@@ -66,6 +74,9 @@ async def meter_for(ws: tenancy.Workspace, parent: SpendMeter) -> SpendMeter:
     the process, so its own mirror of today's spend still holds the limit if
     the shared counter cannot be read."""
     limit_usd = await daily_inr(ws) / USD_TO_INR
+    if self_serve.is_personal(ws.org_id):
+        parent = _pool(parent)
+        _allowance_scopes.add(scope(ws))
     key = (ws.id, parent.scope)
     meter = _meters.get(key)
     if meter is None or meter.parent is not parent or meter.budget_usd != limit_usd:
@@ -76,6 +87,24 @@ async def meter_for(ws: tenancy.Workspace, parent: SpendMeter) -> SpendMeter:
             fresh.adopt_mirror(meter)
         meter = _meters[key] = fresh
     return meter
+
+
+def _pool(parent: SpendMeter) -> SpendMeter:
+    """All self-serve sheets together (P1): one meter between them and *parent*."""
+    budget = self_serve.config().pool_daily_inr / USD_TO_INR
+    meter = _pools.get(parent.scope)
+    if meter is None or meter.parent is not parent or meter.budget_usd != budget:
+        fresh = SpendMeter(budget_usd=budget, backend=parent.backend, scope=POOL_SCOPE,
+                           parent=parent, headroom_usd=HEADROOM_INR / USD_TO_INR)
+        if meter is not None and meter.parent is parent:
+            fresh.adopt_mirror(meter)
+        meter = _pools[parent.scope] = fresh
+    return meter
+
+
+def is_allowance(meter_scope: str) -> bool:
+    """Whether a refused scope is a personal sheet's free allowance."""
+    return meter_scope in _allowance_scopes
 
 
 async def view(ws: tenancy.Workspace, parent: SpendMeter) -> dict[str, Any]:
@@ -90,3 +119,5 @@ def reset() -> None:
     """Forget cached limits and meters (tests)."""
     _limits.clear()
     _meters.clear()
+    _pools.clear()
+    _allowance_scopes.clear()
