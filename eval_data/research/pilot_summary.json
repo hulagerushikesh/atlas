@@ -1,0 +1,52 @@
+{
+ "report": "eval_data/reports/r1-pilot_20261218-205422.json",
+ "rescored": true,
+ "wrong_ids": [
+  "dp-025",
+  "dp-027",
+  "dp-036"
+ ],
+ "n": 40,
+ "unscored": 0,
+ "wrong": 3,
+ "error": 0.075,
+ "ci95": [
+  0.025835556771858226,
+  0.19864530159097524
+ ],
+ "strata": {
+  "changed": {
+   "n": 20,
+   "wrong": 0,
+   "error": 0.0,
+   "ci95": [
+    0.0,
+    0.16113012549493322
+   ]
+  },
+  "unanswerable": {
+   "n": 4,
+   "wrong": 1,
+   "error": 0.25,
+   "ci95": [
+    0.045586062644636216,
+    0.6993639475573634
+   ]
+  },
+  "unchanged": {
+   "n": 16,
+   "wrong": 2,
+   "error": 0.125,
+   "ci95": [
+    0.034976749337057134,
+    0.3602333143674828
+   ]
+  }
+ },
+ "reweighted_error_exploratory": 0.0875,
+ "band": [
+  0.15,
+  0.35
+ ],
+ "decision": "too easy: add harder items or the cheaper model (S2), re-pilot once"
+}
