@@ -148,7 +148,12 @@ The secondary question (R3) asks whether evidence-keyed reuse stays leak-free
 and how it compares with the December 2026 paper. It becomes a short technical
 note, not a paper, unless R0 finds a real gap.
 
-**R0's findings, 2026-12-18 (waiting on the owner's decision, D13).** H2 and R3
+**Research track paused, 2026-12-18 (D15).** Two pilots stopped the main study
+under its registered rule, and the owner chose not to spend more. The findings are
+in [research/note-docs-newer-than-the-model.md](research/note-docs-newer-than-the-model.md).
+The rest of this section is the plan as it stood before the pilots.
+
+**R0's findings, 2026-12-18 (D13, approved).** H2 and R3
 are already published by others. R0 therefore recommends three changes:
 
 - **H2 is reframed** to *test* existing signals rather than invent one.
