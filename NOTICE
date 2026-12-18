@@ -1,0 +1,10 @@
+Atlas
+Copyright 2026 Rushikesh Hulage
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Document corpora used for measurement are not distributed with this
+repository. scripts/fetch_corpus.py downloads them, pinned to a commit, from:
+  - DuckDB documentation, https://github.com/duckdb/duckdb-web (MIT licence)
+  - FastAPI documentation, https://github.com/fastapi/fastapi (MIT licence)
+Their copyright remains with their authors.
