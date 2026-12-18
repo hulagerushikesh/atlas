@@ -46,7 +46,9 @@ def test_unscored_rows_are_counted_not_scored() -> None:
 
 def test_wilson_interval_brackets_the_estimate() -> None:
     lo, hi = pilot.wilson(10, 40)
-    assert lo < 0.25 < hi and 0.13 < lo and hi < 0.41
+    assert lo < 0.25 < hi
+    assert lo > 0.13
+    assert hi < 0.41
     assert pilot.wilson(0, 0) == (0.0, 1.0)
 
 

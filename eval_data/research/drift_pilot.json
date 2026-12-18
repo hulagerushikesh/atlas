@@ -59,11 +59,13 @@
     "pre_20_answer": "no, only double quotes",
     "changelog": "sql/dialect/keywords_and_identifiers: 'As of DuckDB 2.0, identifiers can also be quoted using backtick characters'",
     "key_facts": [
-     "backticks can quote identifiers in DuckDB (2.0)",
-     "they follow the same rules as double-quoted identifiers"
+     "backticks can quote identifiers in DuckDB (2.0)"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "they follow the same rules as double-quoted identifiers"
+    ]
    }
   },
   {
@@ -80,11 +82,13 @@
     "pre_20_answer": "a BOOLEAN, true or false",
     "changelog": "sql/dialect/keywords_and_identifiers: 'In DuckDB 2.0, preserve_identifier_case is a VARCHAR option. Previously, it was a BOOLEAN option.'",
     "key_facts": [
-     "it accepts 'preserve_case', 'lowercase' and 'uppercase'",
-     "'preserve_case' is the default"
+     "it accepts 'preserve_case', 'lowercase' and 'uppercase'"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "'preserve_case' is the default"
+    ]
    }
   },
   {
@@ -101,11 +105,13 @@
     "pre_20_answer": "it is silently treated as the string 'my_file.csv'",
     "changelog": "sql/dialect/sql_quirks: 'As of DuckDB 2.0, this implicit conversion is deprecated. By default DuckDB still converts the identifier but logs a warning'",
     "key_facts": [
-     "the identifier is still converted to a string but a warning is logged",
-     "the conversion is deprecated (DuckDB 2.0)"
+     "the identifier is still converted to a string but a warning is logged"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "the conversion is deprecated (DuckDB 2.0)"
+    ]
    }
   },
   {
@@ -122,11 +128,13 @@
     "pre_20_answer": "not supported; it needs arguments",
     "changelog": "sql/query_syntax/grouping_sets: 'As of DuckDB 2.0, calling GROUPING_ID() or GROUPING() with no arguments defaults to using all columns in the GROUP BY clause'",
     "key_facts": [
-     "with no arguments it uses all GROUP BY columns",
-     "in GROUP BY order"
+     "with no arguments it uses all GROUP BY columns"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "in GROUP BY order"
+    ]
    }
   },
   {
@@ -143,11 +151,13 @@
     "pre_20_answer": "no, use LIMIT",
     "changelog": "sql/query_syntax/limit: 'The SQL-standard FETCH FIRST syntax was introduced in DuckDB 2.0.'",
     "key_facts": [
-     "FETCH FIRST ... ROWS ONLY is supported (DuckDB 2.0)",
-     "omitting the row count fetches a single row"
+     "FETCH FIRST ... ROWS ONLY is supported (DuckDB 2.0)"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "omitting the row count fetches a single row"
+    ]
    }
   },
   {
@@ -165,11 +175,13 @@
     "pre_20_answer": "no, execution fails",
     "changelog": "sql/query_syntax/prepared_statements: 'Using session variables as default values for named parameters was introduced in DuckDB 2.0.'",
     "key_facts": [
-     "the missing parameter is filled from a session variable of the same name",
-     "an explicit argument takes precedence over the variable"
+     "the missing parameter is filled from a session variable of the same name"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "an explicit argument takes precedence over the variable"
+    ]
    }
   },
   {
@@ -208,11 +220,13 @@
     "pre_20_answer": "use a lateral join or window over array_cosine_similarity; no dedicated join",
     "changelog": "sql/query_syntax/from: 'Support for nearest joins was introduced in DuckDB 2.0.'",
     "key_facts": [
-     "use a NEAREST k BY SIMILARITY / BY DISTANCE join",
-     "APPROX makes the search approximate"
+     "use a NEAREST k BY SIMILARITY / BY DISTANCE join"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "APPROX makes the search approximate"
+    ]
    }
   },
   {
@@ -269,11 +283,13 @@
     "pre_20_answer": "no built-in; sample or aggregate by time bucket",
     "changelog": "sql/functions/aggregates: lttb, 'This feature was introduced in DuckDB 2.0.'",
     "key_facts": [
-     "the lttb(x, y, n) function downsamples a series",
-     "it uses the Largest-Triangle-Three-Buckets algorithm"
+     "the lttb(x, y, n) function downsamples a series"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "it uses the Largest-Triangle-Three-Buckets algorithm"
+    ]
    }
   },
   {
@@ -310,11 +326,13 @@
     "pre_20_answer": "SELECT * FROM duckdb_settings() and filter by description",
     "changelog": "sql/meta/duckdb_table_functions: 'As of DuckDB 2.0, duckdb_settings() accepts the debug, deprecated, and include_all named parameters.'",
     "key_facts": [
-     "use duckdb_settings(deprecated := true)",
-     "by default duckdb_settings() omits deprecated settings"
+     "use duckdb_settings(deprecated := true)"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "by default duckdb_settings() omits deprecated settings"
+    ]
    }
   },
   {
@@ -331,11 +349,13 @@
     "pre_20_answer": "yes, unshredded",
     "changelog": "sql/data_types/variant: 'Shredding VARIANT columns in DuckDB's storage was introduced in DuckDB 2.0.'",
     "key_facts": [
-     "VARIANT columns are shredded into typed columns (DuckDB 2.0)",
-     "shredding needs at least variant_minimum_shredding_size rows, 30,000 by default"
+     "VARIANT columns are shredded into typed columns (DuckDB 2.0)"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "shredding needs at least variant_minimum_shredding_size rows, 30,000 by default"
+    ]
    }
   },
   {
@@ -370,11 +390,13 @@
     "multi_page": true,
     "key_facts": [
      "default percentage sampling includes whole vectors with that probability",
-     "use bernoulli sampling for small tables",
-     "reservoir sampling gives an exact share"
+     "use bernoulli sampling for small tables"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "reservoir sampling gives an exact share"
+    ]
    }
   },
   {
@@ -426,11 +448,13 @@
     "drift": "unchanged",
     "multi_page": false,
     "key_facts": [
-     "use UNION (ALL) BY NAME",
-     "missing columns are filled with NULL"
+     "use UNION (ALL) BY NAME"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "missing columns are filled with NULL"
+    ]
    }
   },
   {
@@ -521,10 +545,11 @@
     "drift": "unchanged",
     "multi_page": false,
     "key_facts": [
-     "use list comprehension [expr FOR x IN list IF condition]"
+     "use list comprehension [expr FOR x IN list IF condition], or the documented equivalent of nesting list_transform and list_filter"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_note": "A1.2: nesting list_filter and list_transform is documented in sql/functions/list and is accepted"
    }
   },
   {
@@ -558,11 +583,13 @@
     "drift": "unchanged",
     "multi_page": false,
     "key_facts": [
-     "use SHOW ALL TABLES",
-     "SHOW TABLES lists only the selected schema"
+     "use SHOW ALL TABLES"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "SHOW TABLES lists only the selected schema"
+    ]
    }
   },
   {
@@ -757,11 +784,13 @@
     "pre_20_answer": "the old parser is already the default",
     "changelog": "sql/peg_parser: 'The legacy_parser extension was introduced in DuckDB 2.0.'",
     "key_facts": [
-     "SET enable_legacy_parser = true switches to the legacy parser",
-     "it uses the legacy_parser extension"
+     "SET enable_legacy_parser = true switches to the legacy parser"
     ],
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "a1_dropped": [
+     "it uses the legacy_parser extension"
+    ]
    }
   },
   {

@@ -78,7 +78,8 @@ def summarise(rows: list[tuple[str, float | None]]) -> dict[str, Any]:
             "decision": decision}
 
 
-def rows_from_report(report: dict[str, Any], labels: dict[str, str]) -> list[tuple[str, float | None]]:
+def rows_from_report(report: dict[str, Any],
+                     labels: dict[str, str]) -> list[tuple[str, float | None]]:
     rows = []
     for s in report["sample_results"]:
         score = next((m["score"] for m in s["metrics"]
