@@ -23,7 +23,7 @@ import structlog
 from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
-from atlas.api import audit, overview, sheet_budget, tenancy
+from atlas.api import audit, overview, self_serve, sheet_budget, tenancy
 from atlas.api import auth as auth_db
 from atlas.api.authz import access_unavailable, require_org_admin
 from atlas.api.dependencies import get_app_state
@@ -66,7 +66,8 @@ async def _s(aw: Awaitable[T]) -> T:
     """A store call; a store that cannot be read refuses, as everywhere else."""
     try:
         return await aw
-    except (HTTPException, tenancy.WorkspaceNameTaken, tenancy.GroupNameTaken):
+    except (HTTPException, tenancy.WorkspaceNameTaken, tenancy.GroupNameTaken,
+            self_serve.OneSheetOnly):
         raise
     except Exception as exc:
         logger.warning("org_store_failed", error=str(exc))
@@ -186,6 +187,17 @@ async def create_workspace(body: WorkspaceCreateRequest, request: Request) -> Or
             "code": "bad_workspace_name",
             "message": "A sheet name uses lower-case letters, digits, - and _ only, "
                        "starts with a letter or digit, and never has two _ in a row."})
+    if self_serve.is_personal(principal.org_id):
+        # P1: one sheet a person, counted against the self-serve total.
+        try:
+            made = await _s(self_serve.create_sheet(tenancy.get_tenancy(), principal.org_id))
+        except self_serve.OneSheetOnly as exc:
+            raise _conflict("one_sheet_only",
+                            "A personal account has one sheet; it already exists.") from exc
+        if made is None:
+            raise _conflict("self_serve_full",
+                            "Uploads for new people are full for now. Try again later.")
+        return OrgWorkspace(id=made.id, name=made.name)
     try:
         ws = await _s(tenancy.get_tenancy().create_workspace(principal.org_id, name))
     except tenancy.WorkspaceNameTaken as exc:

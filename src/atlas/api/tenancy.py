@@ -37,6 +37,7 @@ import json
 import re
 import secrets
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
@@ -1035,13 +1036,16 @@ class NotInvited(PermissionError):
     """A Google account with no user, no invitation and no matching domain."""
 
 
-async def place_user(store: TenancyStore, email: str, name: str, hosted_domain: str) -> User:
+async def place_user(store: TenancyStore, email: str, name: str, hosted_domain: str, *,
+                     open_personal: Callable[[TenancyStore, str, str], Awaitable[User]]
+                     | None = None) -> User:
     """The user a verified Google sign-in becomes (docs/e1-identity.md §3).
 
     In order: an existing user; else an invitation, consumed here with its
     grants; else an organisation whose Workspace domain is the account's
     `hd` claim, which places the user with no workspace roles until an admin
-    grants some. A personal address with no invitation is refused.
+    grants some; else, when self-serve is on (P1), *open_personal* makes the
+    person an organisation of their own. Otherwise the address is refused.
     """
     email = normalise_email(email)
     if (user := await store.find_user(email)) is not None:
@@ -1058,6 +1062,8 @@ async def place_user(store: TenancyStore, email: str, name: str, hosted_domain: 
         await store.put_subject(Subject(kind="user", id=user.id, org_id=org.id))
         logger.info("user_joined", org_id=org.id, via="domain")
         return user
+    if open_personal is not None:
+        return await open_personal(store, email, name)
     raise NotInvited(email)
 
 

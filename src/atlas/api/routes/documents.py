@@ -20,7 +20,7 @@ import structlog
 from fastapi import APIRouter, HTTPException, Query, Request
 
 from atlas.access import reader_access
-from atlas.api import audit, tenancy
+from atlas.api import audit, self_serve, tenancy
 from atlas.api.authz import access_unavailable, authorize
 from atlas.api.dependencies import get_app_state, get_principal, get_registry
 from atlas.api.routes.ingest import _writable
@@ -158,5 +158,6 @@ async def remove_document(namespace: str, request: Request,
     registry = get_registry(request)
     removed = await registry.get(corpus).indexer.delete_document(doc_id)
     await sheet_changed(registry, corpus, ws, get_app_state(request).cache)
+    await self_serve.forget_file(ws, source)
     logger.info("document_removed", workspace_id=ws.id, doc_id=doc_id, passages=removed)
     return DocumentRemovedResponse(source=source, passages_removed=removed)

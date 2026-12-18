@@ -986,6 +986,14 @@ SHEET_CAP = (
     "This sheet has used today's spending limit, set by your organisation's admin. "
     "It starts again at midnight UTC (5:30 am in India); answers asked before still load."
 )
+ALLOWANCE_CAP = (
+    "Your free allowance for today is used up. It resets at midnight UTC "
+    "(5:30 am in India); answers asked before still load."
+)
+SELF_SERVE_CAP = (
+    "Today's free allowance for everyone trying Atlas on their own files is used up. "
+    "It resets at midnight UTC (5:30 am in India); answers asked before still load."
+)
 DAILY_CAP = (
     "Atlas has used today's spending limit (daily budget exhausted). It starts again "
     "at midnight UTC (5:30 am in India); answers asked before still load."
@@ -1024,6 +1032,10 @@ async def _enforce_budget(spend: SpendMeter) -> None:
         detail = {"code": "daily_cap", "message": DAILY_CAP}
         if exc.scope == "demo":
             detail = {"code": "demo_cap", "message": DEMO_CAP}
+        elif exc.scope == sheet_budget.POOL_SCOPE:
+            detail = {"code": "self_serve_cap", "message": SELF_SERVE_CAP}
+        elif sheet_budget.is_allowance(exc.scope):
+            detail = {"code": "allowance_cap", "message": ALLOWANCE_CAP}
         elif exc.scope.startswith("sheet-"):
             detail = {"code": "sheet_cap", "message": SHEET_CAP}
         raise HTTPException(

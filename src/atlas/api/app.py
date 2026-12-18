@@ -141,10 +141,15 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings.auth_store, firestore_project=settings.auth_firestore_project or None
     )
     await auth_db.init_db()
-    from atlas.api import tenancy
+    from atlas.api import self_serve, tenancy
     await tenancy.configure_tenancy(
         settings.auth_store, firestore_project=settings.auth_firestore_project or None
     ).init()
+    own_files = self_serve.SelfServeConfig()
+    self_serve.configure(own_files)
+    if own_files.enabled:
+        logger.info("self_serve_enabled", max_sheets=own_files.max_sheets,
+                    person_inr=own_files.person_daily_inr, pool_inr=own_files.pool_daily_inr)
 
     # Build shared (cross-namespace) components once
     shared = SharedComponents(settings)

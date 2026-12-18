@@ -16,7 +16,7 @@ from dataclasses import replace
 import structlog
 from fastapi import APIRouter, HTTPException, Request, Response
 
-from atlas.api import audit, sessions, tenancy
+from atlas.api import audit, self_serve, sessions, tenancy
 from atlas.api.authz import access_unavailable
 from atlas.api.dependencies import get_principal
 from atlas.api.schemas import (
@@ -80,8 +80,9 @@ async def sign_in_with_google(body: GoogleSignInRequest, request: Request,
 
     store = tenancy.get_tenancy()
     try:
-        user = await tenancy.place_user(store, identity.email, identity.name,
-                                        identity.hosted_domain)
+        user = await tenancy.place_user(
+            store, identity.email, identity.name, identity.hosted_domain,
+            open_personal=self_serve.open_personal if self_serve.config().enabled else None)
         subject = await store.get_subject("user", user.id)
     except tenancy.NotInvited as exc:
         logger.info("sign_in_refused", reason="not_invited")
