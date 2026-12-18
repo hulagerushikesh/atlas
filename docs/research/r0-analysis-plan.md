@@ -126,4 +126,29 @@ them.
 
 ## Amendments
 
-None yet.
+**A1, 2026-12-18: key-fact rule, written after the first pilot run and before
+re-scoring it.**
+
+What happened. The pilot judged 9 of 40 wrong (22%, inside the band). Reading them
+showed that the band was reached partly through the labels:
+
+- **5 answers were right** but missed a secondary detail the label demanded
+  (a default value, an extra option).
+- **1 used a valid documented alternative** that the label did not allow.
+- **1 refused correctly** but cited the passages it had checked. The metric counts
+  any citation as an answer (`is_refusal`, by design since 2026-11-29). The metric is
+  not changed here.
+
+The rule below applies to **all 36 answerable rows**, not only the 9 wrong ones, so
+that the fix cannot favour the result:
+
+1. A key fact is **essential**: an answer without it would mislead, or would not
+   answer what the question asks. Defaults, extra options and edge cases that the
+   question does not ask about are not key facts.
+2. Where the corpus documents an equivalent way to do the asked thing, either way is
+   accepted.
+
+The stored answers are then re-judged (≈₹0.5). **The registered section-3 decision
+applies to the re-judged rate**, and both rates are reported. Whatever the outcome,
+the relabelling cost the pilot its independence. The pilot items stay out of every
+test split, as already registered.
