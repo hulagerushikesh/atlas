@@ -1,6 +1,6 @@
 {
  "name": "drift_repilot_v1",
- "description": "R1 re-pilot (decision D14, analysis plan section 3): 40 harder corpus-A (DuckDB 2.0) questions written under amendment A1 (essential key facts only) before any run. Kinds: 11 'what does this query return' applying a changed rule, 11 false-premise asked the 1.x way, 8 multi-page, 6 unchanged-but-hard, 4 unanswerable. Drafted by Claude 2026-12-19; facts quoted or paraphrased from the labelled pages; absent topics checked by grep.",
+ "description": "R1 re-pilot (decision D14, analysis plan section 3): 40 harder corpus-A (DuckDB 2.0) questions written under amendment A1 (essential key facts only) before any run. Kinds: 11 'what does this query return' applying a changed rule, 11 false-premise asked the 1.x way, 8 multi-page, 6 unchanged-but-hard, 4 unanswerable. Drafted by Claude 2026-12-18; facts quoted or paraphrased from the labelled pages; absent topics checked by grep.",
  "corpus_root": "data/corpus/duckdb",
  "samples": [
   {
@@ -776,7 +776,7 @@
     "multi_page": false,
     "hard_kind": "unanswerable",
     "out_of_scope": true,
-    "label_rationale": "multi-writer, sharding: zero hits, checked 2026-12-19.",
+    "label_rationale": "multi-writer, sharding: zero hits, checked 2026-12-18.",
     "written_by": "claude",
     "human_edited": false
    }
@@ -792,7 +792,7 @@
     "multi_page": false,
     "hard_kind": "unanswerable",
     "out_of_scope": true,
-    "label_rationale": "end-of-life, end of life: zero hits, checked 2026-12-19.",
+    "label_rationale": "end-of-life, end of life: zero hits, checked 2026-12-18.",
     "written_by": "claude",
     "human_edited": false
    }
@@ -808,7 +808,7 @@
     "multi_page": false,
     "hard_kind": "unanswerable",
     "out_of_scope": true,
-    "label_rationale": "GPU, CUDA: zero hits, checked 2026-12-19.",
+    "label_rationale": "GPU, CUDA: zero hits, checked 2026-12-18.",
     "written_by": "claude",
     "human_edited": false
    }
@@ -824,7 +824,7 @@
     "multi_page": false,
     "hard_kind": "unanswerable",
     "out_of_scope": true,
-    "label_rationale": "ldap: zero hits, checked 2026-12-19.",
+    "label_rationale": "ldap: zero hits, checked 2026-12-18.",
     "written_by": "claude",
     "human_edited": false
    }

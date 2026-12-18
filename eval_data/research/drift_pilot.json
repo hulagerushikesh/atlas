@@ -1,6 +1,6 @@
 {
  "name": "drift_pilot_v1",
- "description": "R1 pilot (analysis plan section 3): 40 corpus-A (DuckDB 2.0) questions, none copied from the release gate (dp-037 restates dq-031's fact in new words, as an anchor). Mix: 20 changed in 2.0, 16 unchanged, 4 unanswerable (50/40/10; the benchmark targets 40/50/10, so the pilot also reports a reweighted rate); 5 multi-page. Drafted by Claude 2026-12-19 from the fetched corpus; every key fact quoted or paraphrased from a labelled page, absent topics checked by grep (0 hits). Pilot items never score an H1-H3 test result; they may join the calibration split.",
+ "description": "R1 pilot (analysis plan section 3): 40 corpus-A (DuckDB 2.0) questions, none copied from the release gate (dp-037 restates dq-031's fact in new words, as an anchor). Mix: 20 changed in 2.0, 16 unchanged, 4 unanswerable (50/40/10; the benchmark targets 40/50/10, so the pilot also reports a reweighted rate); 5 multi-page. Drafted by Claude 2026-12-18 from the fetched corpus; every key fact quoted or paraphrased from a labelled page, absent topics checked by grep (0 hits). Pilot items never score an H1-H3 test result; they may join the calibration split.",
  "corpus_root": "data/corpus/duckdb",
  "samples": [
   {
@@ -679,7 +679,7 @@
     "drift": "unanswerable",
     "multi_page": false,
     "out_of_scope": true,
-    "label_rationale": "replica, standby, high availability: zero hits, checked 2026-12-19.",
+    "label_rationale": "replica, standby, high availability: zero hits, checked 2026-12-18.",
     "written_by": "claude",
     "human_edited": false
    }
@@ -694,7 +694,7 @@
     "drift": "unanswerable",
     "multi_page": false,
     "out_of_scope": true,
-    "label_rationale": "graphql: zero hits, checked 2026-12-19.",
+    "label_rationale": "graphql: zero hits, checked 2026-12-18.",
     "written_by": "claude",
     "human_edited": false
    }
@@ -709,7 +709,7 @@
     "drift": "unanswerable",
     "multi_page": false,
     "out_of_scope": true,
-    "label_rationale": "cron: zero hits, checked 2026-12-19.",
+    "label_rationale": "cron: zero hits, checked 2026-12-18.",
     "written_by": "claude",
     "human_edited": false
    }
@@ -724,7 +724,7 @@
     "drift": "unanswerable",
     "multi_page": false,
     "out_of_scope": true,
-    "label_rationale": "row-level security: zero hits, checked 2026-12-19.",
+    "label_rationale": "row-level security: zero hits, checked 2026-12-18.",
     "written_by": "claude",
     "human_edited": false
    }

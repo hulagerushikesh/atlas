@@ -65,3 +65,65 @@ Re-pilot once, as registered, at about ₹16:
 If the re-pilot is still under 15% wrong, the registered rule stops R2 and reports
 the benchmark alone. The side-claim finding (point 2) would then be the candidate for
 a new, separately registered question.
+
+---
+
+## Re-pilot (D14, same day): R2 stops
+
+**Setup:**
+
+- **Questions:** 40 harder questions in `eval_data/research/drift_repilot.json`,
+  written under A1 and committed before the run:
+  - 11 "what does this query return";
+  - 11 false-premise, asked the 1.x way;
+  - 8 multi-page;
+  - 6 unchanged but hard;
+  - 4 unanswerable.
+- **Raw outputs:** `eval_data/reports/r1-repilot_20261218-211825.json`.
+- **Cost:** about ₹13 ($0.151), plus under ₹1 for the closed-book check.
+
+| | Wrong | Rate (95% interval) | Registered decision |
+|---|---|---|---|
+| Re-pilot | 5 of 40 | **12% (5%–26%)** | **still under 15%: stop R2, report the benchmark alone** |
+
+**No relabelling this time.** One label is arguably loose: dr-028 asks which grammars
+are *active*, but `duckdb_grammar_extensions()` lists the *registered* ones. It is
+reported, not changed. One "wrong" is the same metric artefact as before (dr-037, a
+correct refusal that cites passages). Read either way, the rate stays under 15%.
+
+**Closed-book freshness check (registered, section 2): passed.**
+
+- Asked with no documents, the serving model gave the **old** behaviour on **27 of
+  49** changed questions (55%), the new behaviour on 18, and neither on 4.
+- So DuckDB 2.0 does count as "after the model's training", narrowly.
+- The 18 "new" answers are mostly guessable yes/no features ("is FETCH FIRST
+  supported?").
+
+## What the two pilots show together (80 questions)
+
+1. **Retrieval overrides memory on the main answer.** Closed-book, the model gives the
+   old behaviour on 55% of changed questions. With documents, Atlas gave a
+   memory-driven wrong answer on **0 of 49**.
+2. **The real failure mode is under-answering, not wrong answering.** Four of the five
+   re-pilot errors were refusals or partial refusals:
+   - a two-page question where retrieval found only one page (dr-023, dr-027);
+   - a false premise that Atlas declined instead of correcting (dr-014);
+   - a missing second fact (dr-028).
+
+   The faithfulness score was **1.0 on every one of them**. A grounding check cannot see
+   an answer that says too little.
+3. **Memory leaks into side details.** **6 of 49** changed-behaviour answers (12%)
+   carried an invented 2024 release date for DuckDB 2.0, absent from the corpus (real
+   date 2026-10-21). The claim-by-claim check flagged 5 of the 6; the correctness judge
+   flagged none.
+   - This is the one place where a trust signal has real work to do on this system.
+   - It is exploratory: about six events, not enough for a test.
+
+## What follows (decision D15)
+
+The registered rule has stopped the planned main study (R2). The options for the
+owner are in `planning/PLAN.md` (D15). Points 1–3 are worth a short public note
+whatever is chosen. Points 2 and 3 also give the product two concrete fixes:
+
+- answer the part the documents support instead of refusing the whole question;
+- strip unsupported dates and other side details from answers.
