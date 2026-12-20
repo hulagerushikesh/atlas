@@ -418,6 +418,11 @@ pane, which offers no other way to add files to a personal sheet.
 - "Your files" under a rule: count of files and pages against the limits,
   the list, today's allowance in rupees, and "Delete all my files" outlined
   in `--bad` behind an inline confirm.
+- "Try asking", between the upload results and "Your files" so it is seen
+  without scrolling: up to three questions written from the person's own
+  files, each a full-width outlined row with an arrow, 15px. Pressing one asks it,
+  as a signpost question does. While they are written, one mono 12px line
+  says so; if none come back, the block is not shown.
 - A full self-serve total, or a sheet that cannot load, is the three-line
   error surface.
 ### Privacy page

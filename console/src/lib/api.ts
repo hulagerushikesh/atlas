@@ -494,10 +494,15 @@ export interface MySheet {
   pages_used: number
   limits: { max_files: number; max_pages: number; max_file_mb: number; upload_interval_s: number }
   allowance: { daily_inr: number; spent_today_inr: number; stopped: boolean } | null
+  /** Questions written from these files; empty until asked for (B3). */
+  suggestions?: string[]
 }
 /** A personal organisation's id starts with this (atlas.api.self_serve). */
 export const isPersonal = (me: Me | null) => Boolean(me?.org?.id.startsWith("orgp_"))
 export const getMySheet = () => api("/me/sheet", {}, 5000).then((r) => r.json() as Promise<MySheet>)
+export const getSuggestions = () =>
+  api("/me/sheet/suggestions", { method: "POST" }, 20000)
+    .then((r) => r.json() as Promise<{ suggestions: string[] }>)
 export const clearMySheet = () =>
   api("/me/sheet/documents", { method: "DELETE" }, 60000)
     .then((r) => r.json() as Promise<{ removed_files: number; removed_passages: number }>)
