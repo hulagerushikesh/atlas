@@ -10,11 +10,12 @@ import { DocumentDialog } from "@/components/DocumentDialog"
 import { MembersDialog } from "@/components/MembersDialog"
 import { AssistantsDialog } from "@/components/AssistantsDialog"
 import { SignInDialog } from "@/components/SignInDialog"
+import { OwnFilesDialog } from "@/components/OwnFiles"
 import { SettingsDialog } from "@/components/SettingsDialog"
 import { SurveyBar } from "@/components/SurveyBar"
 import { KeyStrip, TopBar } from "@/components/TopBar"
 import { applyTheme, useAtlas } from "@/lib/store"
-import { store as ls } from "@/lib/api"
+import { isPersonal, store as ls } from "@/lib/api"
 
 export default function App() {
   const boot = useAtlas((s) => s.boot)
@@ -25,7 +26,14 @@ export default function App() {
 
   useEffect(() => {
     applyTheme(useAtlas.getState().theme)
-    void boot()
+    void boot().then(() => {
+      // P1: the landing page's "Try it on your own files" arrives as /app#own.
+      if (window.location.hash !== "#own") return
+      history.replaceState(null, "", window.location.pathname + window.location.search)
+      const s = useAtlas.getState()
+      if (!s.me && s.authConfig?.enabled) s.set({ signInOpen: true })
+      else if (isPersonal(s.me)) s.set({ ownFilesOpen: true })
+    })
     // Follow the OS while in system mode.
     const mq = matchMedia("(prefers-color-scheme: dark)")
     const onChange = () => { if (!useAtlas.getState().theme) applyTheme("") }
@@ -53,6 +61,7 @@ export default function App() {
       <SignInDialog />
       <MembersDialog />
       <AssistantsDialog />
+      <OwnFilesDialog />
       <DocumentDialog />
       <Toaster position="bottom-left" toastOptions={{ className: "font-mono text-[13px]" }} />
     </TooltipProvider>

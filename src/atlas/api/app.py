@@ -61,6 +61,7 @@ from atlas.api.routes import (
     metrics_route,
     namespaces,
     org,
+    own_files,
     query,
 )
 from atlas.api.sessions import SignIn
@@ -310,6 +311,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(connectors.router, tags=["connectors"])
     app.include_router(query.router, tags=["query"])
     app.include_router(me.router, tags=["auth"])
+    app.include_router(own_files.router, tags=["auth"])
     app.include_router(feedback.router, tags=["quality"])
 
     # E4: Atlas as an MCP server, for the AI assistants people already use.

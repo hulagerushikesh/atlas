@@ -1,6 +1,8 @@
-import { ArrowRight, Code2 } from "lucide-react"
+import { useEffect, useState } from "react"
+import { ArrowRight, Code2, FileUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { getAuthConfig } from "@/lib/api"
 import { HeroSurvey } from "./HeroSurvey"
 import { FieldNotes, Footer, GITHUB, Measured, Nav, Pipeline, Principles, QuickStart } from "./Sections"
 
@@ -9,6 +11,9 @@ import { FieldNotes, Footer, GITHUB, Measured, Nav, Pipeline, Principles, QuickS
 const rise = (ms: number) => ({ animationDelay: `${ms}ms` })
 
 export default function Landing() {
+  // P1: offered only while the server has self-serve sign-up switched on.
+  const [ownFiles, setOwnFiles] = useState(false)
+  useEffect(() => { getAuthConfig().then((c) => setOwnFiles(Boolean(c.self_serve))).catch(() => {}) }, [])
   return (
     <TooltipProvider delayDuration={300} skipDelayDuration={400}>
       <Nav />
@@ -34,6 +39,11 @@ export default function Landing() {
             <Button asChild size="lg" className="press font-mono text-[12px] uppercase tracking-wider">
               <a href="/app">Open the console <ArrowRight className="size-4" /></a>
             </Button>
+            {ownFiles && (
+              <Button asChild variant="outline" size="lg" className="press font-mono text-[12px] uppercase tracking-wider">
+                <a href="/app#own"><FileUp className="size-4" /> Try it on your own files</a>
+              </Button>
+            )}
             <Button asChild variant="outline" size="lg" className="press font-mono text-[12px] uppercase tracking-wider">
               <a href={GITHUB} target="_blank" rel="noreferrer"><Code2 className="size-4" /> Source</a>
             </Button>

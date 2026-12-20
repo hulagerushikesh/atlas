@@ -212,7 +212,7 @@ export async function postUpload(files: File[], namespace: string): Promise<Uplo
     if (e instanceof ApiError && e.status === 422) {
       const d = e.detail as { rejected?: RejectedUpload[] } | undefined
       const why = d?.rejected?.map((r) => `${r.filename}: ${r.reason}`).join("; ")
-      throw new ApiError(422, why ? `nothing could be indexed — ${why}` : e.message)
+      throw new ApiError(422, why ? `nothing could be indexed — ${why}` : e.message, d)
     }
     throw e
   }
@@ -256,7 +256,11 @@ export const setKeyActive = (keyId: number | string, isActive: boolean, secret: 
 export type Role = "reader" | "editor" | "admin"
 export type Grants = Record<string, Role>
 
-export interface AuthConfig { enabled: boolean; google_client_id: string }
+export interface AuthConfig {
+  enabled: boolean; google_client_id: string
+  /** P1: a stranger's first sign-in makes them a private sheet of their own. */
+  self_serve?: boolean
+}
 export interface Me {
   kind: "user" | "service" | "visitor" | "anonymous"
   user: { id: string; email: string; name: string } | null
@@ -479,3 +483,21 @@ export async function* streamQuery(query: string, namespace: string, top_k: numb
     }
   }
 }
+
+/* ── P1: a self-serve person's own sheet ─────────────────────────────── */
+
+export interface MySheet {
+  sheet: string | null
+  /** Signed in while every self-serve sheet was taken. */
+  full: boolean
+  files: { name: string; pages: number }[]
+  pages_used: number
+  limits: { max_files: number; max_pages: number; max_file_mb: number; upload_interval_s: number }
+  allowance: { daily_inr: number; spent_today_inr: number; stopped: boolean } | null
+}
+/** A personal organisation's id starts with this (atlas.api.self_serve). */
+export const isPersonal = (me: Me | null) => Boolean(me?.org?.id.startsWith("orgp_"))
+export const getMySheet = () => api("/me/sheet", {}, 5000).then((r) => r.json() as Promise<MySheet>)
+export const clearMySheet = () =>
+  api("/me/sheet/documents", { method: "DELETE" }, 60000)
+    .then((r) => r.json() as Promise<{ removed_files: number; removed_passages: number }>)

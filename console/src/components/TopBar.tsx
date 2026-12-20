@@ -1,10 +1,10 @@
-import { Bot, Command, KeyRound, Layers, LogIn, LogOut, Map, Settings2, SunMoon, TriangleAlert, UserRound, Users } from "lucide-react"
+import { Bot, Command, FolderOpen, KeyRound, Layers, LogIn, LogOut, Map, Settings2, SunMoon, TriangleAlert, UserRound, Users } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { signOut } from "@/lib/api"
+import { isPersonal, signOut } from "@/lib/api"
 import { useAtlas, fmt } from "@/lib/store"
 import { SCORES } from "@/lib/glossary"
 import { cn } from "@/lib/utils"
@@ -158,6 +158,11 @@ function Account() {
           {me.org_admin && (
             <Button variant="ghost" size="sm" className="press justify-start gap-2" onClick={() => set({ membersOpen: true })}>
               <Users className="size-3.5" /> Admin
+            </Button>
+          )}
+          {isPersonal(me) && (
+            <Button variant="ghost" size="sm" className="press justify-start gap-2" onClick={() => set({ ownFilesOpen: true })}>
+              <FolderOpen className="size-3.5" /> Your files
             </Button>
           )}
           <Button variant="ghost" size="sm" className="press justify-start gap-2" onClick={() => set({ assistantsOpen: true })}>
