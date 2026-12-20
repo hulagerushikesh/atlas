@@ -7,11 +7,12 @@ import { Kbd } from "@/components/ui/kbd"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { fmtScore, useAtlas, type Strength } from "@/lib/store"
-import type { Evidence } from "@/lib/api"
+import { isPersonal, type Evidence } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { WhatIsThis } from "@/components/WhatIsThis"
 import { FeedbackBar } from "@/components/FeedbackBar"
 import { Orientation } from "@/components/Orientation"
+import { OwnFiles } from "@/components/OwnFiles"
 import { AGAIN, ASK, openerFor } from "@/lib/glossary"
 
 const EASE = [0.23, 1, 0.32, 1] as const
@@ -246,6 +247,10 @@ function Opener({ question, onAsk }: { question: string; onAsk: (q: string) => v
 
 export function AnswerPane() {
   const { run, sheet, sheetCovers, ask, tourOpen, me } = useAtlas()
+  // P1: a stranger's sheet is their own files, so before a question the
+  // answer pane is where they add and check them (on a phone too, where the
+  // corpus pane is hidden). Kept after the first upload, so its results stay.
+  const ownHome = isPersonal(me)
   const [q, setQ] = useState("")
   const [topK, setTopK] = useState(5)
   const [stream, setStream] = useState(true)
@@ -307,7 +312,9 @@ export function AnswerPane() {
                     gets the one line, because by then the layout is known
                     and a repeated explanation is just something to scroll
                     past. */}
-                {tourOpen ? (
+                {ownHome ? (
+                  <div className="text-[17px]"><OwnFiles /></div>
+                ) : tourOpen ? (
                   <Orientation />
                 ) : (
                   <div className="max-w-[52ch]">

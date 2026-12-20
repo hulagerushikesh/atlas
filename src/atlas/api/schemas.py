@@ -300,6 +300,8 @@ RoleGrants = dict[str, RoleName]
 class AuthConfigResponse(BaseModel):
     enabled: bool
     google_client_id: str
+    # P1: a stranger's first sign-in makes them a personal sheet.
+    self_serve: bool = False
 
 
 class GoogleSignInRequest(BaseModel):

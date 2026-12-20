@@ -54,7 +54,8 @@ def _set_cookie(response: Response, value: str) -> None:
 async def auth_config(request: Request) -> AuthConfigResponse:
     s = _sign_in(request)
     return AuthConfigResponse(enabled=s is not None,
-                              google_client_id=s.client_id if s else "")
+                              google_client_id=s.client_id if s else "",
+                              self_serve=s is not None and self_serve.config().enabled)
 
 
 @router.post("/auth/google", response_model=MeResponse)

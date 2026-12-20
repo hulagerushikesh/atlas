@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { postIngest, postUpload } from "@/lib/api"
+import { isPersonal, postIngest, postUpload } from "@/lib/api"
 import { fmt, useAtlas } from "@/lib/store"
 import { cn } from "@/lib/utils"
 import { WhatIsThis } from "@/components/WhatIsThis"
@@ -23,6 +23,9 @@ export function CorpusPane({ collapsed, onToggle }: { collapsed: boolean; onTogg
   const role = me?.workspaces.find((w) => w.name === sheet)?.role
   const canManage = !readOnlyBecause && (
     me?.user ? me.org_admin || role === "editor" || role === "admin" : !authConfig?.enabled)
+  // P1: a stranger adds files through the own-files screen, which asks for
+  // their consent first, and has one sheet, so neither control is offered here.
+  const personal = isPersonal(me)
   const [path, setPath] = useState("")
   const [busy, setBusy] = useState(false)
   const [newSheet, setNewSheet] = useState("")
@@ -114,14 +117,14 @@ export function CorpusPane({ collapsed, onToggle }: { collapsed: boolean; onTogg
             <div className="space-y-1.5 px-4 pt-3">
               <div className="flex items-center justify-between">
                 <label className="label" htmlFor="sheet">Sheet</label>
-                <Tooltip>
+                {!personal && <Tooltip>
                   <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon-sm" className="press -mr-1 size-6" onClick={() => setNaming((v) => !v)} aria-label="New corpus">
                       <Plus className="size-3.5" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="right">New corpus</TooltipContent>
-                </Tooltip>
+                </Tooltip>}
               </div>
               <Select value={sheet} onValueChange={setSheet}>
                 <SelectTrigger id="sheet" className="w-full font-mono text-[13px]"><SelectValue /></SelectTrigger>
@@ -221,6 +224,13 @@ export function CorpusPane({ collapsed, onToggle }: { collapsed: boolean; onTogg
               </ul>
             </div>
 
+            {personal ? (
+              <div className="border-t px-4 py-3">
+                <Button variant="outline" size="sm" className="press w-full gap-1.5 font-mono text-[11px] uppercase tracking-wider" onClick={() => set({ ownFilesOpen: true })}>
+                  <Upload className="size-3.5" /> Your files
+                </Button>
+              </div>
+            ) : (
             <div className="border-t px-4 py-3">
               <div className="label mb-2">Add documents</div>
 
@@ -301,6 +311,7 @@ export function CorpusPane({ collapsed, onToggle }: { collapsed: boolean; onTogg
                 {busy && <i className="absolute inset-y-0 w-1/3 bg-good animate-sweep" />}
               </div>
             </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

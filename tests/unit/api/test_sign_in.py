@@ -249,7 +249,7 @@ def _ask(c: TestClient, sheet: str, **headers: str) -> int:
 class TestSignIn:
     def test_config_hands_out_the_public_client_id(self, site: Site) -> None:
         assert site.browser().get("/auth/config").json() == {
-            "enabled": True, "google_client_id": CLIENT_ID}
+            "enabled": True, "google_client_id": CLIENT_ID, "self_serve": False}
 
     def test_an_invited_person_gets_a_locked_down_cookie(self, site: Site) -> None:
         c = site.browser()

@@ -94,7 +94,9 @@ export function SignInDialog() {
         <DialogHeader>
           <DialogTitle className="font-display text-[22px] font-semibold">Sign in</DialogTitle>
           <DialogDescription>
-            With the Google account your organisation invited. You see your organisation's sheets, and nothing else.
+            {authConfig?.self_serve
+              ? "With any Google account. If your organisation invited you, you see its sheets; otherwise Atlas gives you a private sheet for your own files."
+              : "With the Google account your organisation invited. You see your organisation's sheets, and nothing else."}
           </DialogDescription>
         </DialogHeader>
         <div className="flex min-h-11 items-center" aria-busy={busy}>

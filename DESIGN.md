@@ -402,6 +402,24 @@ someone who can edit the sheet.
 - A source the editor cannot read never reaches the list, and the server
   answers for it exactly as for one that does not exist.
 
+### Own files (P1)
+A signed-in stranger's private sheet. It is their home: while no question is
+running, the answer pane shows it in place of the orientation card, so it
+works on a phone where the corpus pane is hidden. The same panel opens as a
+dialog from "Your files" in the account menu and at the foot of the corpus
+pane, which offers no other way to add files to a personal sheet.
+- Display 22px title, one body lede, then the limits in one mono 11px
+  uppercase line.
+- A consent checkbox before anything else. The drop zone stays disabled and
+  says "Tick the box above first" until it is ticked; the tick is remembered
+  in the browser.
+- After an upload, one mono 12px row per file: a `--good` tick and "ready",
+  or a `--bad` cross and the server's reason, word for word.
+- "Your files" under a rule: count of files and pages against the limits,
+  the list, today's allowance in rupees, and "Delete all my files" outlined
+  in `--bad` behind an inline confirm.
+- A full self-serve total, or a sheet that cannot load, is the three-line
+  error surface.
 ### Privacy page
 
 - `/privacy`, built with the landing page's nav and footer. Display title,

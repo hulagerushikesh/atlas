@@ -25,6 +25,7 @@ from atlas.api.budget import SpendMeter
 from atlas.api.middleware.auth_mw import APIKeyMiddleware
 from atlas.api.routes import auth as auth_routes
 from atlas.api.routes import org as org_routes
+from atlas.api.routes import own_files as own_routes
 from atlas.api.routes.query import _enforce_budget
 from atlas.api.self_serve import SelfServeConfig
 from atlas.api.tenancy import Invitation
@@ -122,6 +123,7 @@ def site(client: TestClient, tmp_path: Path, google_key: Key,
     app = client.app
     app.include_router(auth_routes.router)  # type: ignore[attr-defined]
     app.include_router(org_routes.router)  # type: ignore[attr-defined]
+    app.include_router(own_routes.router)  # type: ignore[attr-defined]
     app.add_middleware(APIKeyMiddleware, enabled=True,  # type: ignore[attr-defined]
                        session_secret=SECRET)
     app.state.sign_in = sessions.SignIn(  # type: ignore[attr-defined]
@@ -275,3 +277,54 @@ class TestUploads:
         r = friend.post("/ingest/upload", data={"namespace": "docs"},
                         files=[("files", ("a.md", b"x", "text/markdown"))], headers=CONSOLE)
         assert r.status_code == 404
+
+
+class TestOwnSheetRoutes:
+    def test_config_says_self_serve_is_on(self, site: Site) -> None:
+        c = TestClient(site.app, base_url="https://testserver")
+        assert c.get("/auth/config").json()["self_serve"] is True
+        self_serve.configure(OFF)
+        assert c.get("/auth/config").json()["self_serve"] is False
+
+    def test_a_stranger_sees_files_pages_limits_and_allowance(self, site: Site) -> None:
+        ana = site.sign_in("ana@gmail.com")
+        ws = _personal_ws(ana)
+        asyncio.run(self_serve.save(ws, {"workspace_id": ws.id, "last_upload_at": 0.0,
+                                         "files": {"b.md": 3, "a.pdf": 4}}))
+        body = ana.get("/me/sheet").json()
+        assert body["sheet"] == self_serve.SHEET_NAME and body["full"] is False
+        assert body["files"] == [{"name": "a.pdf", "pages": 4}, {"name": "b.md", "pages": 3}]
+        assert body["pages_used"] == 7
+        assert body["limits"]["max_pages"] == ON.max_pages
+        assert body["allowance"]["daily_inr"] == ON.person_daily_inr
+
+    def test_a_person_with_no_room_is_told_it_is_full(self, site: Site) -> None:
+        self_serve.configure(SelfServeConfig(enabled=True, max_sheets=0))
+        body = site.sign_in("ana@gmail.com").get("/me/sheet").json()
+        assert body["sheet"] is None and body["full"] is True
+
+    def test_an_organisation_member_has_no_personal_sheet(self, site: Site) -> None:
+        friend = site.sign_in("friend@gmail.com")
+        assert friend.get("/me/sheet").status_code == 404
+        r = friend.delete("/me/sheet/documents", headers=CONSOLE)
+        assert r.status_code == 404
+
+    def test_delete_everything_empties_the_sheet(self, site: Site) -> None:
+        from unittest.mock import MagicMock
+
+        from atlas.interfaces.document import document_id
+
+        ana = site.sign_in("ana@gmail.com")
+        ws = _personal_ws(ana)
+        asyncio.run(self_serve.save(ws, {"workspace_id": ws.id, "last_upload_at": 0.0,
+                                         "files": {"a.md": 2, "gone.md": 1}}))
+        parts = site.app.state.atlas.registry.get.return_value
+        parts.sparse_index.sources = MagicMock(return_value=[{"source": "a.md", "chunks": 2},
+                                                            {"source": "b.md", "chunks": 1}])
+        parts.indexer.delete_document = AsyncMock(return_value=2)
+        r = ana.delete("/me/sheet/documents", headers=CONSOLE)
+        assert r.status_code == 200, r.text
+        assert r.json()["removed_files"] == 3
+        asked = {c.args[0] for c in parts.indexer.delete_document.await_args_list}
+        assert asked == {document_id(s) for s in ("a.md", "b.md", "gone.md")}
+        assert asyncio.run(self_serve.record_for(ws))["files"] == {}

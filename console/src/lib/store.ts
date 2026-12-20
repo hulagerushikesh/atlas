@@ -181,6 +181,8 @@ interface AtlasState {
   signInOpen: boolean
   membersOpen: boolean
   assistantsOpen: boolean
+  // P1: a self-serve person's own files (upload, limits, delete).
+  ownFilesOpen: boolean
   // The source whose readers are being changed (null: dialog closed).
   documentOpen: string | null
   paletteOpen: boolean
@@ -266,6 +268,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   membersOpen: false,
   assistantsOpen: false,
   documentOpen: null,
+  ownFilesOpen: false,
   paletteOpen: false,
   tourOpen: ls.get("atlas_oriented") !== "1",
   flashChunk: null,
