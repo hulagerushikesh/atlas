@@ -180,6 +180,12 @@ class NamespaceRegistry:
         """
         return self._shared.settings
 
+    @property
+    def llm(self) -> OpenAILLMProvider:
+        """The chat model every pipeline shares, for the one route that writes
+        with it outside a pipeline (suggested questions, P1 B3)."""
+        return self._shared.llm
+
     def get(self, namespace: str) -> NamespaceComponents:
         """Return cached components, building them on first access."""
         if namespace not in self._cache:

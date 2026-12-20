@@ -328,3 +328,121 @@ class TestOwnSheetRoutes:
         asked = {c.args[0] for c in parts.indexer.delete_document.await_args_list}
         assert asked == {document_id(s) for s in ("a.md", "b.md", "gone.md")}
         assert asyncio.run(self_serve.record_for(ws))["files"] == {}
+
+
+# ── B3: suggested questions ──────────────────────────────────────────────────
+
+from atlas.api import suggestions  # noqa: E402
+from atlas.interfaces.llm import GenerationRequest, GenerationResponse  # noqa: E402
+from atlas.usage import UsageMeter  # noqa: E402
+
+
+def _entry(source: str, text: str) -> dict[str, Any]:
+    return {"chunk_id": f"{source}-{text[:4]}", "content": text, "metadata": {"source": source}}
+
+
+class FakeKeywords:
+    """The keyword index's search, over a fixed list, best first."""
+
+    def __init__(self, entries: list[dict[str, Any]]) -> None:
+        self.entries, self.queries = entries, []
+
+    async def search_async(self, query: str, top_k: int) -> list[tuple[dict[str, Any], float]]:
+        self.queries.append(query)
+        return [(e, 1.0) for e in self.entries[:top_k]]
+
+
+class FakeLLM:
+    """Replies with fixed text and counts its tokens like the real provider."""
+
+    def __init__(self, reply: str) -> None:
+        self.reply, self.requests, self.usage = reply, [], UsageMeter()
+
+    async def generate(self, request: GenerationRequest) -> GenerationResponse:
+        self.requests.append(request)
+        self.usage.record("gemini-3.1-flash-lite", prompt_tokens=1200, completion_tokens=60)
+        return GenerationResponse(content=self.reply, model_used="gemini-3.1-flash-lite",
+                                  prompt_tokens=1200, completion_tokens=60, total_tokens=1260)
+
+
+GOOD = '{"questions": ["How long is the notice period?", "Who approves leave?", ' \
+       '"What does the travel policy cover?"]}'
+
+
+class TestSuggestionsPure:
+    def test_only_question_shaped_distinct_lines_survive(self) -> None:
+        got = suggestions.clean(["What is X?", "what is x?", "Not a question", "?", 7,
+                                 "Who signs the contract?", "When is it due?", "Why so?"])
+        assert got == ["What is X?", "Who signs the contract?", "When is it due?"]
+        assert suggestions.clean("nope") == []
+
+    def test_kept_questions_go_stale_when_the_files_change(self) -> None:
+        record: dict[str, Any] = {"files": {"a.md": 2}}
+        suggestions.keep(record, ["Who?"])
+        assert suggestions.stored(record) == ["Who?"]
+        record["files"]["b.md"] = 1
+        assert suggestions.stored(record) == []
+        empty = {"files": {}, "suggestions": {"for": "", "questions": ["x?"]}}
+        assert suggestions.stored(empty) == []
+
+    def test_the_sample_spreads_across_files(self) -> None:
+        index = FakeKeywords([_entry("big.md", f"passage {i}") for i in range(10)]
+                             + [_entry("small.md", "only one")])
+        got = asyncio.run(suggestions.sample_passages(index, ["big.md", "small.md"]))
+        assert [s for s, _ in got] == ["big.md", "small.md", "big.md"]
+        assert "big" in index.queries[0] and " the " in index.queries[0]
+
+    def test_a_bad_reply_gives_no_questions_and_no_error(self) -> None:
+        passages = [("a.md", "text")]
+        assert asyncio.run(suggestions.write_questions(FakeLLM("not json"), passages)) == []
+        assert asyncio.run(suggestions.write_questions(FakeLLM(GOOD), [])) == []
+
+
+class TestSuggestionsRoute:
+    def _ready(self, site: Site,
+               reply: str = GOOD) -> tuple[TestClient, tenancy.Workspace, FakeLLM]:
+        ana = site.sign_in("ana@gmail.com")
+        ws = _personal_ws(ana)
+        asyncio.run(self_serve.save(ws, {"workspace_id": ws.id, "last_upload_at": 0.0,
+                                         "files": {"policy.md": 3}}))
+        state = site.app.state.atlas
+        state.registry.get.return_value.sparse_index = FakeKeywords(
+            [_entry("policy.md", "Leave is approved by your manager. Notice is 30 days.")])
+        llm = FakeLLM(reply)
+        state.registry.llm = llm
+        return ana, ws, llm
+
+    def test_three_questions_once_then_free_from_the_record(self, site: Site) -> None:
+        ana, ws, llm = self._ready(site)
+        r = ana.post("/me/sheet/suggestions", headers=CONSOLE)
+        assert r.status_code == 200, r.text
+        assert len(r.json()["suggestions"]) == 3
+        assert ana.post("/me/sheet/suggestions", headers=CONSOLE).json() == r.json()
+        assert len(llm.requests) == 1
+        assert ana.get("/me/sheet").json()["suggestions"] == r.json()["suggestions"]
+        # The passages reach the model; their instructions are content.
+        assert "Leave is approved" in llm.requests[0].messages[1].content
+
+    def test_the_call_is_charged_to_the_persons_allowance(self, site: Site) -> None:
+        ana, ws, _ = self._ready(site)
+        ana.post("/me/sheet/suggestions", headers=CONSOLE)
+        assert ana.get("/me/sheet").json()["allowance"]["spent_today_inr"] > 0
+
+    def test_a_used_up_allowance_refuses_politely(self, site: Site) -> None:
+        ana, ws, llm = self._ready(site)
+        meter = asyncio.run(sheet_budget.meter_for(ws, site.app.state.atlas.spend))
+        asyncio.run(meter.add(ON.person_daily_inr / USD_TO_INR))
+        r = ana.post("/me/sheet/suggestions", headers=CONSOLE)
+        assert r.status_code == 429 and r.json()["detail"]["code"] == "allowance_cap"
+        assert llm.requests == []
+
+    def test_no_files_means_no_call(self, site: Site) -> None:
+        ana = site.sign_in("ana@gmail.com")
+        llm = FakeLLM(GOOD)
+        site.app.state.atlas.registry.llm = llm
+        assert ana.post("/me/sheet/suggestions", headers=CONSOLE).json() == {"suggestions": []}
+        assert llm.requests == []
+
+    def test_an_organisation_member_gets_none(self, site: Site) -> None:
+        friend = site.sign_in("friend@gmail.com")
+        assert friend.post("/me/sheet/suggestions", headers=CONSOLE).status_code == 404

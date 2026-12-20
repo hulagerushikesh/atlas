@@ -313,7 +313,7 @@ export function AnswerPane() {
                     and a repeated explanation is just something to scroll
                     past. */}
                 {ownHome ? (
-                  <div className="text-[17px]"><OwnFiles /></div>
+                  <div className="text-[17px]"><OwnFiles onAsk={askOpener} /></div>
                 ) : tourOpen ? (
                   <Orientation />
                 ) : (

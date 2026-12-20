@@ -107,6 +107,7 @@ POLICY: dict[tuple[str, str], Rule] = {
     # P1: a self-serve person's own sheet (the route checks it is personal).
     ("GET", "/me/sheet"): "authenticated",
     ("DELETE", "/me/sheet/documents"): "authenticated",
+    ("POST", "/me/sheet/suggestions"): "authenticated",
     ("GET", "/mcp"): "authenticated",
     ("POST", "/mcp"): "authenticated",
     ("DELETE", "/mcp"): "authenticated",

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CircleCheck, CircleX, FileText, Trash2, Upload } from "lucide-react"
+import { ArrowRight, CircleCheck, CircleX, FileText, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { ApiError, clearMySheet, getMySheet, messageOf, postUpload, store as ls, type MySheet, type RejectedUpload } from "@/lib/api"
+import { ApiError, clearMySheet, getMySheet, getSuggestions, messageOf, postUpload, store as ls, type MySheet, type RejectedUpload } from "@/lib/api"
 import { fmt, useAtlas } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -18,9 +18,12 @@ const CONSENT = "atlas_own_consent"
 
 interface Row { name: string; ok: boolean; note: string }
 
-export function OwnFiles({ compact = false }: { compact?: boolean }) {
-  const { sheet, loadSources } = useAtlas()
+export function OwnFiles({ compact = false, onAsk }: { compact?: boolean; onAsk?: (q: string) => void }) {
+  const { sheet, loadSources, ask, set } = useAtlas()
   const [mine, setMine] = useState<MySheet | null>(null)
+  const [ideas, setIdeas] = useState<string[]>([])
+  const [thinking, setThinking] = useState(false)
+  const triedFor = useRef("")
   const [problem, setProblem] = useState<string | null>(null)
   const [consent, setConsent] = useState(() => ls.get(CONSENT) === "1")
   const [busy, setBusy] = useState(false)
@@ -34,6 +37,25 @@ export function OwnFiles({ compact = false }: { compact?: boolean }) {
       .catch((e: unknown) => setProblem(messageOf(e)))
   }, [])
   useEffect(refresh, [refresh])
+
+  // B3: three questions from the person's own passages. Asked for once per
+  // set of files; the server keeps them, so a reload is free.
+  useEffect(() => {
+    if (!mine?.sheet || !mine.files.length || mine.allowance?.stopped) { setIdeas([]); return }
+    if (mine.suggestions?.length) { setIdeas(mine.suggestions); return }
+    const key = mine.files.map((f) => `${f.name}:${f.pages}`).join("|")
+    if (triedFor.current === key) return
+    triedFor.current = key
+    setThinking(true)
+    getSuggestions().then((r) => setIdeas(r.suggestions)).catch(() => setIdeas([]))
+      .finally(() => setThinking(false))
+  }, [mine])
+
+  const askIdea = (text: string) => {
+    if (onAsk) { onAsk(text); return }
+    set({ ownFilesOpen: false })
+    void ask(text, { top_k: 5, stream: true })
+  }
 
   const tick = (v: boolean) => { setConsent(v); ls.set(CONSENT, v ? "1" : "") }
 
@@ -136,6 +158,27 @@ export function OwnFiles({ compact = false }: { compact?: boolean }) {
         </ul>
       )}
 
+      {(thinking || ideas.length > 0) && (
+        <div className="space-y-1.5" aria-live="polite">
+          <div className="label">Try asking</div>
+          {thinking ? (
+            <p className="font-mono text-[12px] text-ink-3">Writing three questions from your files…</p>
+          ) : (
+            <ul className="space-y-1">
+              {ideas.map((idea) => (
+                <li key={idea}>
+                  <button type="button" onClick={() => askIdea(idea)}
+                    className="press flex w-full items-start gap-1.5 rounded-md border px-2.5 py-1.5 text-left text-[15px] leading-snug transition-colors hover:border-ink-3 hover:bg-muted">
+                    <ArrowRight className="mt-1 size-3.5 shrink-0 text-ink-3" />
+                    <span>{idea}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
       <div className="space-y-2 border-t pt-3">
         <div className="flex items-center justify-between font-mono text-[12px] tabular-nums text-ink-2">
           <span className="label">Your files</span>
@@ -145,7 +188,7 @@ export function OwnFiles({ compact = false }: { compact?: boolean }) {
           <p className="text-[14px] text-ink-3">None yet.</p>
         ) : (
           <>
-          {!compact && <p className="text-[15px]">Ready. Ask about your files in the box below.</p>}
+          {!compact && ideas.length === 0 && !thinking && <p className="text-[15px]">Ready. Ask about your files in the box below.</p>}
           <ul className="space-y-0.5 font-mono text-[12px] text-ink-2">
             {mine.files.map((f) => (
               <li key={f.name} className="flex items-center gap-2">
