@@ -24,7 +24,7 @@ from typing import Any
 
 import structlog
 
-from atlas.api import sheet_budget, tenancy
+from atlas.api import funnel, self_serve, sheet_budget, tenancy
 from atlas.api.budget import SpendMeter
 from atlas.connectors import connections
 from atlas.cost import USD_TO_INR
@@ -143,7 +143,10 @@ async def build(org_id: str, registry: Any, spend: SpendMeter, days: int,
 
     sheets = await asyncio.gather(*(sheet_row(ws) for ws in workspaces))
     oldest = min((float(e["ts"]) for e in entries), default=None)
+    owner = self_serve.config().owner_org
     return {
+        # P1.4: strangers on their own files, for the owner's organisation only.
+        "self_serve": await funnel.numbers(span) if owner and org_id == owner else None,
         "days": span,
         "questions_by_day": usage["questions_by_day"],
         "people": {"members": len(users), "admins": admins,

@@ -65,7 +65,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from atlas.access import readable, reader_access
-from atlas.api import audit, sheet_budget, tenancy
+from atlas.api import audit, funnel, self_serve, sheet_budget, tenancy
 from atlas.api.authz import authorize
 from atlas.api.background import spawn
 from atlas.api.budget import BudgetExceeded, SpendMeter, seconds_until_utc_midnight
@@ -1020,6 +1020,10 @@ def _note_unanswered(trail: dict[str, Any] | None, question: str, answer: str,
         audit.emit(trail, "unanswered", question=question, reason="out_of_scope")
     elif is_non_answer(answer):
         audit.emit(trail, "unanswered", question=question, reason="not_covered")
+    elif trail is not None and self_serve.is_personal(str(trail.get("org_id", ""))):
+        # P1.4: the first answer from a stranger's own files ends the
+        # "time to first cited answer" clock; later ones change nothing.
+        spawn(funnel.answered(str(trail["org_id"])), name="funnel_answered")
 
 
 async def _enforce_budget(spend: SpendMeter) -> None:
@@ -1082,6 +1086,11 @@ async def query(
     audit.note(request, "query", sheet=body.namespace, question=body.query)
     spend = _meter_for(request, app_state, body.namespace)
     ws = await authorize(request, body.namespace, "read")
+    if self_serve.is_personal(ws.org_id):
+        # P1.4: a count and a time only, never the question (funnel.py).
+        # Awaited, not spawned: the answer's own count, written moments
+        # later on a cache hit, must not race it and be lost.
+        await funnel.asked(ws.org_id)
     spend = await sheet_budget.meter_for(ws, spend)     # E4.3: the sheet's own limit
     # Cached answers are keyed by workspace id, not name: two organisations
     # may both have a "docs", and must never be served each other's answers.

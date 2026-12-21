@@ -422,6 +422,13 @@ export interface Overview {
   people: { members: number; admins: number; invited: number; active: number }
   overall: { daily_inr: number; spend_by_day_inr: number[] }
   sheets: SheetOverview[]
+  /** P1.4: strangers on their own files; the owner's organisation only. */
+  self_serve?: SelfServeNumbers | null
+}
+export interface SelfServeNumbers {
+  signed_up: number; uploaded: number; answered: number; came_back: number
+  median_minutes_to_answer: number | null; answered_within_5_min: number
+  questions_by_day: number[]; refused: Record<string, number>
 }
 export const getOverview = (days = 7) =>
   api(`/org/overview?days=${days}`, {}, 15000).then((r) => r.json() as Promise<Overview>)

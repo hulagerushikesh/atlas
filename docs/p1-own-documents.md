@@ -106,6 +106,10 @@ site cap ₹50/day ─┬─ keyless demo ₹10/day        (unchanged)
   days**, with their passages and cached answers. It reuses the nightly backup's
   schedule, so there is no new scheduler cost. The backup copies age out within 14
   days of that.
+  *As built (B4):* the files are deleted and the empty sheet and account stay. The
+  job runs from the keep-warm call (every ten minutes, first call of each UTC day),
+  not the backup job, which runs without the service's index, cache or settings.
+  Still no new scheduler. "Last question" falls back to the last upload.
 - **Privacy page.** It gains a section on uploaded files:
   - what is stored and where;
   - that files go to Google's Gemini API for indexing and answering;
