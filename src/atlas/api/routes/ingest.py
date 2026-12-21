@@ -36,7 +36,7 @@ from typing import Any
 import structlog
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 
-from atlas.api import audit, self_serve, sheet_budget, tenancy
+from atlas.api import audit, funnel, self_serve, sheet_budget, tenancy
 from atlas.api.authz import authorize
 from atlas.api.dependencies import get_app_state, get_registry
 from atlas.api.routes.query import _enforce_budget
@@ -316,6 +316,8 @@ async def ingest_upload(
             accepted.append(name)
 
         if not accepted:
+            if personal:
+                await funnel.uploaded(ws.org_id, 0, 0, [r.reason for r in rejected])
             # Nothing to do, and the reasons are the whole answer. 422 rather
             # than 200, because every file the caller sent was refused.
             raise HTTPException(
@@ -361,6 +363,9 @@ async def ingest_upload(
     if personal:
         record["files"] = files_now
         await self_serve.save(ws, record)
+        await funnel.uploaded(ws.org_id, len(accepted),
+                              sum(files_now.get(n, 0) for n in accepted),
+                              [r.reason for r in rejected])
 
     logger.info(
         "ingest_upload_complete",

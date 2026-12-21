@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch"
 import {
   createGroup, createServiceAccount, createSheet, deleteGroup, getAudit, getOrg, getOverview, getSpending, getUnanswered, invite, messageOf, removeMember,
   revokeServiceAccount, setAuditRetention, setSheetLimit, updateMember, withdrawInvitation, type AuditEntry, type Grants, type Overview, type Spending,
-  type Unanswered, type Org, type Role,
+  type Unanswered, type Org, type Role, type SelfServeNumbers,
 } from "@/lib/api"
 import { GroupToggle } from "@/components/DocumentDialog"
 import { useAtlas } from "@/lib/store"
@@ -168,6 +168,8 @@ function OverviewPanel({ go }: { go: (t: Tab) => void }) {
         )}
       </Section>
 
+      {data.self_serve && <SelfServeTiles n={data.self_serve} stat={stat} />}
+
       <Section title={`Sheets · ${data.sheets.length}`}>
         {data.sheets.length === 0 ? <p className="label normal-case tracking-normal">No sheets yet.</p> : (
           <ul className="divide-y font-mono text-[13px]">
@@ -203,6 +205,39 @@ function OverviewPanel({ go }: { go: (t: Tab) => void }) {
         </p>
       </Section>
     </>
+  )
+}
+
+const REFUSED: Record<string, string> = {
+  file_type: "wrong type", empty: "empty", page_limit: "over pages", too_big: "too big",
+  file_limit: "over files", other: "other",
+}
+
+/**
+ * P1.4: how far strangers got on their own files, since sign-up opened. Counts
+ * of people, never what they asked; shown to the owner's organisation only.
+ */
+function SelfServeTiles({ n, stat }: {
+  n: SelfServeNumbers; stat: (n: string, what: string) => React.ReactNode
+}) {
+  const week = n.questions_by_day.reduce((a, b) => a + b, 0)
+  const refused = Object.entries(n.refused).filter(([, c]) => c > 0)
+  return (
+    <Section title="Strangers on their own files · since sign-up opened">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {stat(`${n.uploaded} of ${n.signed_up}`, "signed up and uploaded")}
+        {stat(String(n.answered), n.median_minutes_to_answer === null
+          ? "got a first answer"
+          : `got a first answer · median ${n.median_minutes_to_answer} min`)}
+        {stat(String(n.answered_within_5_min), "first answer within 5 minutes")}
+        {stat(String(n.came_back), "came back on a later day")}
+      </div>
+      <p className="label normal-case tracking-normal text-[12px] leading-snug">
+        {week} {week === 1 ? "question" : "questions"} on personal sheets in the last 7 days
+        {refused.length > 0 && <> · files refused: {refused.map(([k, c]) => `${c} ${REFUSED[k] ?? k}`).join(", ")}</>}
+        . Files are deleted 30 days after a sheet's last question.
+      </p>
+    </Section>
   )
 }
 

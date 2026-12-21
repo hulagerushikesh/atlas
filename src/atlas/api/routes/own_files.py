@@ -17,13 +17,12 @@ from typing import Any
 import structlog
 from fastapi import APIRouter, HTTPException, Request
 
-from atlas.api import audit, self_serve, sheet_budget, suggestions, tenancy
+from atlas.api import audit, retention, self_serve, sheet_budget, suggestions, tenancy
 from atlas.api.authz import access_unavailable
 from atlas.api.dependencies import get_app_state, get_principal, get_registry
 from atlas.api.routes.query import _enforce_budget
-from atlas.api.sheets import bring_keyword_copy_up_to_date, sheet_changed, sheet_version
+from atlas.api.sheets import bring_keyword_copy_up_to_date, sheet_version
 from atlas.cost import estimate_usage_cost
-from atlas.interfaces.document import document_id
 from atlas.usage import usage_scope
 
 logger = structlog.get_logger(__name__)
@@ -122,20 +121,8 @@ async def delete_my_documents(request: Request) -> dict[str, Any]:
     if ws is None:
         return {"removed_files": 0, "removed_passages": 0}
     audit.note(request, "sheet.clear", sheet=ws.name)
-    registry = get_registry(request)
-    corpus = tenancy.registry_namespace(ws)
-    await bring_keyword_copy_up_to_date(registry, corpus, await sheet_version(ws))
-    components = registry.get(corpus)
-    record = await self_serve.record_for(ws)
-    listed = {str(r["source"]) for r in components.sparse_index.sources()} \
-        if components.sparse_index else set()
-    sources = sorted(listed | set(record.get("files") or {}))
-    removed = 0
-    for source in sources:
-        removed += await components.indexer.delete_document(document_id(source))
-    await sheet_changed(registry, corpus, ws, get_app_state(request).cache)
-    record["files"] = {}
-    await self_serve.save(ws, record)
-    logger.info("self_serve_sheet_cleared", workspace_id=ws.id, files=len(sources),
-                passages=removed)
-    return {"removed_files": len(sources), "removed_passages": removed}
+    files, removed = await retention.clear_sheet(
+        get_registry(request), get_app_state(request).cache, ws,
+        await self_serve.record_for(ws))
+    logger.info("self_serve_sheet_cleared", workspace_id=ws.id, files=files, passages=removed)
+    return {"removed_files": files, "removed_passages": removed}

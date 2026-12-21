@@ -446,3 +446,209 @@ class TestSuggestionsRoute:
     def test_an_organisation_member_gets_none(self, site: Site) -> None:
         friend = site.sign_in("friend@gmail.com")
         assert friend.post("/me/sheet/suggestions", headers=CONSOLE).status_code == 404
+
+
+# ── B4: the numbers, and the 30-day clean-up ─────────────────────────────────
+
+from atlas.api import background, funnel, retention  # noqa: E402
+from atlas.api.routes import query as query_routes  # noqa: E402
+from atlas.orchestration.generator import REFUSAL  # noqa: E402
+
+DAY = 86400.0
+T0 = 1_800_000_000.0   # a fixed clock: 2027-01-15, UTC
+
+
+class TestFunnelPure:
+    def test_refusals_count_by_reason(self) -> None:
+        cfg = SelfServeConfig(max_files=1, max_pages=1, max_file_bytes=10)
+        reasons = [
+            "no loader handles '.docx'", "file is empty",
+            self_serve.plan_upload({}, [("a", 11, 1)], cfg).rejected[0][1],
+            self_serve.plan_upload({"a": 1}, [("b", 1, 1)], cfg).rejected[0][1],
+            self_serve.plan_upload({}, [("a", 1, 2)], cfg).rejected[0][1],
+            "123 bytes is over the 100-byte file limit", "over the 20-file limit for one request",
+        ]
+        assert [funnel.reason_key(r) for r in reasons] == [
+            "file_type", "empty", "too_big", "file_limit", "page_limit", "too_big", "file_limit"]
+
+    def test_the_first_upload_is_kept_and_refusals_add_up(self) -> None:
+        r = funnel.on_upload({}, 0, 0, ["file is empty"], T0)
+        assert "first_upload_at" not in r          # nothing indexed yet
+        r = funnel.on_upload(r, 2, 7, ["file is empty"], T0 + 60)
+        r = funnel.on_upload(r, 5, 50, [], T0 + 120)
+        assert r["first_upload_at"] == T0 + 60 and r["first_upload"] == {"files": 2, "pages": 7}
+        assert r["refused"] == {"empty": 2}
+
+    def test_coming_back_counts_days_not_questions(self) -> None:
+        r: dict[str, Any] = {}
+        for t in (T0, T0 + 60, T0 + 120):
+            r = funnel.on_question(r, t)
+        assert r["active_days"] == 1 and r["last_question_at"] == T0 + 120
+        r = funnel.on_question(r, T0 + DAY)
+        assert r["active_days"] == 2
+        r = funnel.on_question(r, T0 + 40 * DAY)   # old days are dropped
+        assert list(r["questions_by_day"]) == [funnel._day(T0 + 40 * DAY)]
+
+    def test_the_tiles(self) -> None:
+        a = funnel.on_answer(funnel.on_question(funnel.on_upload(
+            funnel.on_sign_up({}, T0), 1, 2, [], T0 + 60), T0 + 120), T0 + 240)
+        a = funnel.on_question(a, T0 + DAY)
+        b = funnel.on_answer(funnel.on_sign_up({}, T0), T0 + 1200)
+        c = funnel.on_upload(funnel.on_sign_up({}, T0), 0, 0, ["no loader handles '.docx'"], T0)
+        days = [funnel._day(T0), funnel._day(T0 + DAY)]
+        got = funnel.summarise([a, b, c], days)
+        assert got == {"signed_up": 3, "uploaded": 1, "answered": 2, "came_back": 1,
+                       "median_minutes_to_answer": 12.0, "answered_within_5_min": 1,
+                       "questions_by_day": [1, 1], "refused": {"file_type": 1}}
+        assert funnel.summarise([], days)["median_minutes_to_answer"] is None
+
+
+def _org(c: TestClient) -> str:
+    return str(c.get("/auth/me").json()["org"]["id"])
+
+
+class TestFunnelEvents:
+    def test_sign_up_is_counted(self, site: Site) -> None:
+        org = _org(site.sign_in("ana@gmail.com"))
+        assert "signed_up_at" in asyncio.run(funnel.activity(org))
+
+    def test_an_upload_counts_files_pages_and_refusals(self, site: Site) -> None:
+        self_serve.configure(SelfServeConfig(enabled=True, max_pages=3))
+        ana = site.sign_in("ana@gmail.com")
+        r = ana.post("/ingest/upload", data={"namespace": self_serve.SHEET_NAME},
+                     files=[("files", (n, b, "text/markdown"))
+                            for n, b in (("a.md", b"x" * 6000), ("b.md", b"y" * 6000))],
+                     headers=CONSOLE)
+        assert r.status_code == 200, r.text
+        got = asyncio.run(funnel.activity(_org(ana)))
+        assert got["first_upload"] == {"files": 1, "pages": 2}
+        assert got["refused"] == {"page_limit": 1}
+
+    def test_a_question_and_its_answer_are_counted_not_kept(self, site: Site) -> None:
+        ana = site.sign_in("ana@gmail.com")
+        # One event loop for the request and the count it spawns after answering.
+        with TestClient(site.app, base_url="https://testserver", cookies=ana.cookies) as c:
+            r = c.post("/query", json={"query": "What is the notice period?",
+                                       "namespace": self_serve.SHEET_NAME}, headers=CONSOLE)
+            assert r.status_code == 200, r.text
+            c.portal.call(background.drain)  # type: ignore[union-attr]
+        got = asyncio.run(funnel.activity(_org(ana)))
+        assert got["active_days"] == 1 and "first_answer_at" in got
+        assert "notice" not in str(got)
+
+    def test_a_not_covered_answer_does_not_stop_the_clock(self) -> None:
+        seen: list[str] = []
+
+        async def go() -> None:
+            original = funnel.answered
+            funnel.answered = lambda org, now=None: _note(seen, org)  # type: ignore[assignment]
+            try:
+                query_routes._note_unanswered({"org_id": "orgp_x"}, "q", REFUSAL, "simple")
+                query_routes._note_unanswered({"org_id": "orgp_x"}, "q", "Off topic.",
+                                              "out_of_scope")
+                query_routes._note_unanswered({"org_id": "org_a"}, "q", "Yes [1].", "simple")
+                query_routes._note_unanswered({"org_id": "orgp_x"}, "q", "Yes [1].", "simple")
+                await background.drain()
+            finally:
+                funnel.answered = original  # type: ignore[assignment]
+
+        asyncio.run(go())
+        assert seen == ["orgp_x"]
+
+    def test_only_the_owners_overview_shows_them(self, site: Site) -> None:
+        from atlas.api import overview
+
+        site.sign_in("ana@gmail.com")
+        state = site.app.state.atlas
+        build = overview.build("org_a", state.registry, state.spend, 7)
+        assert asyncio.run(build)["self_serve"] is None
+        self_serve.configure(SelfServeConfig(enabled=True, owner_org="org_a"))
+        got = asyncio.run(overview.build("org_a", state.registry, state.spend, 7))
+        assert got["self_serve"]["signed_up"] == 1
+
+
+async def _note(seen: list[str], org: str) -> None:
+    seen.append(org)
+
+
+class TestRetention:
+    def _sheet(self, site: Site, email: str, *, uploaded: float,
+               asked: float | None = None) -> tuple[tenancy.Workspace, str]:
+        c = site.sign_in(email)
+        ws, org = _personal_ws(c), _org(c)
+        asyncio.run(self_serve.save(ws, {"workspace_id": ws.id, "files": {"a.md": 2},
+                                         "last_upload_at": uploaded, "created_at": T0}))
+        if asked is not None:
+            asyncio.run(funnel.asked(org, now=asked))
+        return ws, org
+
+    def _sweep(self, site: Site, now: float, limit: int = 5) -> dict[str, Any] | None:
+        state = site.app.state.atlas
+        return asyncio.run(retention.sweep(state.registry, state.cache, now=now, limit=limit))
+
+    @pytest.fixture(autouse=True)
+    def _fresh(self) -> Iterator[None]:
+        retention.reset()
+        yield
+        retention.reset()
+
+    def test_files_go_30_days_after_the_last_question_with_cached_answers(
+            self, site: Site) -> None:
+        ws, _ = self._sheet(site, "ana@gmail.com", uploaded=T0, asked=T0 + 5 * DAY)
+        cache = site.app.state.atlas.cache
+        asyncio.run(cache.set("q", {"answer": "kept"}, ws.id))
+        parts = site.app.state.atlas.registry.get.return_value
+        parts.sparse_index.sources.return_value = [{"source": "a.md", "chunks": 2}]
+        parts.indexer.delete_document.reset_mock()
+
+        assert self._sweep(site, T0 + 34 * DAY) == {"due": 0, "cleared": 0, "failed": 0,
+                                                     "left": 0}
+        assert asyncio.run(self_serve.record_for(ws))["files"] == {"a.md": 2}
+        assert self._sweep(site, T0 + 35 * DAY)["cleared"] == 1  # type: ignore[index]
+        assert asyncio.run(self_serve.record_for(ws))["files"] == {}
+        assert parts.indexer.delete_document.await_count == 1
+        assert asyncio.run(cache.get("q", ws.id)) is None
+        # Once a day; and an emptied sheet is not due again.
+        assert self._sweep(site, T0 + 35 * DAY + 60) is None
+        assert self._sweep(site, T0 + 36 * DAY)["due"] == 0  # type: ignore[index]
+
+    def test_files_never_asked_about_go_30_days_after_the_upload(self, site: Site) -> None:
+        ws, _ = self._sheet(site, "ana@gmail.com", uploaded=T0 + 10 * DAY)
+        assert self._sweep(site, T0 + 39 * DAY)["due"] == 0  # type: ignore[index]
+        assert self._sweep(site, T0 + 40 * DAY)["cleared"] == 1  # type: ignore[index]
+
+    def test_a_recent_question_keeps_them(self, site: Site) -> None:
+        ws, org = self._sheet(site, "ana@gmail.com", uploaded=T0, asked=T0 + 31 * DAY)
+        assert self._sweep(site, T0 + 40 * DAY)["due"] == 0  # type: ignore[index]
+        # The count of what the person did outlives the files.
+        self._sweep(site, T0 + 62 * DAY)
+        assert asyncio.run(funnel.activity(org))["active_days"] == 1
+
+    def test_a_long_day_carries_on_at_the_next_call(self, site: Site) -> None:
+        for name in ("ana", "bo", "cy"):
+            self._sheet(site, f"{name}@gmail.com", uploaded=T0)
+        first = self._sweep(site, T0 + 31 * DAY, limit=2)
+        assert first == {"due": 3, "cleared": 2, "failed": 0, "left": 1}
+        assert self._sweep(site, T0 + 31 * DAY + 600, limit=2)["cleared"] == 1  # type: ignore[index]
+        assert self._sweep(site, T0 + 31 * DAY + 1200) is None
+
+    def test_a_failure_is_tried_again(self, site: Site) -> None:
+        self._sheet(site, "ana@gmail.com", uploaded=T0)
+        parts = site.app.state.atlas.registry.get.return_value
+        parts.indexer.delete_document = AsyncMock(side_effect=RuntimeError("qdrant down"))
+        assert self._sweep(site, T0 + 31 * DAY)["failed"] == 1  # type: ignore[index]
+        parts.indexer.delete_document = AsyncMock(return_value=2)
+        assert self._sweep(site, T0 + 31 * DAY + 600)["cleared"] == 1  # type: ignore[index]
+
+    def test_warm_runs_it_only_on_a_warm_instance(self, site: Site) -> None:
+        from unittest.mock import MagicMock
+
+        ws, _ = self._sheet(site, "ana@gmail.com", uploaded=0.0)
+        asyncio.run(self_serve.save(ws, {"workspace_id": ws.id, "files": {"a.md": 2},
+                                         "last_upload_at": 0.0, "created_at": 0.0}))
+        reranker = MagicMock(is_loaded=False, warm=AsyncMock())
+        site.app.state.atlas.registry._shared = MagicMock(reranker=reranker)
+        c = TestClient(site.app, base_url="https://testserver")
+        assert c.post("/warm").json()["retention"] is None       # a start-up probe
+        reranker.is_loaded = True
+        assert c.post("/warm").json()["retention"]["cleared"] == 1

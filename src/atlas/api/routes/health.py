@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import time
+from typing import Any
 
+import structlog
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from atlas import __version__
+from atlas.api import retention
 from atlas.api.schemas import BudgetStatus, ComponentHealth, HealthResponse
 
+logger = structlog.get_logger(__name__)
 router = APIRouter()
 
 
@@ -114,9 +118,10 @@ async def warm(request: Request) -> JSONResponse:
     per cold start is a health check that trips alarms, and the two want
     opposite things from a slow dependency.
     """
-    reranker = request.app.state.atlas.registry._shared.reranker
+    state = request.app.state.atlas
+    reranker = state.registry._shared.reranker
     if reranker is None:
-        return JSONResponse({"reranker": "disabled"})
+        return JSONResponse({"reranker": "disabled", "retention": await _upkeep(state)})
 
     already = reranker.is_loaded
     t = time.perf_counter()
@@ -125,4 +130,16 @@ async def warm(request: Request) -> JSONResponse:
         "reranker": "loaded" if reranker.is_loaded else "failed",
         "was_already_loaded": already,
         "seconds": round(time.perf_counter() - t, 2),
+        # Only on an instance that was already warm: never inside a start-up
+        # probe, which a slow sweep could make fail.
+        "retention": await _upkeep(state) if already else None,
     })
+
+
+async def _upkeep(state: Any) -> dict[str, Any] | None:
+    """P1's daily 30-day clean-up (retention.py); never fails the warm-up."""
+    try:
+        return await retention.sweep(state.registry, state.cache)
+    except Exception as exc:  # noqa: BLE001
+        logger.error("self_serve_retention_failed", error=str(exc))
+        return {"error": "failed"}

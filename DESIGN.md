@@ -370,6 +370,12 @@ same reason Settings is a dialog.
   label with its count and a 1px rule.
 - Rows are mono 13px with access underneath at 12px: `docs: reader ·
   hr: editor`, or a blue-soft "org admin · every sheet" badge.
+- The overview's "Strangers on their own files" section (P1.4), for the
+  owner's organisation only: under "Last 7 days", the same four stat tiles
+  (uploaded of signed up, first answers with the median wait, first answers
+  within 5 minutes, came back on a later day), then one 12px label line with
+  the week's questions, refused files by reason, and the 30-day deletion.
+  Counts of people only; never what anyone asked.
 - Roles are a select per sheet ("no access", reader, editor, admin, each with
   a few words on what it allows) and one switch for organisation admin.
 - A new service account's key is shown once in a blue-bordered box with a

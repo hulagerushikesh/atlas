@@ -25,7 +25,7 @@ from typing import Any
 import structlog
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from atlas.api import tenancy
+from atlas.api import funnel, tenancy
 
 logger = structlog.get_logger(__name__)
 _ENV_FILE = Path(__file__).parent.parent.parent.parent / ".env"
@@ -48,6 +48,10 @@ class SelfServeConfig(BaseSettings):
     max_pages: int = 100              # per sheet, estimated before indexing
     max_file_bytes: int = 10 * 1024 * 1024
     upload_interval_s: int = 60       # one upload a minute per sheet
+    idle_days: int = 30               # files deleted this long after the last question
+    # The organisation whose admin overview shows the strangers' numbers
+    # (funnel.py): the owner's. Empty shows them nowhere.
+    owner_org: str = ""
 
 PERSONAL_PREFIX = "orgp"
 SHEET_NAME = "my-documents"
@@ -172,6 +176,7 @@ async def open_personal(store: tenancy.TenancyStore, email: str, name: str) -> t
     await store.put_subject(tenancy.Subject(kind="user", id=user.id, org_id=org.id,
                                             org_admin=True))
     await create_sheet(store, org.id)
+    await funnel.signed_up(org.id)
     logger.info("user_joined", org_id=org.id, via="self_serve")
     return user
 
