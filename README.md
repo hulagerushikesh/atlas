@@ -22,6 +22,11 @@ Measured on 16 labelled questions, 2026-11-03 ([full results](#results)):
 tour — what to ask, what to look at, and what the verdict badge means. The
 first question after a quiet spell waits about 15 s while the server wakes.
 
+**Run it yourself.** `scripts/quickstart.sh` takes a fresh clone to a cited
+answer on your own computer with your own Gemini key, in one command and under
+15 minutes; [`docs/quickstart.md`](docs/quickstart.md) has the details. CI runs
+it on every change.
+
 ---
 
 ## Architecture

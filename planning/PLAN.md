@@ -178,8 +178,8 @@ Design, "done when" tests and order: `docs/product-and-research.md` §3 and §7.
 
 **P2 Run it yourself** — clone to first cited answer in 15 minutes, proven in CI.
 - [x] **P2.1** Apache-2.0 licence; full git history scanned for secrets before announcing. **Done 2026-12-18:** 245 commits, nothing secret found.
-- [ ] **P2.2** One-command local start with a local search database and sample documents; optional ₹0 local embeddings.
-- [ ] **P2.3** Quickstart page, run in CI on every change.
+- [x] **P2.2** One-command local start with a local search database and sample documents (`scripts/quickstart.sh`). **Built 2026-12-22.** ₹0 local embeddings stay parked; the user's Gemini key indexes.
+- [x] **P2.3** Quickstart page (`docs/quickstart.md`), run in CI on every change with a stand-in model (`scripts/stub_model.py`) and a 15-minute limit. **Built 2026-12-22.** One run with a real Gemini key still to do.
 
 **P3 A trust badge you can count on** (from R2).
 - [ ] **P3.1** The badge states a measured accuracy from R2's calibration.
@@ -365,6 +365,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-22 — P2.2–P2.3 built: `scripts/quickstart.sh`, quickstart page, CI job with a stand-in model; fresh clone to cited answer proven locally and in the console. ₹0.
 - 2026-12-22 — P1 B5: self-serve switched on (20 sheets); fresh-account test reached a cited answer 1 min 52 s after sign-up. ≈₹0.2.
 - 2026-12-22 — P1 step B4 built: 30-day clean-up of personal sheets and the strangers' numbers on the owner's overview, tested with a fixed clock and checked headless on four screens. ₹0.
 - 2026-12-20 — P1 step B3 built: three suggested questions from a person's own files, tested with a stand-in model and checked headless on four screens. ₹0.
