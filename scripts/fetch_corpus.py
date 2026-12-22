@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -120,7 +121,12 @@ _DEFAULT_CORPUS = "duckdb"
 
 
 def _fetch_json(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "atlas-corpus-fetcher/1.0"})
+    # GitHub allows 60 unauthenticated API calls an hour per address, and CI
+    # runners share addresses; a token (CI's own) lifts that. Optional.
+    headers = {"User-Agent": "atlas-corpus-fetcher/1.0"}
+    if token := os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read())
 

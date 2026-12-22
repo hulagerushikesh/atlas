@@ -59,6 +59,11 @@ services:
       PORT: "8000"
       QDRANT_URL: http://qdrant:6333
       REDIS_URL: redis://redis:6379
+    # Lets a model server on the host be reached as host.docker.internal on
+    # Linux too (Docker Desktop has it built in). The quickstart's CI job
+    # points OPENAI_BASE_URL at scripts/stub_model.py this way.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       qdrant:
         condition: service_healthy

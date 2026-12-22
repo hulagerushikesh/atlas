@@ -109,3 +109,33 @@ jobs:
           git status --porcelain -- src/atlas/api/static
           test -z "$(git status --porcelain -- src/atlas/api/static)"
 
+  # P2's promise (docs/quickstart.md): a fresh clone reaches a cited answer in
+  # 15 minutes with one command. This runs that command on a clean runner, so
+  # the quickstart cannot quietly break. The model is scripts/stub_model.py,
+  # not Gemini: no secret, no spend, and it proves the plumbing (build, corpus
+  # download, indexing, search, the cited-answer path), not answer quality.
+  quickstart:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the stand-in model
+        run: nohup python3 scripts/stub_model.py --port 9999 > stub.log 2>&1 &
+
+      - name: Clone to cited answer, in 15 minutes or less
+        env:
+          GEMINI_API_KEY: ci-stub-not-a-key
+          QUICKSTART_BASE_URL: http://host.docker.internal:9999/v1/
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          start=$(date +%s)
+          scripts/quickstart.sh
+          took=$(( $(date +%s) - start ))
+          echo "Clone to cited answer: ${took}s (limit 900s)"
+          test "$took" -le 900
+
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --tail 80
+
