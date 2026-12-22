@@ -181,7 +181,7 @@ Design, "done when" tests and order: `docs/product-and-research.md` §3 and §7.
 - [x] **P2.2** One-command local start with a local search database and sample documents (`scripts/quickstart.sh`). **Built 2026-12-22.** ₹0 local embeddings stay parked; the user's Gemini key indexes.
 - [x] **P2.3** Quickstart page (`docs/quickstart.md`), run in CI on every change with a stand-in model (`scripts/stub_model.py`) and a 15-minute limit. **Built 2026-12-22.** Real Gemini key run done 2026-12-22: cited answer in 209 s, 470,651 tokens indexed, about ₹6.
 
-**P3 A trust badge you can count on** (from R2).
+**P3 A trust badge you can count on** (from R2). **Parked 2026-12-22 by the owner:** R2 was stopped, so wait for real P1 users' questions to measure on.
 - [ ] **P3.1** The badge states a measured accuracy from R2's calibration.
 - [ ] **P3.2** Below a set confidence, Atlas holds back and says why.
 - [ ] **P3.3** "This changed in a newer version" warning when documents contradict the model's memory.
@@ -195,7 +195,7 @@ Question: *when a RAG system says its answer is supported, how often is it right
 - [x] **R0** Literature review (~30 papers), pre-registered analysis plan, go/no-go per question. ₹0. **Done 2026-12-18:** 47 papers; D13 approved.
 - ~~R1~~ Drift benchmark, ~300 questions over three post-cutoff releases. **Dropped 2026-12-18 (D15, cost):** the two 40-question pilot sets are published instead.
 - ~~R2~~ Main study, H1–H3. **Stopped 2026-12-18 by the registered pilot rule** (8% and 12% wrong); not replaced (D15).
-- [ ] **R3** Permission-safe reuse: a free written note comparing Atlas with the two 2026 papers (D13: no longer a study). ₹0.
+- [x] **R3** Permission-safe reuse: a free written note comparing Atlas with the two 2026 papers (D13: no longer a study). ₹0. **Done 2026-12-22:** `docs/research/note-permission-safe-reuse.md`.
 - [x] **R4** Preprint, open benchmark and code, or a written decision not to submit. **Done 2026-12-18:** no paper for now (D15); findings published as a free note, `docs/research/note-docs-newer-than-the-model.md`.
 
 ### The stop rule
@@ -365,6 +365,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-22 — R3 done: free note comparing Atlas's reuse with GroundedCache and Permission-Aware Answer Caching; P3 parked by the owner. ₹0.
 - 2026-12-22 — P2 real-key run: fresh clone to cited answer in 209 s (~₹6); a dropped GitHub download now retries.
 - 2026-12-22 — P2.2–P2.3 built: `scripts/quickstart.sh`, quickstart page, CI job with a stand-in model; fresh clone to cited answer proven locally and in the console. ₹0.
 - 2026-12-22 — P1 B5: self-serve switched on (20 sheets); fresh-account test reached a cited answer 1 min 52 s after sign-up. ≈₹0.2.
