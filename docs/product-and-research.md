@@ -151,6 +151,8 @@ note, not a paper, unless R0 finds a real gap.
 **Research track paused, 2026-12-18 (D15).** Two pilots stopped the main study
 under its registered rule, and the owner chose not to spend more. The findings are
 in [research/note-docs-newer-than-the-model.md](research/note-docs-newer-than-the-model.md).
+R3's free note, written 2026-12-22, compares Atlas's answer reuse with two 2026
+papers: [research/note-permission-safe-reuse.md](research/note-permission-safe-reuse.md).
 The rest of this section is the plan as it stood before the pilots.
 
 **R0's findings, 2026-12-18 (D13, approved).** H2 and R3
