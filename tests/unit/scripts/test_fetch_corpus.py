@@ -266,3 +266,68 @@ class TestTheRegistry:
 
     def test_the_default_corpus_is_registered(self, fc: Any) -> None:
         assert fc._DEFAULT_CORPUS in fc._CORPORA
+
+
+class TestFlakyNetwork:
+    """A dropped connection is retried; a real HTTP answer is not."""
+
+    class _Resp:
+        def __init__(self, body: bytes) -> None:
+            self.body = body
+
+        def __enter__(self) -> Any:
+            return self
+
+        def __exit__(self, *a: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return self.body
+
+    def test_a_dropped_body_is_retried(
+        self, fc: Any, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import http.client
+
+        calls = []
+
+        def flaky(req: Any, timeout: float) -> Any:
+            calls.append(1)
+            if len(calls) == 1:
+                raise http.client.IncompleteRead(b"partial")
+            return self._Resp(b'{"ok": true}')
+
+        monkeypatch.setattr(fc.urllib.request, "urlopen", flaky)
+        monkeypatch.setattr(fc, "_RETRY_PAUSE_S", 0.0)
+        assert fc._fetch_json("https://example.invalid/x") == {"ok": True}
+        assert len(calls) == 2
+
+    def test_an_http_error_is_not_retried(
+        self, fc: Any, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        calls = []
+
+        def not_found(req: Any, timeout: float) -> Any:
+            calls.append(1)
+            raise fc.urllib.error.HTTPError(req.full_url, 404, "nf", {}, None)  # type: ignore[arg-type]
+
+        monkeypatch.setattr(fc.urllib.request, "urlopen", not_found)
+        monkeypatch.setattr(fc, "_RETRY_PAUSE_S", 0.0)
+        with pytest.raises(fc.urllib.error.HTTPError):
+            fc._fetch_raw("https://example.invalid/x")
+        assert len(calls) == 1
+
+    def test_it_gives_up_after_three_tries(
+        self, fc: Any, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        calls = []
+
+        def down(req: Any, timeout: float) -> Any:
+            calls.append(1)
+            raise ConnectionResetError("reset")
+
+        monkeypatch.setattr(fc.urllib.request, "urlopen", down)
+        monkeypatch.setattr(fc, "_RETRY_PAUSE_S", 0.0)
+        with pytest.raises(ConnectionResetError):
+            fc._fetch_raw("https://example.invalid/x")
+        assert len(calls) == 3

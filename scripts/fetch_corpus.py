@@ -43,10 +43,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -126,15 +128,32 @@ def _fetch_json(url: str) -> dict:
     headers = {"User-Agent": "atlas-corpus-fetcher/1.0"}
     if token := os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read())
+    return json.loads(_read(urllib.request.Request(url, headers=headers)))
 
 
 def _fetch_raw(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "atlas-corpus-fetcher/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.read()
+    return _read(urllib.request.Request(url, headers={"User-Agent": "atlas-corpus-fetcher/1.0"}))
+
+
+_ATTEMPTS = 3
+_RETRY_PAUSE_S = 2.0
+
+
+def _read(req: urllib.request.Request) -> bytes:
+    # A dropped connection mid-body (http.client.IncompleteRead) killed a real
+    # quickstart run on 2026-12-22; one retry fixed it. An HTTP error answer
+    # (404, 403 rate limit) is a real answer, so it is not retried.
+    for attempt in range(1, _ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.read()
+        except urllib.error.HTTPError:
+            raise
+        except (OSError, http.client.HTTPException):
+            if attempt == _ATTEMPTS:
+                raise
+            time.sleep(_RETRY_PAUSE_S * attempt)
+    raise AssertionError("unreachable")
 
 
 def fetch(
