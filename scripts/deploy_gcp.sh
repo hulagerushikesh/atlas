@@ -35,6 +35,15 @@ GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-797295077194-majuoccs6vt4mbmnrdp3ersf6dd3u
 DRIVE_CLIENT_ID="${DRIVE_CLIENT_ID:-448298860606-7jfoqsskgud4h2evcrlpie8djok37idf.apps.googleusercontent.com}"
 DRIVE_PUBLIC_URL="${DRIVE_PUBLIC_URL:-https://atlas.hulage.in}"
 DRIVE_SCHEDULER_EMAIL="atlas-drive-tick@${PROJECT}.iam.gserviceaccount.com"
+# P1 (docs/p1-own-documents.md): strangers try Atlas on their own files.
+# On since B5 (2026-12-22). To switch it off at once without a build:
+#   gcloud run services update atlas-api --region asia-south1 \
+#     --update-env-vars SELF_SERVE_ENABLED=false
+# 20 sheets, not the design's 50, until the free search database's memory is
+# seen under real use. The owner org sees the strangers' numbers on its overview.
+SELF_SERVE_ENABLED="${SELF_SERVE_ENABLED:-true}"
+SELF_SERVE_MAX_SHEETS="${SELF_SERVE_MAX_SHEETS:-20}"
+SELF_SERVE_OWNER_ORG="${SELF_SERVE_OWNER_ORG:-org_2909e89e71b0b3fd}"
 
 # ── Index gate ────────────────────────────────────────────────────────────────
 #
@@ -176,6 +185,8 @@ RETRIEVAL_KEYWORD_STORE=qdrant,ANSWER_CACHE_STORE=firestore,\
 GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID},\
 DRIVE_CLIENT_ID=${DRIVE_CLIENT_ID},DRIVE_PUBLIC_URL=${DRIVE_PUBLIC_URL},\
 DRIVE_SCHEDULER_EMAIL=${DRIVE_SCHEDULER_EMAIL},\
+SELF_SERVE_ENABLED=${SELF_SERVE_ENABLED},SELF_SERVE_MAX_SHEETS=${SELF_SERVE_MAX_SHEETS},\
+SELF_SERVE_OWNER_ORG=${SELF_SERVE_OWNER_ORG},\
 REDIS_URL=" \
   --set-secrets "OPENAI_API_KEY=atlas-openai-api-key:latest,\
 QDRANT_URL=atlas-qdrant-url:latest,\
