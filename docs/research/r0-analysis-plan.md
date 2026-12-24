@@ -152,3 +152,65 @@ The stored answers are then re-judged (≈₹0.5). **The registered section-3 de
 applies to the re-judged rate**, and both rates are reported. Whatever the outcome,
 the relabelling cost the pilot its independence. The pilot items stay out of every
 test split, as already registered.
+
+**A2, 2026-12-24: the January preprint study, written before any of its data
+exists.** Plan: [plan-preprint-jan-2027.md](plan-preprint-jan-2027.md); literature:
+[lit-update-dec-2026.md](lit-update-dec-2026.md). H1–H3 above stay as written and
+are not tested here (R2 stopped under section 3).
+
+*Data and splits.*
+
+- **Design set:** the 80 pilot and re-pilot questions. Used only to build the
+  coverage check and fixes 1–2. No result on it is reported as a test.
+- **Test set:** 120 new questions on DuckDB 2.0, drafted after this commit. Target
+  mix 60 changed / 30 two-page / 18 false premise / 12 unanswerable. The file's
+  SHA-256 is committed **before any model answers a test question**; after that no
+  test question is edited or dropped except under the failed-run rule (section 8).
+- **Samples:** the owner's 30 reviewed questions and 60 labelled answers are drawn
+  with `random.Random(20261224)` from the hashed file.
+- **Labels:** each key fact is scored present / missing / contradicted (part-level,
+  after [2611.33428](https://arxiv.org/abs/2611.33428)), under rule A1. An answer is
+  **correct** if no key fact is missing or contradicted; **incomplete** if one is
+  missing and none contradicted; **memory-driven wrong** if a key fact is
+  contradicted by the old (1.x) behaviour that the closed-book run gave. The judge is
+  accepted if raw agreement with the owner's 60 is at least 85%; otherwise the
+  owner's labels decide those 60 and the judge-only result is reported as secondary.
+  Cohen's kappa and Gwet's AC1 are reported either way.
+
+*Writers.* Gemini flash-lite (Atlas live, pinned by model id) and, if the owner
+approves the install, three open models of 3–4 billion parameters from three
+families, pinned by Ollama digest in a commit before their test runs. Retrieval,
+prompt and passages are identical across writers. Every writer's closed-book run
+must show at least 25% old behaviour on changed test questions; a writer below that
+is reported but left out of H4.
+
+*Hypotheses.*
+
+- **H4 (two-sided).** The rate of memory-driven wrong answers on changed test
+  questions differs across writers. Test: chi-square across writers; per-writer
+  Wilson 95% intervals. The writers differ in family as well as size, so no
+  size effect is claimed (published evidence points both ways).
+- **H5.** On test questions, the coverage check (share of what the question asks
+  that the answer gives) predicts *correct* better than the claim-by-claim
+  faithfulness score. Measure: AUROC difference, pooled over writers, questions
+  paired. Test: paired bootstrap, 10,000 resamples, 95% interval; confirmed if the
+  interval lies above 0. Each writer is also reported alone, as secondary. The idea
+  of coverage is Q-CARE's ([2608.11238](https://arxiv.org/abs/2608.11238)); only
+  this comparison is claimed.
+- **H6.** With fixes 1 and 2 on (frozen after the design set), Gemini's incomplete
+  answers on test questions fall, and unsupported claims do not rise. Tests:
+  one-sided McNemar on paired incomplete / not-incomplete, alpha 0.05; and
+  non-inferiority: the upper 95% bound of the change in answers with an unsupported
+  claim must be below +5 points. Confirmed only if both hold.
+- **RQ3 (exploratory).** Memory leaks into side details: counts per writer, and the
+  share caught by the claim check and by the judge. No test.
+
+*Stop rules and money.* Gemini steps A–D are ₹15 each, approved 2026-12-24
+(decision D17). A step whose measured cost passes ₹20 stops and is re-asked. Step D
+(fix 2 alone) is skipped if step C shows harm on the non-inferiority bound.
+
+*Power.* About 60 changed questions per writer; at a 10% error rate that is about 6
+errors for Gemini, so H5 relies on pooling and the open models' extra errors. With
+120 paired answers and 15% discordant pairs, McNemar sees a drop of about 10 points
+in incomplete answers; smaller effects may be missed and are reported with
+intervals.

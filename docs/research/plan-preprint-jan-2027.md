@@ -1,7 +1,7 @@
 # Two-week plan: preprint and LinkedIn post, second week of January 2027
 
-*Drafted 2026-12-23 for the owner. Status: **draft, waiting on decision D17** in
-`planning/PLAN.md`. Effort: about 5 hours a day, 23 Dec to 8 Jan, with 25 Dec and
+*Drafted 2026-12-23 for the owner. Status: **approved 2026-12-24 (D17, ≈₹60 spend); A2 registered;
+local-model install still to confirm** in `planning/PLAN.md`. Effort: about 5 hours a day, 23 Dec to 8 Jan, with 25 Dec and
 1 Jan off. That is 13 working days, or about 65 hours of Claude's time. The owner's
 time is about 8 hours, listed in §7.*
 
@@ -38,7 +38,7 @@ H1–H3 stay as written.
 
 | | Question | Hypothesis (A2) | Primary test |
 |---|---|---|---|
-| RQ1 | Does retrieval still override memory on smaller, weaker models? | **H4.** Memory-driven wrong answers on changed questions rise as the writer model gets smaller | Rate per model with Wilson intervals; trend test across 4 models |
+| RQ1 | Does retrieval still override memory on smaller, weaker models? | **H4 (two-sided, per A2).** Memory-driven wrong answers on changed questions differ across the 4 writers; the literature points both ways on size | Rate per model with Wilson intervals; chi-square across writers |
 | RQ2 | Can a cheap check see what the faithfulness badge cannot? | **H5.** An "asks / gives" coverage check predicts correctness better than the faithfulness score (AUROC) | Paired bootstrap, 10,000 resamples, on held-out questions |
 | RQ3 | Where does memory leak, and which check catches it? | Exploratory (too few events for a test); reported as counts per model | Descriptive, labelled exploratory |
 | RQ4 | Do two fixes help without harm? Fix 1 answers the supported part instead of refusing; fix 2 strips unsupported side details | **H6.** Fewer incomplete answers on held-out questions, and no rise in unsupported claims | McNemar test on paired answers, plus a non-inferiority bound for unsupported claims |
@@ -46,8 +46,9 @@ H1–H3 stay as written.
 **The "asks / gives" check** reuses a prompt Atlas already ships. The answer-reuse
 gate makes the model write out what a question asks and what an answer gives (see
 [note-permission-safe-reuse.md](note-permission-safe-reuse.md)). Turned on Atlas's
-own answers, the same prompt becomes an omission detector. A literature check on day
-1 decides whether this is new or a replication, and the paper says which.
+own answers, the same prompt becomes an omission detector. The day-1 literature check
+([lit-update-dec-2026.md](lit-update-dec-2026.md)) found the idea is Q-CARE's
+(COLM 2026); the paper claims only the comparison with faithfulness.
 
 **Power, said up front.** At an error rate of about 10%, 120 held-out questions give
 about 12 errors on Gemini. AUROC intervals will be wide. The smaller local models
