@@ -222,3 +222,11 @@ them, as a secondary sensitivity check; the primary tests use all 120. "Changed"
 for H4 means `drift = changed` (97 questions: 60 changed, 18 false premise, 19
 two-page). Gemini's checks on the local models' answers are steps E–F, ₹15 each,
 approved 2026-12-25 under the same stop rule.
+
+*Addendum, 2026-12-25 (later), when the owner's review found no problems.* The test
+set is frozen: SHA-256 `2c5185f7…` in `eval_data/research/drift_test.sha256`, checked
+by a unit test, so any edit fails CI. The coverage check of H5 is
+`atlas.evaluation.metrics.coverage` as committed with this addendum; it reads only
+the question and the answer. Its prompt may be revised on the design set until the
+first test-set run (step A) and is frozen from then. H5 is computed on **answered**
+rows (not refusals, not out of scope), the rows where both signals give a score.

@@ -91,9 +91,9 @@ reported with its interval, not dropped.
 | Day | Research (Claude) | Development (Claude) | Owner |
 |---|---|---|---|
 | Wed 23 | Literature update: Nov–Dec 2026 papers on knowledge conflict and answer completeness. Decide whether "asks / gives" is new | — | Decide D17 (10 min). Create an arXiv account and check whether you need an endorsement (30 min) |
-| Thu 24 | Write and commit amendment A2 (H4–H6, splits, stop rules) **before any new data** | Install Ollama and 3 small models; let Atlas use a local writer model | — |
-| Sat 26 | ~~Draft the 120 new questions~~ done 25 Dec: `eval_data/research/drift_test.json`; review sheet `test-set-review.md` | Build the "asks / gives" coverage check, logged and not shown to users | Review 30 sampled questions (1 h) |
-| Sun 27 | Freeze the test split (hash commit). Smoke-run 10 design questions per local model to check the set-up (₹0, not judged) | Fixes 1 and 2 behind switches, tuned on the design set only | — |
+| Thu 24 | Write and commit amendment A2 (H4–H6, splits, stop rules) **before any new data** | ~~Install Ollama and 3 small models; let Atlas use a local writer model~~ done 25 Dec (`scripts/r2_study.py local`) | — |
+| Sat 26 | ~~Draft the 120 new questions~~ done 25 Dec: `eval_data/research/drift_test.json`; review sheet `test-set-review.md` | ~~Build the "asks / gives" coverage check~~ done 25 Dec as an evaluation metric (`coverage`), not in the live answer path | ~~Review 30 sampled questions~~ done 25 Dec: no problems |
+| Sun 27 | ~~Freeze the test split; smoke-run 10 design questions per local model~~ done 25 Dec: frozen; 30 answers, median 10 / 21 / 46 s (Qwen / Llama / Gemma); 7 of 30 copied the date in the generator prompt's example (exploratory, design set) | Fixes 1 and 2 behind switches, tuned on the design set only | — |
 | Mon 28 | **Paid step A, ₹15:** Gemini on 60 test questions. Measure the real cost and re-forecast the rest | Store every raw output; script for the per-question tables | — |
 | Tue 29 | **Paid step B, ₹15:** the other 60, plus closed-book. Local models on the test set (₹0, overnight) | Analysis script: every number in the paper rebuilt by one command | — |
 | Wed 30 | Judge all answers. Measure agreement with the owner's labels | Figures: risk-coverage curves, error types per model | Label 60 answers by hand (2 h) |

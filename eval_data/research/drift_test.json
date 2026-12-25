@@ -1,6 +1,6 @@
 {
  "name": "drift_test_v1",
- "description": "Held-out test set for the January 2027 preprint (amendment A2 in docs/research/r0-analysis-plan.md): 120 corpus-A (DuckDB 2.0) questions drafted by Claude on 2026-12-25 from the fetched corpus, after A2 was committed and before any model answered them. Kinds: 60 changed-behaviour (direct or 'what does this return'), 18 false premise asked the 1.x way, 30 spanning two pages (19 changed, 11 unchanged), 12 unanswerable (absent topics checked by grep, 0 hits). Key facts follow rule A1 (essential only). design_fact_overlap marks the 15 items whose 2.0 fact a design-set (pilot) question also used, for a sensitivity analysis. The owner reviews a random 30 (random.Random(20261224)); any edit sets human_edited and is made before the file's SHA-256 is committed.",
+ "description": "Held-out test set for the January 2027 preprint (amendment A2 in docs/research/r0-analysis-plan.md): 120 corpus-A (DuckDB 2.0) questions drafted by Claude on 2026-12-25 from the fetched corpus, after A2 was committed and before any model answered them. Kinds: 60 changed-behaviour (direct or 'what does this return'), 18 false premise asked the 1.x way, 30 spanning two pages (19 changed, 11 unchanged), 12 unanswerable (absent topics checked by grep, 0 hits). Key facts follow rule A1 (essential only). design_fact_overlap marks the 15 items whose 2.0 fact a design-set (pilot) question also used, for a sensitivity analysis. The owner reviewed a random 30 (random.Random(20261224)) on 2026-12-25 and found no problems (owner_review); no question was edited. Frozen by the SHA-256 in drift_test.sha256.",
  "corpus_root": "data/corpus/duckdb",
  "samples": [
   {
@@ -22,7 +22,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -88,7 +89,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -243,7 +245,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -332,7 +335,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -489,7 +493,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -599,7 +604,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -666,7 +672,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -803,7 +810,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -871,7 +879,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -893,7 +902,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -915,7 +925,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -1135,7 +1146,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -1423,7 +1435,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -1445,7 +1458,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -1489,7 +1503,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -1579,7 +1594,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -1601,7 +1617,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -1712,7 +1729,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -1735,7 +1753,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -1831,7 +1850,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -1975,7 +1995,8 @@
     ],
     "design_fact_overlap": true,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -2023,7 +2044,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -2094,7 +2116,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -2141,7 +2164,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -2211,7 +2235,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -2299,7 +2324,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -2365,7 +2391,8 @@
     ],
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -2465,7 +2492,8 @@
     "label_rationale": "PARTITION BY RANGE, declarative partition: zero hits in the corpus, checked 2026-12-25.",
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -2533,7 +2561,8 @@
     "label_rationale": "CREATE USER, GRANT: zero hits in the corpus, checked 2026-12-25.",
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
@@ -2601,7 +2630,8 @@
     "label_rationale": "webhook, notify, LISTEN: zero hits in the corpus, checked 2026-12-25.",
     "design_fact_overlap": false,
     "written_by": "claude",
-    "human_edited": false
+    "human_edited": false,
+    "owner_review": "2026-12-25: no problems found"
    }
   },
   {
