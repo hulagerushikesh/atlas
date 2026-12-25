@@ -214,3 +214,11 @@ errors for Gemini, so H5 relies on pooling and the open models' extra errors. Wi
 120 paired answers and 15% discordant pairs, McNemar sees a drop of about 10 points
 in incomplete answers; smaller effects may be missed and are reported with
 intervals.
+
+*Addendum, 2026-12-25, written when the 120 questions were drafted and before any
+model answered them.* Fifteen test questions rest on a 2.0 change that a design-set
+question also used (`design_fact_overlap`). H5 and H6 are also reported without
+them, as a secondary sensitivity check; the primary tests use all 120. "Changed"
+for H4 means `drift = changed` (97 questions: 60 changed, 18 false premise, 19
+two-page). Gemini's checks on the local models' answers are steps E–F, ₹15 each,
+approved 2026-12-25 under the same stop rule.

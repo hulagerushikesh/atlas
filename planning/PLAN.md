@@ -366,7 +366,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
-- 2026-12-25 — Ollama installed with 3 small open models (pinned); each answers a 6,500-token prompt in 23–36 s; checking their answers adds ≈₹30, to ask. Service stopped. ₹0.
+- 2026-12-25 — Ollama + 3 pinned local models installed (23–36 s an answer), service stopped; steps E–F approved (≈₹30); 120 held-out test questions drafted, owner's 30-question review sheet ready. ₹0.
 - 2026-12-24 — D17 spend approved (≈₹60); literature update (coverage idea is Q-CARE's, size direction contested) and amendment A2 registered before new data. ₹0.
 - 2026-12-23 — Two-week preprint plan drafted (D17 waiting): paper, hypotheses H4–H6, day-by-day research and developer work, ≈₹60. ₹0.
 - 2026-12-22 — R3 done: free note comparing Atlas's reuse with GroundedCache and Permission-Aware Answer Caching; P3 parked by the owner. ₹0.

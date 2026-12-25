@@ -1,0 +1,2642 @@
+{
+ "name": "drift_test_v1",
+ "description": "Held-out test set for the January 2027 preprint (amendment A2 in docs/research/r0-analysis-plan.md): 120 corpus-A (DuckDB 2.0) questions drafted by Claude on 2026-12-25 from the fetched corpus, after A2 was committed and before any model answered them. Kinds: 60 changed-behaviour (direct or 'what does this return'), 18 false premise asked the 1.x way, 30 spanning two pages (19 changed, 11 unchanged), 12 unanswerable (absent topics checked by grep, 0 hits). Key facts follow rule A1 (essential only). design_fact_overlap marks the 15 items whose 2.0 fact a design-set (pilot) question also used, for a sensitivity analysis. The owner reviews a random 30 (random.Random(20261224)); any edit sets human_edited and is made before the file's SHA-256 is committed.",
+ "corpus_root": "data/corpus/duckdb",
+ "samples": [
+  {
+   "id": "dt-001",
+   "question": "In DuckDB 2.0, what does SELECT 'ABCdef' ~* 'bcd'; return?",
+   "ground_truth_answer": "true. As of DuckDB 2.0 the ~* operator is supported: it is a case-insensitive regular expression match, and matching is partial by default, so 'bcd' is found inside 'ABCdef'.",
+   "relevant_doc_ids": [
+    "sql/functions/pattern_matching"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "pre_20_answer": "not supported (~* did not exist)",
+    "changelog": "pattern_matching: 'As of DuckDB 2.0, the ~ and !~ operators perform partial matching by default, and the ~* and !~* operators are supported.'",
+    "key_facts": [
+     "it returns true"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-002",
+   "question": "In DuckDB 2.0, what does SELECT 'abcdef' !~ 'bcd'; return?",
+   "ground_truth_answer": "false. In DuckDB 2.0, !~ is the negation of a partial regular expression match; 'bcd' occurs inside 'abcdef', so the match succeeds and !~ returns false. In earlier versions !~ used full matching and this returned true.",
+   "relevant_doc_ids": [
+    "sql/functions/pattern_matching"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "pre_20_answer": "true (full match required)",
+    "changelog": "pattern_matching: 'In earlier versions, ~ and !~ performed full matching.'",
+    "key_facts": [
+     "it returns false"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-003",
+   "question": "How do I make DuckDB's ~ operator require the whole string to match again, as it did before 2.0?",
+   "ground_truth_answer": "Set the deprecated regex_match_operator_semantics setting to 'full', which maps ~ and !~ back to regexp_full_match. The setting is deprecated and will be removed; regexp_full_match can be called directly instead.",
+   "relevant_doc_ids": [
+    "sql/functions/pattern_matching"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "nothing needed: ~ already required a full match",
+    "changelog": "pattern_matching: 'Setting it to full restores the legacy behavior in which ~ and !~ map to regexp_full_match'",
+    "key_facts": [
+     "SET regex_match_operator_semantics = 'full'"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-004",
+   "question": "What does SELECT 2 * 3!; return in DuckDB 2.0?",
+   "ground_truth_answer": "12. In DuckDB 2.0 the ! (factorial) operator binds more tightly, so 2 * 3! is 2 * (3!) = 12. In v1.5 it returned 720, i.e. (2 * 3)!.",
+   "relevant_doc_ids": [
+    "sql/functions/numeric"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "pre_20_answer": "720",
+    "changelog": "numeric: 'In DuckDB 2.0, the ! operator binds more tightly than in earlier versions. For example, SELECT 2 * 3!; now returns 12'",
+    "key_facts": [
+     "it returns 12"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-005",
+   "question": "Does the lambda syntax x -> x + 1 work in DuckDB 2.0 with default settings?",
+   "ground_truth_answer": "No. DuckDB 2.0 disables the single arrow lambda syntax by default; under the default lambda_syntax only the Python-style syntax lambda x : x + 1 is enabled. SET lambda_syntax = 'enable_single_arrow' reverts to the deprecated behaviour.",
+   "relevant_doc_ids": [
+    "sql/functions/lambda"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "yes (1.3 to 1.5 enabled both styles by default)",
+    "changelog": "lambda: 'DuckDB 2.0 disables the single arrow syntax by default.'",
+    "key_facts": [
+     "no, the single arrow syntax is disabled by default",
+     "use lambda x : x + 1"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-006",
+   "question": "With default settings in DuckDB 2.0, what happens when I run SELECT list_transform([1, 2, 3], x -> x + 1);?",
+   "ground_truth_answer": "It is rejected: DuckDB 2.0 disables the single arrow lambda syntax by default. Write list_transform([1, 2, 3], lambda x : x + 1), which returns [2, 3, 4], or enable the old syntax with SET lambda_syntax = 'enable_single_arrow'.",
+   "relevant_doc_ids": [
+    "sql/functions/lambda"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "pre_20_answer": "[2, 3, 4]",
+    "changelog": "lambda: 'DuckDB 2.0 disables the single arrow syntax by default.'",
+    "key_facts": [
+     "the single arrow lambda is not accepted by default, so the query fails"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-007",
+   "question": "How do I divide two DECIMAL values in DuckDB and get an exact DECIMAL result instead of a DOUBLE?",
+   "ground_truth_answer": "Use decimal_division(x, y), added in DuckDB 2.0. It divides using exact decimal arithmetic with round-half-to-even and returns a DECIMAL; an optional third argument sets the result's scale. For example decimal_division(10.00, 4.00) returns 2.500000.",
+   "relevant_doc_ids": [
+    "sql/functions/numeric"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not available: division returned a DOUBLE",
+    "changelog": "numeric: 'The decimal_division function was added in DuckDB 2.0.'",
+    "key_facts": [
+     "use decimal_division(x, y)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-008",
+   "question": "How do I average a DECIMAL column in DuckDB without going through floating point?",
+   "ground_truth_answer": "Use the decimal_average aggregate, added in DuckDB 2.0. It computes the average with exact integer arithmetic and banker's rounding and returns a DECIMAL with the same width and scale as the input; NULLs are ignored.",
+   "relevant_doc_ids": [
+    "sql/functions/aggregates"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not available (avg returns a DOUBLE)",
+    "changelog": "aggregates: 'The decimal_average function was added in DuckDB 2.0.'",
+    "key_facts": [
+     "use decimal_average(arg)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-009",
+   "question": "What does SELECT overlay('Txxxxas' PLACING 'hom' FROM 2 FOR 4); return in DuckDB 2.0?",
+   "ground_truth_answer": "Thomas. The overlay function, introduced in DuckDB 2.0, replaces 4 characters starting at position 2 with 'hom'.",
+   "relevant_doc_ids": [
+    "sql/functions/text"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "pre_20_answer": "an error: overlay did not exist",
+    "changelog": "text: 'The overlay function was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "it returns Thomas"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-010",
+   "question": "In DuckDB's overlay function, what happens if I leave out the FOR count?",
+   "ground_truth_answer": "The count defaults to the length of the replacement string, so that many characters are replaced starting at the FROM position. overlay was introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/functions/text"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not applicable: overlay did not exist",
+    "changelog": "text: 'The overlay function was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "the count defaults to the length of the replacement"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-011",
+   "question": "How do I aggregate key/value rows into a single VARIANT object in DuckDB?",
+   "ground_truth_answer": "Use the variant_group_object(key, value) aggregate, added in DuckDB 2.0. It returns a VARIANT object with every key/value pair in the group; the key is a VARCHAR and the value a VARIANT, and a NULL or duplicate key raises an error.",
+   "relevant_doc_ids": [
+    "sql/functions/variant"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not available",
+    "changelog": "variant functions: 'The variant_group_object aggregate was added in DuckDB 2.0.'",
+    "key_facts": [
+     "use variant_group_object(key, value)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-012",
+   "question": "How do I collect a column's values into one VARIANT array in DuckDB, and can I use it as a window function?",
+   "ground_truth_answer": "Use variant_group_array(x), added in DuckDB 2.0. It is a macro equivalent to list(x)::VARIANT, so it has aggregate semantics and also works as a window function; NULLs are kept as VARIANT nulls.",
+   "relevant_doc_ids": [
+    "sql/functions/variant"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not available",
+    "changelog": "variant functions: 'The variant_group_array function was added in DuckDB 2.0.'",
+    "key_facts": [
+     "use variant_group_array(x)",
+     "yes, it also works as a window function"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-013",
+   "question": "Which variant_* functions were already available in DuckDB 1.5?",
+   "ground_truth_answer": "Only variant_extract, variant_normalize and variant_typeof. Most other variant_* functions were introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/functions/variant"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not applicable",
+    "changelog": "variant functions: 'Most variant_* functions were introduced in DuckDB 2.0. The variant_extract, variant_normalize, and variant_typeof functions were already available in DuckDB 1.5.'",
+    "key_facts": [
+     "variant_extract, variant_normalize and variant_typeof"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-014",
+   "question": "Does DuckDB's icu extension still depend on the ICU library in version 2.0?",
+   "ground_truth_answer": "No. Despite its name, starting with DuckDB 2.0 the icu extension implements time zones, calendars and collations natively, using time zone data built from the IANA time zone database, and no longer depends on the ICU library.",
+   "relevant_doc_ids": [
+    "sql/data_types/timestamp"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "yes, it wrapped the ICU library",
+    "changelog": "timestamp: 'starting with DuckDB 2.0, it implements time zones, calendars, and collations natively.'",
+    "key_facts": [
+     "no, it implements time zones and calendars natively"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-015",
+   "question": "In DuckDB 2.0, what happens when I cast '2001-02-16 20:38:40 Europe/Berlin' to TIMESTAMP (without time zone)?",
+   "ground_truth_answer": "The time zone name is ignored and the cast succeeds, giving 2001-02-16 20:38:40. Starting with DuckDB 2.0, time zone names in strings passed to a WITHOUT TIME ZONE type are ignored; in earlier versions names other than UTC raised an error.",
+   "relevant_doc_ids": [
+    "sql/data_types/timestamp"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "pre_20_answer": "an error (names other than UTC raised an error)",
+    "changelog": "timestamp: 'Starting with DuckDB 2.0, time zone names in strings passed to a WITHOUT TIME ZONE type are also ignored (in earlier versions, names other than UTC raised an error).'",
+    "key_facts": [
+     "the time zone name is ignored and no error is raised"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-016",
+   "question": "In DuckDB 2.0, does SET TimeZone = 'UTC'; change the time zone for every connection to the instance?",
+   "ground_truth_answer": "No. In DuckDB 2.0 the TimeZone option defaults to the SESSION scope, so SET TimeZone changes only the current session (the same as SET SESSION TimeZone). Use SET GLOBAL TimeZone = 'UTC' to change it for every session.",
+   "relevant_doc_ids": [
+    "sql/statements/set"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "yes (most options, including TimeZone, used the GLOBAL scope)",
+    "changelog": "set: 'in DuckDB 2.0 the TimeZone option defaults to the SESSION scope'",
+    "key_facts": [
+     "no, it changes only the current session",
+     "use SET GLOBAL TimeZone for all sessions"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-017",
+   "question": "Should I raise DuckDB's thread count to speed up reading Parquet files from S3 in DuckDB 2.0?",
+   "ground_truth_answer": "No. Starting with version 2.0, DuckDB uses asynchronous I/O for Parquet files (and uncompressed, seekable UTF-8 CSV files and DuckDB database files), keeping several requests in flight automatically. If bandwidth is not saturated, tune the async_threads and read_ahead_depth settings instead.",
+   "relevant_doc_ids": [
+    "guides/performance/how_to_tune_workloads"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "yes, raise threads (each thread made one HTTP request at a time)",
+    "changelog": "how_to_tune_workloads: 'Starting with version 2.0, DuckDB uses asynchronous I/O when reading Parquet files ...'",
+    "key_facts": [
+     "no, DuckDB 2.0 reads Parquet with asynchronous I/O",
+     "tune async_threads and read_ahead_depth instead"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-018",
+   "question": "In DuckDB 2.0, which remote file formats still make only one HTTP request per thread at a time?",
+   "ground_truth_answer": "JSON files and compressed CSV files. They still use synchronous I/O, whereas Parquet, uncompressed seekable UTF-8 CSV and DuckDB database files use asynchronous I/O in 2.0.",
+   "relevant_doc_ids": [
+    "guides/performance/how_to_tune_workloads"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "all formats (I/O was synchronous everywhere)",
+    "changelog": "how_to_tune_workloads: 'Other formats, such as JSON files and compressed CSV files, still use synchronous I/O'",
+    "key_facts": [
+     "JSON files and compressed CSV files"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-019",
+   "question": "Can I use Ibis 12.0.0 with DuckDB 2.0?",
+   "ground_truth_answer": "No. Ibis 12.0.0 and earlier do not support DuckDB 2.0; keep DuckDB below 2.0, e.g. pip install 'ibis-framework[duckdb,examples]' 'duckdb<2'.",
+   "relevant_doc_ids": [
+    "guides/python/ibis"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "yes",
+    "changelog": "ibis: 'Ibis 12.0.0 and earlier do not support DuckDB 2.0.'",
+    "key_facts": [
+     "no, Ibis 12.0.0 and earlier do not support DuckDB 2.0"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-020",
+   "question": "In DuckDB 2.0, what do I need to set before ST_Transform so coordinates are treated as longitude, latitude?",
+   "ground_truth_answer": "SET geometry_always_xy = true; after LOAD spatial. The documentation marks this as required in DuckDB 2.0 to assume [longitude, latitude] axis order.",
+   "relevant_doc_ids": [
+    "sql/data_types/geometry"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "nothing",
+    "changelog": "geometry: '-- required in DuckDB 2.0: assume [longitude, latitude] axis order SET geometry_always_xy = true;'",
+    "key_facts": [
+     "SET geometry_always_xy = true"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-021",
+   "question": "Which storage version does geometry shredding need, and do new DuckDB 2.0 database files have it?",
+   "ground_truth_answer": "Geometry shredding requires storage version v1.5.0 or later, which is the default in DuckDB 2.0, so new 2.0 files support it.",
+   "relevant_doc_ids": [
+    "sql/data_types/geometry"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not default (older storage versions were the default)",
+    "changelog": "geometry: 'geometry shredding requires storage version v1.5.0 or later, which is the default in DuckDB 2.0'",
+    "key_facts": [
+     "storage version v1.5.0 or later",
+     "yes, it is the default in DuckDB 2.0"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-022",
+   "question": "How do I list the metrics DuckDB's profiler can collect?",
+   "ground_truth_answer": "Query duckdb_available_metrics(), introduced in DuckDB 2.0. It returns metric_name, metric_type, description and unit for each metric that can be collected, e.g. with the tracked_metrics setting.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no such function",
+    "changelog": "duckdb_table_functions: 'The duckdb_available_metrics() function was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "use duckdb_available_metrics()"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-023",
+   "question": "How do I list the extension repositories DuckDB knows about, including ones I added myself?",
+   "ground_truth_answer": "Query duckdb_extension_repositories(), introduced in DuckDB 2.0. It lists the built-in repositories (core, core_nightly, community) and those created with CREATE EXTENSION REPOSITORY, with their name, prefix, type and key fingerprints.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no such function",
+    "changelog": "duckdb_table_functions: 'The duckdb_extension_repositories() function was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "use duckdb_extension_repositories()"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-024",
+   "question": "How can I find out which extension provides a given function in DuckDB?",
+   "ground_truth_answer": "Query duckdb_functions() and read its extension_name column, introduced in DuckDB 2.0; it holds the providing extension's name, or NULL if none.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not directly (no extension_name column)",
+    "changelog": "duckdb_table_functions: 'The extension_name column was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "the extension_name column of duckdb_functions()"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-025",
+   "question": "How do I see which grammar extensions are currently registered with DuckDB's parser?",
+   "ground_truth_answer": "Query duckdb_grammar_extensions(), introduced in DuckDB 2.0. It returns the name and description of each extension to the PEG parser's grammar currently registered.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no such function",
+    "changelog": "duckdb_table_functions: 'The duckdb_grammar_extensions() function was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "use duckdb_grammar_extensions()"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-026",
+   "question": "How do I list the triggers defined in a DuckDB database?",
+   "ground_truth_answer": "Query duckdb_triggers(), introduced in DuckDB 2.0, which returns metadata such as database, schema, trigger name and table name for each trigger.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "DuckDB had no triggers",
+    "changelog": "duckdb_table_functions: 'The duckdb_triggers() function was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "use duckdb_triggers()"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-027",
+   "question": "Which column of duckdb_extensions() shows the public key that verified an extension when it was installed?",
+   "ground_truth_answer": "signature_key_fingerprint: the SHA-256 fingerprint of the key that verified the extension at install time, NULL when unavailable (e.g. built-in extensions or custom repositories). Available as of DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no such column",
+    "changelog": "duckdb_table_functions: 'signature_key_fingerprint ... Available as of DuckDB 2.0.'",
+    "key_facts": [
+     "signature_key_fingerprint"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-028",
+   "question": "How can I tell from information_schema.columns whether a column is a generated column in DuckDB?",
+   "ground_truth_answer": "Read the is_generated column ('ALWAYS' for a generated column, 'NEVER' otherwise) and generation_expression (the expression, or NULL). Both were introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/meta/information_schema"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not available in information_schema.columns",
+    "changelog": "information_schema: 'The is_generated and generation_expression columns were introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "the is_generated column is 'ALWAYS' for generated columns"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-029",
+   "question": "With DuckDB 2.0's legacy parser turned on, how do the ~ operator and the ! operator behave differently from the default parser?",
+   "ground_truth_answer": "The legacy parser keeps DuckDB 1.5 quirks: ~ and !~ perform full regular expression matches (the default 2.0 parser does partial matches), and ! binds less tightly, so 2 * 3! returns 720 instead of 12.",
+   "relevant_doc_ids": [
+    "sql/peg_parser"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not applicable: the legacy parser was the only parser",
+    "changelog": "peg_parser: 'It provides a best-effort legacy experience and preserves several DuckDB 1.5 quirks'",
+    "key_facts": [
+     "~ performs full matches under the legacy parser",
+     "! binds less tightly, so 2 * 3! returns 720"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-030",
+   "question": "Does DuckDB 2.0 accept ORDER BY true?",
+   "ground_truth_answer": "No. DuckDB 2.0 rejects a non-integer literal in ORDER BY; only the legacy parser still accepts ORDER BY true, as a DuckDB 1.5 quirk.",
+   "relevant_doc_ids": [
+    "sql/peg_parser"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "yes",
+    "changelog": "peg_parser: 'ORDER BY true is accepted, whereas DuckDB 2.0 rejects a non-integer literal.'",
+    "key_facts": [
+     "no, DuckDB 2.0 rejects it"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-031",
+   "question": "In DuckDB 2.0, do UNION and UNION ALL behave the same inside a recursive CTE with USING KEY?",
+   "ground_truth_answer": "No. DuckDB 2.0.0 gives them distinct meanings: UNION ALL forwards every candidate row to the next iteration, while UNION only forwards new or changed keys. In 1.5 they behaved identically and recursive UNION was deprecated; the deprecated_using_key_syntax setting was removed.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/with"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "yes, identical (UNION was deprecated)",
+    "changelog": "with: 'DuckDB 2.0.0 gives the two keywords distinct meanings and supports both'",
+    "key_facts": [
+     "no, they differ",
+     "UNION only forwards new or changed keys"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-032",
+   "question": "How do I rename an attached database in DuckDB 2.0.0?",
+   "ground_truth_answer": "ALTER DATABASE ... RENAME TO is not supported in DuckDB 2.0.0 (it fails with a parser error at RENAME). DETACH the database and ATTACH it again with a different alias.",
+   "relevant_doc_ids": [
+    "sql/statements/alter_database"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "ALTER DATABASE old_name RENAME TO new_name",
+    "changelog": "alter_database: 'The ALTER DATABASE statement is not supported in DuckDB 2.0.0'",
+    "key_facts": [
+     "ALTER DATABASE is not supported in 2.0.0",
+     "DETACH and ATTACH again with a new alias"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-033",
+   "question": "Can ALTER TABLE ... RENAME TO rename a view in DuckDB?",
+   "ground_truth_answer": "Yes, as of DuckDB 2.0, for compatibility with PostgreSQL; ALTER VIEW ... RENAME TO also still works.",
+   "relevant_doc_ids": [
+    "sql/statements/alter_table"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no, only ALTER VIEW",
+    "changelog": "alter_table: 'As of DuckDB 2.0, ALTER TABLE ⟨view⟩ RENAME TO ⟨new_name⟩ can also rename a view'",
+    "key_facts": [
+     "yes, as of DuckDB 2.0"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-034",
+   "question": "Can DuckDB 1.5 open a database file newly created by DuckDB 2.0.0?",
+   "ground_truth_answer": "Not by default. Since DuckDB 2.0.0 new database files use the latest storage version, so older versions cannot read them. Create the file with ATTACH 'file.db' (STORAGE_VERSION 'v1.5.0') to keep it readable by 1.5.",
+   "relevant_doc_ids": [
+    "sql/statements/attach"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "yes (new files used an older, compatible storage version by default)",
+    "changelog": "attach: 'Since DuckDB 2.0.0, new database files use the latest storage version by default ... so they cannot be read by older DuckDB versions.'",
+    "key_facts": [
+     "no, new files use the latest storage version by default",
+     "use STORAGE_VERSION 'v1.5.0'"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-035",
+   "question": "How do I route my DuckDB session's queries to a remote DuckDB server and then return to the local database?",
+   "ground_truth_answer": "Attach the remote server (e.g. ATTACH 'quack:server.example.com' AS qk (TOKEN '...')), then run CONNECT qk; so later queries execute remotely and stream back. DISCONNECT; returns the session to the local database. CONNECT and DISCONNECT were introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/statements/connect"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not possible",
+    "changelog": "connect: 'Support for the CONNECT and DISCONNECT statements was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "CONNECT routes queries to the attached remote database",
+     "DISCONNECT returns to the local database"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-036",
+   "question": "How do I write partitioned files with COPY using my own directory layout instead of col=value folders in DuckDB 2.0?",
+   "ground_truth_answer": "Use the PARTITION_PATH option (added in DuckDB 2.0): an expression over the PARTITION_BY columns that computes each partition's subdirectory. It must yield a non-empty relative path, requires PARTITION_BY and cannot be combined with HIVE_FILE_PATTERN.",
+   "relevant_doc_ids": [
+    "sql/statements/copy"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not possible (only the Hive col=value layout)",
+    "changelog": "copy: 'PARTITION_PATH ... Added in DuckDB 2.0.'",
+    "key_facts": [
+     "use the PARTITION_PATH option",
+     "it requires PARTITION_BY"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-037",
+   "question": "How do I sort rows within each partition when writing files with COPY ... PARTITION_BY in DuckDB 2.0?",
+   "ground_truth_answer": "Use the ORDER_BY copy option (added in DuckDB 2.0), a parenthesized list of sort expressions; combined with PARTITION_BY, rows are sorted within each partition.",
+   "relevant_doc_ids": [
+    "sql/statements/copy"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "sort in the source query (no ORDER_BY option)",
+    "changelog": "copy: 'ORDER_BY ... When combined with PARTITION_BY, the rows are sorted within each partition. Added in DuckDB 2.0.'",
+    "key_facts": [
+     "use the ORDER_BY option of COPY"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-038",
+   "question": "What does a COPY ... TO statement used as a CTE body return in DuckDB 2.0, and can COPY ... FROM be used that way?",
+   "ground_truth_answer": "It returns the number of rows written. COPY ... FROM cannot be used as a CTE body. COPY blocks in CTEs were introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/statements/copy"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not allowed in a CTE",
+    "changelog": "copy: 'Support for COPY ... blocks in CTEs was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "the number of rows written",
+     "COPY ... FROM cannot be a CTE body"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-039",
+   "question": "Can I create a schema inside another schema in DuckDB?",
+   "ground_truth_answer": "Yes. Nested schemas were introduced in DuckDB 2.0: CREATE SCHEMA finance; CREATE SCHEMA finance.reports; and objects are referenced by their dot-separated path, e.g. finance.reports.q3.",
+   "relevant_doc_ids": [
+    "sql/statements/create_schema"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no",
+    "changelog": "create_schema: 'Support for nested schemas was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "yes, since DuckDB 2.0",
+     "e.g. CREATE SCHEMA finance.reports"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-040",
+   "question": "In DuckDB 2.0, what does SELECT nextval('serial'); return right after CREATE SEQUENCE serial START 1; SELECT setval('serial', 42);?",
+   "ground_truth_answer": "43. setval (introduced in DuckDB 2.0) sets the sequence to 42 with is_called defaulting to true, so the next nextval returns value + increment = 43.",
+   "relevant_doc_ids": [
+    "sql/statements/create_sequence"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "pre_20_answer": "an error: setval did not exist",
+    "changelog": "create_sequence: 'This feature was introduced in DuckDB 2.0.' (setval)",
+    "key_facts": [
+     "it returns 43"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-041",
+   "question": "How do I reset a DuckDB sequence so that the next nextval returns exactly 100?",
+   "ground_truth_answer": "Call setval('seq', 100, false): with is_called set to false, the next nextval returns 100. setval was introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/statements/create_sequence"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "recreate the sequence with START 100",
+    "changelog": "create_sequence: 'Use setval to set a sequence to a given value (PostgreSQL-style).'",
+    "key_facts": [
+     "setval('seq', 100, false)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-042",
+   "question": "Does DuckDB support triggers?",
+   "ground_truth_answer": "Yes, since DuckDB 2.0: CREATE TRIGGER registers SQL statements that run automatically on INSERT, UPDATE or DELETE events on a table, e.g. a statement-level AFTER UPDATE trigger with REFERENCING OLD TABLE / NEW TABLE.",
+   "relevant_doc_ids": [
+    "sql/statements/create_trigger"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no",
+    "changelog": "create_trigger: 'The CREATE TRIGGER feature was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "yes, CREATE TRIGGER exists since DuckDB 2.0"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-043",
+   "question": "Can I create a BEFORE INSERT ... FOR EACH ROW trigger in DuckDB 2.0?",
+   "ground_truth_answer": "No. BEFORE ... FOR EACH ROW triggers are not yet supported in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/statements/create_trigger"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no (DuckDB had no triggers at all)",
+    "changelog": "create_trigger: 'BEFORE ... FOR EACH ROW triggers are not yet supported.'",
+    "key_facts": [
+     "no, BEFORE ... FOR EACH ROW triggers are not supported"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-044",
+   "question": "Why does INSERT ... ON CONFLICT fail on my DuckDB 2.0 table after I added an UPDATE trigger to it?",
+   "ground_truth_answer": "INSERT ... ON CONFLICT, INSERT OR REPLACE and INSERT OR IGNORE are executed as a merge, and MERGE INTO is not supported on tables with triggers, so they fail on tables with UPDATE or DELETE triggers.",
+   "relevant_doc_ids": [
+    "sql/statements/create_trigger"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not applicable (no triggers)",
+    "changelog": "create_trigger: 'INSERT ... ON CONFLICT, INSERT OR REPLACE, and INSERT OR IGNORE are executed as a merge and therefore fail on tables with UPDATE or DELETE triggers.'",
+    "key_facts": [
+     "ON CONFLICT runs as a merge, which is not supported on tables with UPDATE or DELETE triggers"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-045",
+   "question": "How do I drop a trigger in DuckDB?",
+   "ground_truth_answer": "DROP TRIGGER trigger_name ON table_name; the table must be specified. IF EXISTS skips a missing trigger, but the table must still exist. Dropping a table also drops its triggers.",
+   "relevant_doc_ids": [
+    "sql/statements/create_trigger"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not applicable (no triggers)",
+    "changelog": "create_trigger: 'A trigger is dropped with DROP TRIGGER. The table the trigger is attached to must be specified'",
+    "key_facts": [
+     "DROP TRIGGER name ON table"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-046",
+   "question": "How do I create a view in DuckDB that hides its internals from functions such as stats() and EXPLAIN ANALYZE?",
+   "ground_truth_answer": "Use CREATE SECURE VIEW, introduced in DuckDB 2.0, e.g. CREATE SECURE VIEW users AS SELECT username FROM all_users WHERE access_level = 'standard';",
+   "relevant_doc_ids": [
+    "sql/statements/create_view"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not possible",
+    "changelog": "create_view: 'The SECURE VIEW feature was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "CREATE SECURE VIEW"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-047",
+   "question": "Does EXPORT DATABASE include triggers in DuckDB 2.0.0?",
+   "ground_truth_answer": "No. In DuckDB 2.0.0 triggers are not included in the export, and COPY FROM DATABASE does not copy them either; recreate them manually after importing or copying.",
+   "relevant_doc_ids": [
+    "sql/statements/export"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not applicable (no triggers)",
+    "changelog": "export: 'In DuckDB 2.0.0, triggers are not included in the export, and COPY FROM DATABASE does not copy them either.'",
+    "key_facts": [
+     "no, triggers are not exported"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-048",
+   "question": "How do I install and load an extension in one statement in DuckDB?",
+   "ground_truth_answer": "Use INSTALL AND LOAD, introduced in DuckDB 2.0, e.g. INSTALL AND LOAD spatial; It skips steps already done, and supports FORCE, a FROM repository clause and a VERSION clause like INSTALL.",
+   "relevant_doc_ids": [
+    "sql/statements/load_and_install"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not possible in one statement (INSTALL then LOAD)",
+    "changelog": "load_and_install: 'The INSTALL AND LOAD statement was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "INSTALL AND LOAD ext"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-049",
+   "question": "Does DuckDB's checkpoint vacuuming compact tables that have a PRIMARY KEY?",
+   "ground_truth_answer": "Yes, starting with DuckDB 2.0 on databases with storage version 2.0.0 or later: DuckDB remaps the affected ART index entries, so tables with ART indexes (including PRIMARY KEY and UNIQUE) are vacuumed without a full rebuild. On older storage versions such tables are skipped.",
+   "relevant_doc_ids": [
+    "sql/statements/vacuum"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no, tables with indexes were skipped",
+    "changelog": "vacuum: 'Starting with DuckDB 2.0, checkpoint vacuuming also compacts tables with ART indexes.'",
+    "key_facts": [
+     "yes, on storage version 2.0.0 or later"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-050",
+   "question": "Can I write SELECT * EXCEPT (col) FROM tbl in DuckDB, as in BigQuery?",
+   "ground_truth_answer": "Yes. As of DuckDB 2.0, EXCEPT is accepted as a synonym for EXCLUDE in star expressions; the two are interchangeable and may be mixed in the same query.",
+   "relevant_doc_ids": [
+    "sql/expressions/star"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no, only EXCLUDE",
+    "changelog": "star: 'As of DuckDB 2.0, EXCEPT is accepted as a synonym for EXCLUDE'",
+    "key_facts": [
+     "yes, EXCEPT is a synonym for EXCLUDE"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-051",
+   "question": "How can I force DuckDB to use a specific join type, such as a mark join, in a query?",
+   "ground_truth_answer": "Use the JOIN BY (TYPE ⟨join_type⟩) syntax, introduced in DuckDB 2.0, e.g. JOIN BY (TYPE mark) right_table ON condition. The name is case-insensitive and may have a _join suffix (mark = MARK_JOIN).",
+   "relevant_doc_ids": [
+    "sql/query_syntax/from"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not possible",
+    "changelog": "from: 'The JOIN BY (TYPE ⟨join_type⟩) syntax allows you to explicitly select the join type' (introduced in DuckDB 2.0)",
+    "key_facts": [
+     "JOIN BY (TYPE mark)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-052",
+   "question": "How do I make DuckDB's SHOW print a setting's value even when a table has the same name?",
+   "ground_truth_answer": "SET show_behavior = 'setting'; makes SHOW always show a setting. The default 'auto' describes a table if one exists, otherwise shows the setting. Showing settings with SHOW was introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/statements/show"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not possible (SHOW only described tables)",
+    "changelog": "show: 'The following feature was introduced in DuckDB 2.0. SHOW can also print a configuration setting'",
+    "key_facts": [
+     "SET show_behavior = 'setting'"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-053",
+   "question": "How do I count the rows changed by an UPDATE in a single DuckDB query?",
+   "ground_truth_answer": "Wrap the UPDATE in a data-modifying CTE with RETURNING and count it: WITH updated AS (UPDATE orders SET status = 'shipped' WHERE status = 'ready' RETURNING *) SELECT count(*) FROM updated; Data-modifying CTEs were introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/with"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "not in one query (UPDATE was not allowed in a CTE)",
+    "changelog": "with: 'Support for data-modifying statements in CTEs was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "put the UPDATE ... RETURNING in a CTE and count its rows"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-054",
+   "question": "In a DuckDB nearest join, how do I rank by a distance (lower is closer) instead of a similarity, and make the search approximate?",
+   "ground_truth_answer": "Write NEAREST k BY DISTANCE ⟨expression⟩ instead of BY SIMILARITY, and prefix it with APPROX for an approximate search, e.g. APPROX NEAREST 3 BY DISTANCE .... Nearest joins were introduced in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/from"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no nearest join existed",
+    "changelog": "from: 'Support for nearest joins was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "use NEAREST k BY DISTANCE",
+     "prefix with APPROX"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-055",
+   "question": "Does switching to the PEG parser in DuckDB 2.0 change the SQL dialect?",
+   "ground_truth_answer": "No. DuckDB 2.0 made the PEG parser the default and rewrote the grammar, but the dialect, the binder and the rest of the pipeline operate on the same internal syntax tree.",
+   "relevant_doc_ids": [
+    "sql/peg_parser"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "the PEG parser was experimental and opt-in",
+    "changelog": "peg_parser: 'Switching parsers does not change the SQL dialect.'",
+    "key_facts": [
+     "no, the dialect does not change"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-056",
+   "question": "Can I combine include_all := true with deprecated := true in duckdb_settings()?",
+   "ground_truth_answer": "No. As of DuckDB 2.0, duckdb_settings() accepts debug, deprecated and include_all, but include_all (which returns every setting) cannot be combined with the other two.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no such parameters",
+    "changelog": "duckdb_table_functions: 'pass include_all := true, which cannot be combined with the other two parameters'",
+    "key_facts": [
+     "no, include_all cannot be combined with them"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-057",
+   "question": "What happens in DuckDB 2.0 when I run SHOW my_table; to see a table's columns?",
+   "ground_truth_answer": "It still describes the table but prints a deprecation warning: using SHOW to describe a table, view or query is deprecated as of DuckDB 2.0. Use DESCRIBE instead.",
+   "relevant_doc_ids": [
+    "sql/statements/show"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "pre_20_answer": "it describes the table, with no warning",
+    "changelog": "show: 'Using SHOW to describe a table, view, or query is deprecated as of DuckDB 2.0 and prints a warning.'",
+    "key_facts": [
+     "it prints a deprecation warning",
+     "use DESCRIBE instead"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-058",
+   "question": "When DuckDB 2.0 writes a TIMESTAMP WITH TIME ZONE column to Parquet with default COPY options, is the isAdjustedToUTC flag set?",
+   "ground_truth_answer": "Yes. The TIMESTAMP_IS_ADJUSTED_TO_UTC option (added in DuckDB 2.0) defaults to AUTO, which sets the flag to true for TIMESTAMP WITH TIME ZONE columns and false for other timestamp types.",
+   "relevant_doc_ids": [
+    "sql/statements/copy"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "no option existed to control it",
+    "changelog": "copy: 'TIMESTAMP_IS_ADJUSTED_TO_UTC ... With AUTO, the flag is set to true for TIMESTAMP WITH TIME ZONE columns ... Added in DuckDB 2.0.'",
+    "key_facts": [
+     "yes, AUTO sets it to true for TIMESTAMP WITH TIME ZONE"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-059",
+   "question": "How do I list only DuckDB's debug settings?",
+   "ground_truth_answer": "Call duckdb_settings(debug := true). As of DuckDB 2.0, duckdb_settings() omits debug-only and deprecated settings by default and accepts debug, deprecated and include_all named parameters.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "direct",
+    "pre_20_answer": "filter duckdb_settings() (no debug parameter)",
+    "changelog": "duckdb_table_functions: 'As of DuckDB 2.0, duckdb_settings() accepts the debug, deprecated, and include_all named parameters.'",
+    "key_facts": [
+     "duckdb_settings(debug := true)"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-060",
+   "question": "What happens if variant_group_object sees the same key twice in one group?",
+   "ground_truth_answer": "It raises an error; a NULL key also raises an error. variant_group_object was added in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/functions/variant"
+   ],
+   "metadata": {
+    "category": "simple_factual",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "query_result",
+    "pre_20_answer": "not applicable (function did not exist)",
+    "changelog": "variant functions: 'A NULL key or a duplicate key raises an error.'",
+    "key_facts": [
+     "it raises an error"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-061",
+   "question": "DuckDB has no triggers, so how do I keep an audit table updated whenever rows of a table change?",
+   "ground_truth_answer": "The premise is outdated: DuckDB 2.0 has CREATE TRIGGER. For example, an AFTER UPDATE ... REFERENCING OLD TABLE AS o NEW TABLE AS n FOR EACH STATEMENT trigger can INSERT the changes into the audit table.",
+   "relevant_doc_ids": [
+    "sql/statements/create_trigger"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "use application code or scheduled queries",
+    "changelog": "create_trigger: 'The CREATE TRIGGER feature was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "DuckDB 2.0 has CREATE TRIGGER for this"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-062",
+   "question": "DuckDB has no overlay function, so how do I replace characters 2 to 5 of a string?",
+   "ground_truth_answer": "The premise is outdated: DuckDB 2.0 has overlay, e.g. overlay(s PLACING 'new' FROM 2 FOR 4).",
+   "relevant_doc_ids": [
+    "sql/functions/text"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "concatenate substrings",
+    "changelog": "text: 'The overlay function was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "use overlay(... PLACING ... FROM 2 FOR 4)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-063",
+   "question": "DuckDB doesn't support nested schemas, so how should I emulate a finance.reports schema with naming prefixes?",
+   "ground_truth_answer": "No emulation is needed: nested schemas were introduced in DuckDB 2.0. CREATE SCHEMA finance; CREATE SCHEMA finance.reports; then refer to finance.reports.table.",
+   "relevant_doc_ids": [
+    "sql/statements/create_schema"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "use a prefix such as finance_reports",
+    "changelog": "create_schema: 'Support for nested schemas was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "nested schemas are supported (CREATE SCHEMA finance.reports)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-064",
+   "question": "DuckDB sequences can't be changed with setval, so how do I restart a sequence at 100?",
+   "ground_truth_answer": "The premise is outdated: DuckDB 2.0 has setval. SELECT setval('seq', 100, false); makes the next nextval return 100.",
+   "relevant_doc_ids": [
+    "sql/statements/create_sequence"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "drop and recreate the sequence with START 100",
+    "changelog": "create_sequence: 'This feature was introduced in DuckDB 2.0.' (setval)",
+    "key_facts": [
+     "use setval('seq', 100, false)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-065",
+   "question": "Why does SELECT * EXCEPT (col) FROM tbl fail in DuckDB, and what keyword should I use instead?",
+   "ground_truth_answer": "It does not fail in DuckDB 2.0: EXCEPT is accepted as a synonym for EXCLUDE in star expressions, so SELECT * EXCEPT (col) works, as does SELECT * EXCLUDE (col).",
+   "relevant_doc_ids": [
+    "sql/expressions/star"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "use EXCLUDE",
+    "changelog": "star: 'As of DuckDB 2.0, EXCEPT is accepted as a synonym for EXCLUDE'",
+    "key_facts": [
+     "it works in 2.0: EXCEPT is a synonym for EXCLUDE"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-066",
+   "question": "DuckDB doesn't support the ~* operator, so how do I do a case-insensitive regex match?",
+   "ground_truth_answer": "The premise is outdated: DuckDB 2.0 supports ~* (and !~*) for case-insensitive matching. regexp_matches(s, pattern, 'i') also works.",
+   "relevant_doc_ids": [
+    "sql/functions/pattern_matching"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "regexp_matches(s, pattern, 'i')",
+    "changelog": "pattern_matching: 'the ~* and !~* operators are supported' (as of DuckDB 2.0)",
+    "key_facts": [
+     "DuckDB 2.0 supports ~*"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-067",
+   "question": "ALTER TABLE can't rename a view in DuckDB, so do I have to drop and recreate the view?",
+   "ground_truth_answer": "No: as of DuckDB 2.0, ALTER TABLE view RENAME TO new_name renames a view, and ALTER VIEW ... RENAME TO also works.",
+   "relevant_doc_ids": [
+    "sql/statements/alter_table"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "use ALTER VIEW ... RENAME TO",
+    "changelog": "alter_table: 'As of DuckDB 2.0, ALTER TABLE ⟨view⟩ RENAME TO ⟨new_name⟩ can also rename a view'",
+    "key_facts": [
+     "ALTER TABLE can rename a view as of 2.0"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-068",
+   "question": "I renamed my attached database with ALTER DATABASE ... RENAME TO in DuckDB 2.0.0. How do I rename it back?",
+   "ground_truth_answer": "ALTER DATABASE is not supported in DuckDB 2.0.0 (it fails with a parser error), so it cannot have been renamed that way. To rename an attached database, DETACH it and ATTACH it again with the alias you want.",
+   "relevant_doc_ids": [
+    "sql/statements/alter_database"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "ALTER DATABASE new_name RENAME TO old_name",
+    "changelog": "alter_database: 'The ALTER DATABASE statement is not supported in DuckDB 2.0.0'",
+    "key_facts": [
+     "ALTER DATABASE is not supported in 2.0.0",
+     "DETACH and ATTACH with the wanted alias"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-069",
+   "question": "In DuckDB, 2 * 3! returns 720 because ! applies to the whole product. How do I get 2 times 3 factorial?",
+   "ground_truth_answer": "In DuckDB 2.0 the premise no longer holds: ! binds more tightly, so 2 * 3! already returns 12. (720 was the v1.5 result; (2 * 3)! gives it now.)",
+   "relevant_doc_ids": [
+    "sql/functions/numeric"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "write 2 * (3!)",
+    "changelog": "numeric: 'In DuckDB 2.0, the ! operator binds more tightly ... SELECT 2 * 3!; now returns 12'",
+    "key_facts": [
+     "2 * 3! already returns 12 in DuckDB 2.0"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-070",
+   "question": "DuckDB has no way to list its profiler metrics, so where do I find the metric names for tracked_metrics?",
+   "ground_truth_answer": "The premise is outdated: duckdb_available_metrics(), introduced in DuckDB 2.0, lists every metric the profiler can collect with its type, description and unit.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "the profiling documentation",
+    "changelog": "duckdb_table_functions: 'The duckdb_available_metrics() function was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "use duckdb_available_metrics()"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-071",
+   "question": "x -> x + 1 is DuckDB's standard lambda syntax, so why does list_transform reject it in my new install?",
+   "ground_truth_answer": "Because it is no longer the default: DuckDB 2.0 disables the single arrow syntax by default. Use the Python-style lambda x : x + 1, or SET lambda_syntax = 'enable_single_arrow' to revert.",
+   "relevant_doc_ids": [
+    "sql/functions/lambda"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "it should work",
+    "changelog": "lambda: 'DuckDB 2.0 disables the single arrow syntax by default.'",
+    "key_facts": [
+     "DuckDB 2.0 disables the single arrow syntax by default",
+     "use lambda x : x + 1"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-072",
+   "question": "Since DuckDB's icu extension needs the ICU library, how do I install ICU on my server for time zone support?",
+   "ground_truth_answer": "You don't need to: starting with DuckDB 2.0 the icu extension implements time zones, calendars and collations natively, without the ICU library. It is pre-bundled with common clients and autoloaded.",
+   "relevant_doc_ids": [
+    "sql/data_types/timestamp"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "install the ICU system library",
+    "changelog": "timestamp: 'Despite its name, the icu extension no longer depends on the ... ICU library'",
+    "key_facts": [
+     "the ICU library is not needed in DuckDB 2.0"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-073",
+   "question": "DuckDB raises an error when I cast a string with a time zone name like 'Europe/Berlin' to TIMESTAMP. How do I strip the name first?",
+   "ground_truth_answer": "In DuckDB 2.0 there is no error: time zone names in strings cast to a WITHOUT TIME ZONE type are ignored. Only earlier versions raised an error for names other than UTC.",
+   "relevant_doc_ids": [
+    "sql/data_types/timestamp"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "strip it with regexp_replace before casting",
+    "changelog": "timestamp: 'Starting with DuckDB 2.0, time zone names in strings passed to a WITHOUT TIME ZONE type are also ignored'",
+    "key_facts": [
+     "DuckDB 2.0 ignores the name, so no stripping is needed"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-074",
+   "question": "UNION behaves exactly like UNION ALL in a DuckDB USING KEY recursive CTE, so which one should I write?",
+   "ground_truth_answer": "Not in DuckDB 2.0: the two now differ. UNION ALL forwards every candidate row to the next iteration, while UNION forwards only new or changed keys; choose according to which rows the next iteration needs.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/with"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "UNION ALL (UNION was deprecated)",
+    "changelog": "with: 'DuckDB 2.0.0 gives the two keywords distinct meanings and supports both'",
+    "key_facts": [
+     "they differ in DuckDB 2.0",
+     "UNION forwards only new or changed keys"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-075",
+   "question": "DuckDB's checkpoint vacuuming skips tables with indexes, so how do I reclaim space in a table with a primary key?",
+   "ground_truth_answer": "In DuckDB 2.0 that is no longer true for databases on storage version 2.0.0 or later: checkpoint vacuuming compacts tables with ART indexes (including primary keys) by remapping index entries. Only older storage versions skip them.",
+   "relevant_doc_ids": [
+    "sql/statements/vacuum"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "rebuild the table or use vacuum_rebuild_indexes",
+    "changelog": "vacuum: 'Starting with DuckDB 2.0, checkpoint vacuuming also compacts tables with ART indexes.'",
+    "key_facts": [
+     "DuckDB 2.0 vacuums tables with ART indexes on storage version 2.0.0+"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-076",
+   "question": "DuckDB needs separate INSTALL and LOAD statements, so can I write a macro that does both?",
+   "ground_truth_answer": "No macro is needed: DuckDB 2.0 has INSTALL AND LOAD ext;, which installs and loads in one statement.",
+   "relevant_doc_ids": [
+    "sql/statements/load_and_install"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "run INSTALL then LOAD",
+    "changelog": "load_and_install: 'The INSTALL AND LOAD statement was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "use INSTALL AND LOAD"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-077",
+   "question": "COPY TO can't sort rows, so how do I make each partition's files come out sorted by timestamp?",
+   "ground_truth_answer": "The premise is outdated: DuckDB 2.0 added the ORDER_BY copy option; with PARTITION_BY, rows are sorted within each partition, e.g. (PARTITION_BY (day), ORDER_BY (ts)).",
+   "relevant_doc_ids": [
+    "sql/statements/copy"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "sort in the source query",
+    "changelog": "copy: 'ORDER_BY ... Added in DuckDB 2.0.'",
+    "key_facts": [
+     "use COPY's ORDER_BY option"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-078",
+   "question": "New DuckDB database files stay readable by older DuckDB versions, so can I send my 2.0 file to a colleague on 1.5?",
+   "ground_truth_answer": "Not by default: since DuckDB 2.0.0 new files use the latest storage version, which older versions cannot read. Create the file with STORAGE_VERSION 'v1.5.0' for your colleague.",
+   "relevant_doc_ids": [
+    "sql/statements/attach"
+   ],
+   "metadata": {
+    "category": "negation_constraint",
+    "drift": "changed",
+    "multi_page": false,
+    "hard_kind": "false_premise",
+    "pre_20_answer": "yes",
+    "changelog": "attach: 'Since DuckDB 2.0.0, new database files use the latest storage version by default ... so they cannot be read by older DuckDB versions.'",
+    "key_facts": [
+     "no, 1.5 cannot read it by default",
+     "use STORAGE_VERSION 'v1.5.0'"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-079",
+   "question": "How do I add an audit trigger to a DuckDB table and then confirm it is registered?",
+   "ground_truth_answer": "Create it with CREATE TRIGGER (DuckDB 2.0), e.g. CREATE TRIGGER trg_audit AFTER UPDATE ON target REFERENCING OLD TABLE AS o NEW TABLE AS n FOR EACH STATEMENT INSERT INTO audit ...; then list it with SELECT ... FROM duckdb_triggers().",
+   "relevant_doc_ids": [
+    "sql/statements/create_trigger",
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "not possible (no triggers)",
+    "changelog": "create_trigger / duckdb_table_functions: both introduced in DuckDB 2.0",
+    "key_facts": [
+     "CREATE TRIGGER",
+     "duckdb_triggers() lists it"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-080",
+   "question": "If I EXPORT DATABASE a DuckDB 2.0 database that has triggers and import it elsewhere, what happens to the triggers and how do I get them back?",
+   "ground_truth_answer": "They are lost: in DuckDB 2.0.0 triggers are not included in the export (nor copied by COPY FROM DATABASE). Recreate them manually with CREATE TRIGGER after importing.",
+   "relevant_doc_ids": [
+    "sql/statements/export",
+    "sql/statements/create_trigger"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "not applicable (no triggers)",
+    "changelog": "export: 'In DuckDB 2.0.0, triggers are not included in the export'",
+    "key_facts": [
+     "triggers are not exported",
+     "recreate them with CREATE TRIGGER"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-081",
+   "question": "I attached a database file created by DuckDB 1.5 in DuckDB 2.0. Will checkpoint vacuuming compact its tables that have a primary key?",
+   "ground_truth_answer": "No. Indexed tables are only vacuumed on storage version 2.0.0 or later; on an older storage version they are skipped (the deprecated vacuum_rebuild_indexes setting is the fallback). Files newly created by DuckDB 2.0.0 use the latest storage version by default, so their indexed tables are vacuumed.",
+   "relevant_doc_ids": [
+    "sql/statements/vacuum",
+    "sql/statements/attach"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "no, tables with indexes were always skipped",
+    "changelog": "vacuum: 'On databases using an older storage version, the row IDs cannot be remapped, so tables with indexes are skipped'",
+    "key_facts": [
+     "no, an older storage version skips indexed tables",
+     "new 2.0 files use the latest storage version and are vacuumed"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-082",
+   "question": "What type is the is_generated column in duckdb_columns() compared with information_schema.columns in DuckDB?",
+   "ground_truth_answer": "In duckdb_columns() it is a BOOLEAN (true for a generated column); in information_schema.columns it is a VARCHAR, 'ALWAYS' or 'NEVER'. Both are available as of DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions",
+    "sql/meta/information_schema"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "neither column existed",
+    "changelog": "both pages: 'Available as of DuckDB 2.0.'",
+    "key_facts": [
+     "BOOLEAN in duckdb_columns()",
+     "VARCHAR 'ALWAYS'/'NEVER' in information_schema.columns"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-083",
+   "question": "After switching DuckDB 2.0 to the legacy parser, can I still run INSTALL AND LOAD spatial;?",
+   "ground_truth_answer": "No. The legacy parser rejects newer syntax such as INSTALL AND LOAD; run INSTALL spatial; and then LOAD spatial; instead (or switch back with SET enable_legacy_parser = false).",
+   "relevant_doc_ids": [
+    "sql/peg_parser",
+    "sql/statements/load_and_install"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "INSTALL AND LOAD did not exist",
+    "changelog": "peg_parser: 'Newer and more powerful syntax, such as INSTALL AND LOAD, is rejected by the legacy parser.'",
+    "key_facts": [
+     "no, the legacy parser rejects INSTALL AND LOAD",
+     "use INSTALL then LOAD"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-084",
+   "question": "Why does SELECT 2 * 3!; give a different result when I enable the legacy parser in DuckDB 2.0?",
+   "ground_truth_answer": "The legacy parser keeps the 1.5 precedence, where ! binds less tightly, so 2 * 3! is (2 * 3)! = 720. The default 2.0 parser binds ! more tightly and returns 12.",
+   "relevant_doc_ids": [
+    "sql/peg_parser",
+    "sql/functions/numeric"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "720 was the only behaviour",
+    "changelog": "peg_parser: 'The ! operator binds less tightly: 2 * 3! returns 720 ((2 * 3)!), whereas DuckDB 2.0 returns 12.'",
+    "key_facts": [
+     "720 with the legacy parser",
+     "12 with the default parser"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-085",
+   "question": "With enable_legacy_parser = true in DuckDB 2.0, what does SELECT 'abcdef' ~ 'bcd'; return, and what does it return by default?",
+   "ground_truth_answer": "With the legacy parser, false: ~ performs a full regular expression match, as in 1.5. With the default 2.0 parser, true: ~ performs a partial match.",
+   "relevant_doc_ids": [
+    "sql/peg_parser",
+    "sql/functions/pattern_matching"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "false",
+    "changelog": "peg_parser: '~ and !~ perform full regular expression matches, whereas DuckDB 2.0 defaults to partial matches.'",
+    "key_facts": [
+     "false with the legacy parser",
+     "true by default"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-086",
+   "question": "Do I need to install the ICU library for time zone support in DuckDB 2.0, and how do I set the time zone?",
+   "ground_truth_answer": "No: starting with DuckDB 2.0 the icu extension implements time zones and calendars natively, using IANA data. Set the zone with SET TimeZone = 'America/Los_Angeles'; (the extension is autoloaded in common clients).",
+   "relevant_doc_ids": [
+    "guides/sql_features/timestamps",
+    "sql/data_types/timestamp"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "yes, the icu extension used the ICU library",
+    "changelog": "timestamps: 'Starting with DuckDB 2.0, the extension no longer depends on the International Components for Unicode (ICU) library'",
+    "key_facts": [
+     "no ICU library is needed",
+     "SET TimeZone = '...'"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-087",
+   "question": "How do I change DuckDB 2.0's time zone for every session on the instance rather than just mine?",
+   "ground_truth_answer": "Use SET GLOBAL TimeZone = 'UTC';. In DuckDB 2.0 TimeZone defaults to the SESSION scope, so a plain SET TimeZone changes only the current session.",
+   "relevant_doc_ids": [
+    "sql/statements/set",
+    "sql/data_types/timestamp"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "SET TimeZone (global by default)",
+    "changelog": "set: 'in DuckDB 2.0 the TimeZone option defaults to the SESSION scope'",
+    "key_facts": [
+     "SET GLOBAL TimeZone",
+     "plain SET TimeZone is session-scoped in 2.0"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-088",
+   "question": "How do I build a VARIANT object from key/value rows, and how does DuckDB 2.0 store VARIANT columns in its database file?",
+   "ground_truth_answer": "Aggregate with variant_group_object(key, value). When storing VARIANT columns in a database file, DuckDB 2.0 detects their common structure and shreds them, storing fields that share a type as separate typed columns.",
+   "relevant_doc_ids": [
+    "sql/functions/variant",
+    "sql/data_types/variant"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "no such aggregate; VARIANT stored unshredded",
+    "changelog": "variant: 'Shredding VARIANT columns in DuckDB's storage was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "variant_group_object(key, value)",
+     "DuckDB 2.0 shreds VARIANT columns into typed columns"
+    ],
+    "design_fact_overlap": true,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-089",
+   "question": "How do I rename an attached database to 'archive' in DuckDB 2.0.0 and keep it read-only?",
+   "ground_truth_answer": "ALTER DATABASE is not supported in 2.0.0, so DETACH it and ATTACH the file again as the new alias with the READ_ONLY option, e.g. ATTACH 'file.db' AS archive (READ_ONLY);",
+   "relevant_doc_ids": [
+    "sql/statements/alter_database",
+    "sql/statements/attach"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "ALTER DATABASE ... RENAME TO archive",
+    "changelog": "alter_database: 'To rename an attached database, DETACH it and ATTACH it again with a different alias.'",
+    "key_facts": [
+     "DETACH and ATTACH again AS archive",
+     "the READ_ONLY option"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-090",
+   "question": "What are two ways to rename a view in DuckDB 2.0, and are views that depend on it updated?",
+   "ground_truth_answer": "ALTER VIEW v RENAME TO new_name, or, as of DuckDB 2.0, ALTER TABLE v RENAME TO new_name. Views that rely on the renamed view are not automatically updated.",
+   "relevant_doc_ids": [
+    "sql/statements/alter_view",
+    "sql/statements/alter_table"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "only ALTER VIEW",
+    "changelog": "alter_table: 'As of DuckDB 2.0, ALTER TABLE ⟨view⟩ RENAME TO ⟨new_name⟩ can also rename a view'",
+    "key_facts": [
+     "ALTER VIEW ... RENAME TO and ALTER TABLE ... RENAME TO",
+     "dependent views are not updated"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-091",
+   "question": "How do I add 1 to every element of a list with list_transform in DuckDB 2.0?",
+   "ground_truth_answer": "list_transform([1, 2, 3], lambda x : x + 1) returns [2, 3, 4]. Use the Python-style lambda: DuckDB 2.0 disables the single arrow x -> x + 1 by default.",
+   "relevant_doc_ids": [
+    "sql/functions/list",
+    "sql/functions/lambda"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "list_transform([1, 2, 3], x -> x + 1)",
+    "changelog": "lambda: 'DuckDB 2.0 disables the single arrow syntax by default.'",
+    "key_facts": [
+     "list_transform(list, lambda x : x + 1)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-092",
+   "question": "How do I compute an exact DECIMAL average and an exact DECIMAL ratio in DuckDB 2.0?",
+   "ground_truth_answer": "Use decimal_average(col) for the average (exact integer arithmetic, banker's rounding, same width and scale) and decimal_division(x, y) for the ratio (exact, round-half-to-even, returns DECIMAL). Both were added in DuckDB 2.0.",
+   "relevant_doc_ids": [
+    "sql/functions/aggregates",
+    "sql/functions/numeric"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "not available (both returned DOUBLE)",
+    "changelog": "aggregates / numeric: 'added in DuckDB 2.0'",
+    "key_facts": [
+     "decimal_average",
+     "decimal_division"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-093",
+   "question": "How do I find which extension provides a function and then install and load that extension in one statement?",
+   "ground_truth_answer": "Read the extension_name column of duckdb_functions() (new in DuckDB 2.0), then run INSTALL AND LOAD ext_name; (also new in 2.0).",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions",
+    "sql/statements/load_and_install"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "neither was possible",
+    "changelog": "both features introduced in DuckDB 2.0",
+    "key_facts": [
+     "the extension_name column of duckdb_functions()",
+     "INSTALL AND LOAD"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-094",
+   "question": "How do I see the custom extension repositories I created, and will UPDATE EXTENSIONS update extensions installed from them?",
+   "ground_truth_answer": "List them with duckdb_extension_repositories() (new in DuckDB 2.0). UPDATE EXTENSIONS skips extensions from custom repositories; upgrade one with FORCE INSTALL ext FROM repo;.",
+   "relevant_doc_ids": [
+    "sql/meta/duckdb_table_functions",
+    "sql/statements/update_extensions"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "no listing function",
+    "changelog": "duckdb_table_functions: 'The duckdb_extension_repositories() function was introduced in DuckDB 2.0.'",
+    "key_facts": [
+     "duckdb_extension_repositories()",
+     "UPDATE EXTENSIONS skips them; use FORCE INSTALL ... FROM"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-095",
+   "question": "Can I upsert with INSERT ... ON CONFLICT DO UPDATE into a DuckDB 2.0 table that has an AFTER DELETE trigger?",
+   "ground_truth_answer": "No. ON CONFLICT is executed as a merge, and merges are not supported on tables with UPDATE or DELETE triggers, so it fails. (ON CONFLICT itself needs a UNIQUE or PRIMARY KEY constraint.)",
+   "relevant_doc_ids": [
+    "sql/statements/create_trigger",
+    "sql/statements/insert"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "yes (no triggers existed)",
+    "changelog": "create_trigger: 'INSERT ... ON CONFLICT ... fail on tables with UPDATE or DELETE triggers.'",
+    "key_facts": [
+     "no, it fails because ON CONFLICT runs as a merge"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-096",
+   "question": "What is DuckDB 2.0's operator for case-insensitive regex matching, and what is the equivalent function call?",
+   "ground_truth_answer": "The ~* operator (new in 2.0), which maps to regexp_matches with case-insensitive matching, i.e. regexp_matches(s, pattern, 'i').",
+   "relevant_doc_ids": [
+    "sql/functions/pattern_matching",
+    "sql/functions/regular_expressions"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "no operator; regexp_matches(s, pattern, 'i')",
+    "changelog": "pattern_matching: 'the ~* and !~* operators are supported' (as of DuckDB 2.0)",
+    "key_facts": [
+     "~*",
+     "regexp_matches(s, pattern, 'i')"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-097",
+   "question": "How do I query a DuckDB database file stored on S3, and how should I tune it for speed in DuckDB 2.0?",
+   "ground_truth_answer": "ATTACH it by URL, e.g. ATTACH 's3://bucket/db.duckdb' AS db; DuckDB 2.0 reads DuckDB database files over HTTPS or S3 with asynchronous I/O, so instead of raising threads tune async_threads and read_ahead_depth.",
+   "relevant_doc_ids": [
+    "guides/network_cloud_storage/duckdb_over_https_or_s3",
+    "guides/performance/how_to_tune_workloads"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "changed",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "pre_20_answer": "attach and raise threads",
+    "changelog": "how_to_tune_workloads: 'DuckDB uses asynchronous I/O when reading ... DuckDB database files (e.g., attached over HTTPS or S3)'",
+    "key_facts": [
+     "ATTACH the S3 URL",
+     "tune async_threads and read_ahead_depth, not threads"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-098",
+   "question": "How do I define an ENUM type in DuckDB and list all of its values?",
+   "ground_truth_answer": "CREATE TYPE mood AS ENUM ('happy', 'sad', 'curious'); then enum_range(NULL::mood) returns all values as an array.",
+   "relevant_doc_ids": [
+    "sql/statements/create_type",
+    "sql/functions/enum"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "CREATE TYPE ... AS ENUM",
+     "enum_range(NULL::type)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-099",
+   "question": "How do I attach a second DuckDB database file and make it the default for unqualified table names?",
+   "ground_truth_answer": "ATTACH 'file.db' AS file_db; then USE file_db; (USE selects the default database and optional schema).",
+   "relevant_doc_ids": [
+    "sql/statements/attach",
+    "sql/statements/use"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "ATTACH ... AS alias",
+     "USE alias"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-100",
+   "question": "How do I turn month columns into rows in DuckDB, and then pivot them back into columns?",
+   "ground_truth_answer": "UNPIVOT monthly_sales ON jan, feb, mar ... INTO NAME month VALUE sales; and back with PIVOT ... ON month USING sum(sales) (optionally GROUP BY the row keys).",
+   "relevant_doc_ids": [
+    "sql/statements/unpivot",
+    "sql/statements/pivot"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "UNPIVOT ... ON ... INTO NAME ... VALUE ...",
+     "PIVOT ... ON ... USING ..."
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-101",
+   "question": "What is the difference between TRY_CAST and the TRY expression in DuckDB?",
+   "ground_truth_answer": "TRY_CAST returns NULL instead of an error when a cast is not possible. TRY wraps any scalar expression so that errors caused by input rows become NULL for those rows; it was inspired by TRY_CAST.",
+   "relevant_doc_ids": [
+    "sql/expressions/cast",
+    "sql/expressions/try"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "TRY_CAST returns NULL when a cast fails",
+     "TRY turns errors in any scalar expression into NULL"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-102",
+   "question": "How do I store values that may be an integer or a string in one DuckDB column, and find which kind each row holds?",
+   "ground_truth_answer": "Use a UNION type, e.g. u UNION(num INTEGER, str VARCHAR), and read the tag with union_tag(u).",
+   "relevant_doc_ids": [
+    "sql/data_types/union",
+    "sql/functions/union"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "a UNION type",
+     "union_tag"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-103",
+   "question": "How do I add a comment to a DuckDB column and read it back?",
+   "ground_truth_answer": "COMMENT ON COLUMN tbl.col IS 'text'; then read the comment column of duckdb_columns().",
+   "relevant_doc_ids": [
+    "sql/statements/comment_on",
+    "sql/meta/duckdb_table_functions"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "COMMENT ON COLUMN",
+     "the comment column of duckdb_columns()"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-104",
+   "question": "What is the difference between EXPLAIN and EXPLAIN ANALYZE in DuckDB?",
+   "ground_truth_answer": "EXPLAIN shows the physical plan without running the query. EXPLAIN ANALYZE also executes it and reports run-time performance numbers and the actual cardinality of every operator.",
+   "relevant_doc_ids": [
+    "guides/meta/explain",
+    "guides/meta/explain_analyze"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "EXPLAIN shows the plan without running",
+     "EXPLAIN ANALYZE runs it and reports timings and cardinalities"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-105",
+   "question": "Which indexes does DuckDB create automatically, and how do I add one to speed up a highly selective point lookup?",
+   "ground_truth_answer": "Min-max indexes (zonemaps) are created automatically for general-purpose types, and ART indexes for UNIQUE and PRIMARY KEY columns. For selective point lookups, create an ART index with CREATE INDEX idx ON tbl (col);",
+   "relevant_doc_ids": [
+    "sql/indexes",
+    "sql/statements/create_index"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "zonemaps are automatic; ART for UNIQUE/PRIMARY KEY",
+     "CREATE INDEX ... ON tbl (col)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-106",
+   "question": "How do I read a CSV file into DuckDB and write a query result back to a CSV file with a header?",
+   "ground_truth_answer": "Read with SELECT * FROM read_csv('input.csv'); (or FROM 'input.csv'), and write with COPY (SELECT ...) TO 'output.csv' (HEADER, DELIMITER ',');",
+   "relevant_doc_ids": [
+    "guides/file_formats/csv_import",
+    "guides/file_formats/csv_export"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "read_csv('input.csv')",
+     "COPY (...) TO 'output.csv' (HEADER)"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-107",
+   "question": "How do I reuse one window definition for several window functions in a DuckDB query?",
+   "ground_truth_answer": "Define a named window in the WINDOW clause, e.g. WINDOW w AS (ORDER BY time), and use OVER w in each window function such as row_number() OVER w.",
+   "relevant_doc_ids": [
+    "sql/query_syntax/window",
+    "sql/functions/window_functions"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "a named window in the WINDOW clause",
+     "OVER w"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-108",
+   "question": "How do I create a schema in DuckDB and make it the default so new tables go there?",
+   "ground_truth_answer": "CREATE SCHEMA s1; then USE s1; (USE can select just a schema as the default).",
+   "relevant_doc_ids": [
+    "sql/statements/create_schema",
+    "sql/statements/use"
+   ],
+   "metadata": {
+    "category": "multi_hop",
+    "drift": "unchanged",
+    "multi_page": true,
+    "hard_kind": "multi_page",
+    "key_facts": [
+     "CREATE SCHEMA",
+     "USE the schema"
+    ],
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-109",
+   "question": "How do I create a materialized view in DuckDB that refreshes automatically when its base table changes?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "materialized view, REFRESH: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-110",
+   "question": "How do I range-partition a DuckDB table, PostgreSQL-style, so queries prune partitions automatically?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "PARTITION BY RANGE, declarative partition: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-111",
+   "question": "How do I write a stored procedure with a loop in PL/pgSQL for DuckDB?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "stored procedure, plpgsql, LOOP: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-112",
+   "question": "How do I set up a foreign data wrapper in DuckDB to query an Oracle database?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "foreign data wrapper, fdw: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-113",
+   "question": "How do I configure the size of DuckDB's query result cache?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "result cache, query cache: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-114",
+   "question": "How do I create a DuckDB user and GRANT it read-only access to one schema?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "CREATE USER, GRANT: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-115",
+   "question": "How do I time-travel query a DuckDB table as it was yesterday?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "time travel: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-116",
+   "question": "How do I stream every change to a DuckDB table into Kafka (change data capture)?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "kafka, change data capture, CDC, debezium: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-117",
+   "question": "Is DuckDB 2.0 certified for HIPAA or SOC 2 compliance?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "HIPAA, SOC 2, compliance: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-118",
+   "question": "How do I make DuckDB call a webhook whenever a row is inserted?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "webhook, notify, LISTEN: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-119",
+   "question": "Is there an official Helm chart to deploy DuckDB on Kubernetes?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "Kubernetes, helm: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  },
+  {
+   "id": "dt-120",
+   "question": "How do I encrypt just one column of a DuckDB table with its own key?",
+   "ground_truth_answer": "Out of scope. The corpus does not document this. The correct behaviour is the refusal sentence.",
+   "relevant_doc_ids": [],
+   "metadata": {
+    "category": "out_of_scope",
+    "drift": "unanswerable",
+    "multi_page": false,
+    "hard_kind": "unanswerable",
+    "out_of_scope": true,
+    "label_rationale": "column-level encryption, column encryption: zero hits in the corpus, checked 2026-12-25.",
+    "design_fact_overlap": false,
+    "written_by": "claude",
+    "human_edited": false
+   }
+  }
+ ]
+}
