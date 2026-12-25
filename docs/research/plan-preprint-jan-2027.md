@@ -75,6 +75,11 @@ reported with its interval, not dropped.
   - Three small open models run **on this Mac at ₹0** through Ollama (3–4 billion
     parameters, which fit in 8 GB). All were trained before DuckDB 2.0 came out; this
     is checked closed-book, as registered.
+- **Local writers, installed and pinned 2026-12-25** (Ollama 0.40.25, all Q4_K_M):
+  `llama3.2:latest` (3.2B, digest `a80c4f17acd5`), `qwen2.5:3b` (3.1B, `357c53fb659c`),
+  `gemma3:4b` (3.9B, `68ceab7e468a`). Each read a 6,500-token prompt and answered in
+  23–36 s on the 8 GB Mac, so 360 test answers take about 3 hours per pass. Runs must
+  set the context window to 8,192 tokens; the server's default may cut long prompts.
 - **Stretch, decided on day 6:** a second documentation set released after the
   models' training data, to show the result is not specific to DuckDB. About ₹21 more.
   Skipped if week 1 runs late; then it is listed as a limitation.
@@ -88,7 +93,7 @@ reported with its interval, not dropped.
 | Wed 23 | Literature update: Nov–Dec 2026 papers on knowledge conflict and answer completeness. Decide whether "asks / gives" is new | — | Decide D17 (10 min). Create an arXiv account and check whether you need an endorsement (30 min) |
 | Thu 24 | Write and commit amendment A2 (H4–H6, splits, stop rules) **before any new data** | Install Ollama and 3 small models; let Atlas use a local writer model | — |
 | Sat 26 | Draft the 120 new questions with key facts and changelog lines | Build the "asks / gives" coverage check, logged and not shown to users | Review 30 sampled questions (1 h) |
-| Sun 27 | Freeze the test split (hash commit). Run the 3 local models on the design set (₹0, overnight) | Fixes 1 and 2 behind switches, tuned on the design set only | — |
+| Sun 27 | Freeze the test split (hash commit). Smoke-run 10 design questions per local model to check the set-up (₹0, not judged) | Fixes 1 and 2 behind switches, tuned on the design set only | — |
 | Mon 28 | **Paid step A, ₹15:** Gemini on 60 test questions. Measure the real cost and re-forecast the rest | Store every raw output; script for the per-question tables | — |
 | Tue 29 | **Paid step B, ₹15:** the other 60, plus closed-book. Local models on the test set (₹0, overnight) | Analysis script: every number in the paper rebuilt by one command | — |
 | Wed 30 | Judge all answers. Measure agreement with the owner's labels | Figures: risk-coverage curves, error types per model | Label 60 answers by hand (2 h) |
@@ -115,8 +120,9 @@ reported with its interval, not dropped.
 | B: Gemini, 60 more plus closed-book | 15 | Same |
 | C and D: fixes on the 120 test questions | 30 | Skip D if C already shows harm |
 | Release check before deploying the fixes | 15 | Only if H6 shows no harm |
+| E and F (not yet approved): Gemini's checker and judge on the local models' 360 test answers, plus their closed-book answers | ≈30 | Same rule as A. The models themselves cost ₹0; checking their answers does not |
 | Local models, analysis and writing | 0 | — |
-| **Total** | **≈₹75** (≈₹60 without deploying) | Every step is asked with its figure first |
+| **Total** | **≈₹105** (≈₹60 approved; E–F ≈₹30 and the release check ≈₹15 still to ask) | Every step is asked with its figure first |
 
 **The ₹0 version** also exists: use only the 80 pilot runs plus the local models. It
 gives a weaker paper, with no held-out Gemini test set and no measured fix on Gemini.
