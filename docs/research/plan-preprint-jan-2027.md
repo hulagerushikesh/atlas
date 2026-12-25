@@ -92,7 +92,7 @@ reported with its interval, not dropped.
 |---|---|---|---|
 | Wed 23 | Literature update: Nov–Dec 2026 papers on knowledge conflict and answer completeness. Decide whether "asks / gives" is new | — | Decide D17 (10 min). Create an arXiv account and check whether you need an endorsement (30 min) |
 | Thu 24 | Write and commit amendment A2 (H4–H6, splits, stop rules) **before any new data** | Install Ollama and 3 small models; let Atlas use a local writer model | — |
-| Sat 26 | Draft the 120 new questions with key facts and changelog lines | Build the "asks / gives" coverage check, logged and not shown to users | Review 30 sampled questions (1 h) |
+| Sat 26 | ~~Draft the 120 new questions~~ done 25 Dec: `eval_data/research/drift_test.json`; review sheet `test-set-review.md` | Build the "asks / gives" coverage check, logged and not shown to users | Review 30 sampled questions (1 h) |
 | Sun 27 | Freeze the test split (hash commit). Smoke-run 10 design questions per local model to check the set-up (₹0, not judged) | Fixes 1 and 2 behind switches, tuned on the design set only | — |
 | Mon 28 | **Paid step A, ₹15:** Gemini on 60 test questions. Measure the real cost and re-forecast the rest | Store every raw output; script for the per-question tables | — |
 | Tue 29 | **Paid step B, ₹15:** the other 60, plus closed-book. Local models on the test set (₹0, overnight) | Analysis script: every number in the paper rebuilt by one command | — |
@@ -120,9 +120,9 @@ reported with its interval, not dropped.
 | B: Gemini, 60 more plus closed-book | 15 | Same |
 | C and D: fixes on the 120 test questions | 30 | Skip D if C already shows harm |
 | Release check before deploying the fixes | 15 | Only if H6 shows no harm |
-| E and F (not yet approved): Gemini's checker and judge on the local models' 360 test answers, plus their closed-book answers | ≈30 | Same rule as A. The models themselves cost ₹0; checking their answers does not |
+| E and F (approved 2026-12-25): Gemini's checker and judge on the local models' 360 test answers, plus their closed-book answers | ≈30 | Same rule as A. The models themselves cost ₹0; checking their answers does not |
 | Local models, analysis and writing | 0 | — |
-| **Total** | **≈₹105** (≈₹60 approved; E–F ≈₹30 and the release check ≈₹15 still to ask) | Every step is asked with its figure first |
+| **Total** | **≈₹105** (≈₹90 approved; the release check ≈₹15 still to ask) | Every step is asked with its figure first |
 
 **The ₹0 version** also exists: use only the 80 pilot runs plus the local models. It
 gives a weaker paper, with no held-out Gemini test set and no measured fix on Gemini.
