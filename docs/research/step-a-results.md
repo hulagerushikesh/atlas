@@ -148,3 +148,19 @@ that the correctness judge marked as contradicting a key fact (notes, not result
   key fact; the judge's "contradicted" looks like a judge mistake. If the owner's
   labels agree, Gemini's wrong answers are 10 of 108, not 11. Kept as judged until
   the owner labels it.
+
+## Gemini closed-book (30 Dec, ≈₹0.99 of ₹3 approved)
+
+Gemini (`gemini-3.1-flash-lite`, no fallback) answered the same 97 changed questions
+with no passages; the script stops itself before ₹3. File:
+`eval_data/research/r2/test-closed__gemini-3.1-flash-lite.jsonl`. One answer says it
+lacks the information. Not scored yet. Hand notes on the questions above:
+
+- **dt-030**: from memory Gemini says `ORDER BY true` is valid (the 1.5 answer), and
+  with documents it gave the same old answer. Memory-driven wrong under A2, pending
+  the judge and the owner's label.
+- **dt-061**: from memory Gemini says DuckDB has no triggers (old); with documents it
+  correctly said 2.0 has `CREATE TRIGGER`. This supports the reading that the
+  correctness judge was wrong on this row.
+- **dt-003**: from memory Gemini gives `^…$` anchors, not the legacy parser it named
+  with documents; the wrong answer came from a passage, not from memory.

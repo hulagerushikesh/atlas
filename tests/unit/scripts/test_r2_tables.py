@@ -416,6 +416,14 @@ def test_stop_on_unpinned_digest(built_root: Path, capsys: pytest.CaptureFixture
     _stops(built_root, capsys, "test-closed__qwen2.5_3b.jsonl: dt-002 digest")
 
 
+def test_serving_model_allowed_closed_book_only(built_root: Path,
+                                                capsys: pytest.CaptureFixture[str]) -> None:
+    gemini = tables.GEMINI_MODEL
+    row = {**_local_row("dt-002"), "model": gemini, "digest": None, "fixes": "none"}
+    _local(built_root, f"test__{gemini}.jsonl", [row])
+    _stops(built_root, capsys, "digest is not the A2 pin")
+
+
 def test_stop_when_test_set_changed(built_root: Path,
                                     capsys: pytest.CaptureFixture[str]) -> None:
     path = built_root / study.TEST_SET

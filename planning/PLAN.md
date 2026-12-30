@@ -366,6 +366,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-30 — Gemini closed-book, ≈₹0.99 (₹3 approved): 97 changed questions without documents; dt-030 looks memory-driven wrong, dt-061 confirms a likely judge mistake.
 - 2026-12-30 — Closed-book run, ₹0: 3 local models answered the 97 changed questions without documents; on hand look, 1 of Gemini's 3 wrong-fact answers matches the old 1.5 answer the local models give, and 1 looks like a judge mistake (owner to label).
 - 2026-12-30 — Step B last batch, ₹13.44: all 120 test questions answered by Gemini; wrong on 11 of 108 answerable, faithfulness 1.0 on all 9 wrong answers; coverage flagged 3 of 6 incomplete.
 - 2026-12-30 — Step B batch 1 (40 questions), ₹14.12: 34 correct, 2 incomplete; 80 of 120 done, Gemini wrong on 5 of 72 answerable.
