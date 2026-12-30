@@ -257,6 +257,25 @@ class HyDEConfig(BaseSettings):
     max_tokens: int = 220
 
 
+class GeneratorConfig(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="GENERATOR_", env_file=_ENV_FILE, extra="ignore")
+
+    # The two fixes the January preprint tests (H6, docs/research/r0-analysis-plan.md
+    # amendment A2). Both off by default: with both off the prompt is byte-for-byte
+    # the one the live site has always sent.
+    #
+    # Fix 1. The pilots' real failures were answers that said too little: a
+    # refusal when the passages covered part of the question, and a refusal
+    # instead of correcting a false premise. On, the generator answers the part
+    # the passages support and says which part they do not cover.
+    answer_supported_part: bool = False
+    # Fix 2. Memory leaked into side details (an invented release date in 6 of
+    # 49 pilot answers), and small models copy the example date in rule 6 of
+    # the prompt. On, the rule has no example date and a new rule forbids
+    # versions, dates and other details that no passage states.
+    strict_details: bool = False
+
+
 class BudgetConfig(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="BUDGET_", env_file=_ENV_FILE, extra="ignore")
 
@@ -386,6 +405,7 @@ class Settings(BaseSettings):
     reranker: RerankerConfig = Field(default_factory=RerankerConfig)
     router: RouterConfig = Field(default_factory=RouterConfig)
     hyde: HyDEConfig = Field(default_factory=HyDEConfig)
+    generator: GeneratorConfig = Field(default_factory=GeneratorConfig)
     budget: BudgetConfig = Field(default_factory=BudgetConfig)
     reuse: ReuseConfig = Field(default_factory=ReuseConfig)
     drive: DriveConfig = Field(default_factory=DriveConfig)

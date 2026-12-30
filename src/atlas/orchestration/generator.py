@@ -74,6 +74,37 @@ date — what you take from that passage was true at that release and may not be
 true now. Date the claim: "as of 0.104.0 (2023-10-18), ...". Passages whose \
 header names no release are undated; do not invent a date for them."""
 
+# The two preprint fixes (GeneratorConfig). Each replaces whole rules, so with
+# both off build_system_prompt returns _SYSTEM_PROMPT unchanged.
+_RULE_2 = (f"2. If the answer requires information not in the context, say \"{REFUSAL}\" "
+           "— do NOT fabricate facts.")
+_RULE_2_FIX1 = (
+    "2. If the passages answer only part of the question, answer that part with "
+    "citations, then say in one sentence which part they do not cover. If the "
+    "question assumes something the passages contradict, say so and give what the "
+    f"passages say. Say \"{REFUSAL}\" only when the passages support no part of an "
+    "answer — do NOT fabricate facts.")
+_RULE_6 = _SYSTEM_PROMPT[_SYSTEM_PROMPT.index("6. When a passage"):]
+_RULE_6_FIX2 = (
+    "6. When a passage's header names a release (a version number, usually with a "
+    "date), date the claims you take from that passage with the release exactly as "
+    "the header writes it. Passages whose header names no release are undated: do "
+    "not invent a date for them.\n"
+    "7. Add nothing the question did not ask for unless a passage states it: no "
+    "versions, release dates, defaults, limits or history from your own knowledge.")
+
+
+def build_system_prompt(answer_supported_part: bool = False,
+                        strict_details: bool = False) -> str:
+    """The generator's system prompt with the preprint's fixes switched on or off."""
+    prompt = _SYSTEM_PROMPT
+    if answer_supported_part:
+        prompt = prompt.replace(_RULE_2, _RULE_2_FIX1)
+    if strict_details:
+        prompt = prompt.replace(_RULE_6, _RULE_6_FIX2)
+    return prompt
+
+
 # Curly apostrophes, a trailing full stop and surrounding whitespace are all
 # things the model varies between calls; none of them change what it said.
 _REFUSAL_NORMALISED = REFUSAL.lower().strip(" .")
@@ -175,8 +206,10 @@ def _build_context(chunks: list[RetrievedChunk]) -> str:
 class AnswerGenerator:
     """Generate cited answers from retrieved context chunks."""
 
-    def __init__(self, llm: BaseLLMProvider) -> None:
+    def __init__(self, llm: BaseLLMProvider, *, answer_supported_part: bool = False,
+                 strict_details: bool = False) -> None:
         self._llm = llm
+        self._system = build_system_prompt(answer_supported_part, strict_details)
 
     async def generate(
         self, query: str, chunks: list[RetrievedChunk]
@@ -184,7 +217,7 @@ class AnswerGenerator:
         context = _build_context(chunks)
         request = GenerationRequest(
             messages=[
-                Message(role="system", content=_SYSTEM_PROMPT),
+                Message(role="system", content=self._system),
                 Message(
                     role="user",
                     content=f"Context:\n{context}\n\nQuestion: {query}",
@@ -234,7 +267,7 @@ class AnswerGenerator:
         context = _build_context(chunks)
         request = GenerationRequest(
             messages=[
-                Message(role="system", content=_SYSTEM_PROMPT),
+                Message(role="system", content=self._system),
                 Message(
                     role="user",
                     content=f"Context:\n{context}\n\nQuestion: {query}",

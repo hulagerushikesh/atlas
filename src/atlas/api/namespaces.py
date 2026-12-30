@@ -234,7 +234,9 @@ class NamespaceRegistry:
             router=QueryRouter(s.llm, router_cfg),
             decomposer=QueryDecomposer(s.llm),
             grader=RetrievalGrader(s.llm, cfg.grader),
-            generator=AnswerGenerator(s.llm),
+            generator=AnswerGenerator(
+                s.llm, answer_supported_part=cfg.generator.answer_supported_part,
+                strict_details=cfg.generator.strict_details),
             faithfulness=FaithfulnessChecker(s.llm),
             reranker=s.reranker,
             hyde=HyDEExpander(s.llm, cfg.hyde) if cfg.hyde.enabled else None,

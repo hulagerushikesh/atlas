@@ -80,6 +80,8 @@ reported with its interval, not dropped.
   `gemma3:4b` (3.9B, `68ceab7e468a`). Each read a 6,500-token prompt and answered in
   23–36 s on the 8 GB Mac, so 360 test answers take about 3 hours per pass. Runs must
   set the context window to 8,192 tokens; the server's default may cut long prompts.
+  **The laptop is shared with other work (D-0120, 2026-12-25): every local run is
+  asked first, with its time and memory, and runs only when the owner says it is free.**
 - **Stretch, decided on day 6:** a second documentation set released after the
   models' training data, to show the result is not specific to DuckDB. About ₹21 more.
   Skipped if week 1 runs late; then it is listed as a limitation.
@@ -93,7 +95,7 @@ reported with its interval, not dropped.
 | Wed 23 | Literature update: Nov–Dec 2026 papers on knowledge conflict and answer completeness. Decide whether "asks / gives" is new | — | Decide D17 (10 min). Create an arXiv account and check whether you need an endorsement (30 min) |
 | Thu 24 | Write and commit amendment A2 (H4–H6, splits, stop rules) **before any new data** | ~~Install Ollama and 3 small models; let Atlas use a local writer model~~ done 25 Dec (`scripts/r2_study.py local`) | — |
 | Sat 26 | ~~Draft the 120 new questions~~ done 25 Dec: `eval_data/research/drift_test.json`; review sheet `test-set-review.md` | ~~Build the "asks / gives" coverage check~~ done 25 Dec as an evaluation metric (`coverage`), not in the live answer path | ~~Review 30 sampled questions~~ done 25 Dec: no problems |
-| Sun 27 | ~~Freeze the test split; smoke-run 10 design questions per local model~~ done 25 Dec: frozen; 30 answers, median 10 / 21 / 46 s (Qwen / Llama / Gemma); 7 of 30 copied the date in the generator prompt's example (exploratory, design set) | Fixes 1 and 2 behind switches, tuned on the design set only | — |
+| Sun 27 | ~~Freeze the test split; smoke-run 10 design questions per local model~~ done 25 Dec: frozen; 30 answers, median 10 / 21 / 46 s (Qwen / Llama / Gemma); 7 of 30 copied the date in the generator prompt's example (exploratory, design set) | ~~Fixes 1 and 2 behind switches, tuned on the design set only~~ built 30 Dec, off by default; first tuning pass with Qwen in `fixes-tuning-design.md` (unsupported dates 19 → 0 of 77) | — |
 | Mon 28 | **Paid step A, ₹15:** Gemini on 60 test questions. Measure the real cost and re-forecast the rest | Store every raw output; script for the per-question tables | — |
 | Tue 29 | **Paid step B, ₹15:** the other 60, plus closed-book. Local models on the test set (₹0, overnight) | Analysis script: every number in the paper rebuilt by one command | — |
 | Wed 30 | Judge all answers. Measure agreement with the owner's labels | Figures: risk-coverage curves, error types per model | Label 60 answers by hand (2 h) |

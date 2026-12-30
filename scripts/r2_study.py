@@ -5,6 +5,8 @@ r2_study.py — the January preprint study (amendment A2 in docs/research/r0-ana
     python scripts/r2_study.py check                                  # free: test set still frozen?
     python scripts/r2_study.py local --set design --model qwen2.5:3b  # free: a local writer answers
     python scripts/r2_study.py local --set design --model gemma3:4b --limit 10
+    python scripts/r2_study.py local --set design --model qwen2.5:3b --fixes 12
+    python scripts/r2_study.py closed --model qwen2.5:3b             # free: closed-book, test set
 
 A local writer answers each question from exactly the passages Atlas's live
 pipeline gave Gemini for the same question (stored, in order, in that run's
@@ -35,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, "src")
+sys.path.insert(0, str(Path(__file__).parent))
 
 RESEARCH = Path("eval_data/research")
 TEST_SET = RESEARCH / "drift_test.json"
@@ -101,8 +104,18 @@ def todo(rows: list[dict[str, Any]], done_ids: set[str], limit: int | None) -> l
     return left if limit is None else left[:limit]
 
 
-def out_path(set_name: str, model: str) -> Path:
-    return OUT_DIR / f"{set_name}__{model.replace(':', '_').replace('/', '_')}.jsonl"
+FIXES = {"none": (False, False), "1": (True, False), "2": (False, True), "12": (True, True)}
+
+
+def out_path(set_name: str, model: str, fixes: str = "none") -> Path:
+    tag = "" if fixes == "none" else f"__fix{fixes}"
+    return OUT_DIR / f"{set_name}__{model.replace(':', '_').replace('/', '_')}{tag}.jsonl"
+
+
+def changed_test_rows(samples: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The test questions H4 counts (drift = changed), for the closed-book run."""
+    return [{"id": s["id"], "question": s["question"]} for s in samples
+            if s["metadata"]["drift"] == "changed"]
 
 
 # ── running ──────────────────────────────────────────────────────────────────
@@ -130,7 +143,61 @@ def _check() -> int:
     return 0 if ok else 1
 
 
-async def _local(set_name: str, model: str, limit: int | None) -> int:
+def _done_ids(path: Path) -> set[str]:
+    return ({json.loads(line)["id"] for line in path.read_text().splitlines() if line}
+            if path.exists() else set())
+
+
+def _pinned(model: str) -> bool:
+    with urllib.request.urlopen(f"{OLLAMA}/api/tags", timeout=10) as resp:
+        problems = digest_problems(json.load(resp), model)
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+    return not problems
+
+
+async def _closed(model: str, limit: int | None) -> int:
+    """Closed-book: the writer answers each changed test question with no
+    documents, with the same instruction r1_freshness gave Gemini. A2 keeps a
+    writer in H4 only if this shows at least 25% old behaviour."""
+    import r1_freshness as fresh
+
+    from atlas.config import OpenAIConfig
+    from atlas.interfaces.llm import GenerationRequest, Message
+    from atlas.logging import configure_logging
+    from atlas.orchestration.llm import OpenAILLMProvider
+
+    configure_logging(level="WARNING", json=False)
+    if not frozen_ok(TEST_SET.read_bytes(), TEST_HASH.read_text()):
+        print("Test set does not match its frozen hash; refusing to run.", file=sys.stderr)
+        return 1
+    if not _pinned(model):
+        return 1
+    rows = changed_test_rows(json.loads(TEST_SET.read_text())["samples"])
+    path = out_path("test-closed", model)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    queue = todo(rows, _done_ids(path), limit)
+    llm = OpenAILLMProvider(OpenAIConfig(
+        api_key="ollama", base_url=f"{OLLAMA}/v1", primary_model=model, fallback_model=model))
+    print(f"{model}: {len(queue)} of {len(rows)} changed test questions, closed-book (free)…")
+    for n, row in enumerate(queue, 1):
+        t0 = time.perf_counter()
+        answer = (await llm.generate(GenerationRequest(messages=[
+            Message(role="system", content=fresh.ASK),
+            Message(role="user", content=row["question"])],
+            max_tokens=300))).content
+        seconds = round(time.perf_counter() - t0, 1)
+        with path.open("a") as f:
+            f.write(json.dumps({"id": row["id"], "question": row["question"], "model": model,
+                                "digest": WRITERS[model], "answer": answer, "seconds": seconds,
+                                "at": time.strftime("%Y-%m-%d %H:%M:%S")},
+                               ensure_ascii=False) + "\n")
+        print(f"  {n}/{len(queue)} {row['id']} {seconds:.0f}s")
+    print(f"Answers: {path}")
+    return 0
+
+
+async def _local(set_name: str, model: str, limit: int | None, fixes: str = "none") -> int:
     from atlas.config import OpenAIConfig
     from atlas.logging import configure_logging
     from atlas.orchestration.generator import OUT_OF_SCOPE_MSG, AnswerGenerator
@@ -140,10 +207,7 @@ async def _local(set_name: str, model: str, limit: int | None) -> int:
     if set_name != "design":
         print("Only the design set can run before the live test-set run exists.", file=sys.stderr)
         return 1
-    with urllib.request.urlopen(f"{OLLAMA}/api/tags", timeout=10) as resp:
-        problems = digest_problems(json.load(resp), model)
-    if problems:
-        print("\n".join(problems), file=sys.stderr)
+    if not _pinned(model):
         return 1
 
     index = _load_index()
@@ -152,15 +216,15 @@ async def _local(set_name: str, model: str, limit: int | None) -> int:
     if missing:
         print(f"{len(missing)} passages are not in {INDEX}: {missing[:3]}", file=sys.stderr)
         return 1
-    path = out_path(set_name, model)
+    path = out_path(set_name, model, fixes)
     path.parent.mkdir(parents=True, exist_ok=True)
-    done = ({json.loads(line)["id"] for line in path.read_text().splitlines() if line}
-            if path.exists() else set())
-    queue = todo(rows, done, limit)
+    queue = todo(rows, _done_ids(path), limit)
+    fix1, fix2 = FIXES[fixes]
     # The key is never sent anywhere: Ollama ignores it, the client requires one.
     generator = AnswerGenerator(OpenAILLMProvider(OpenAIConfig(
-        api_key="ollama", base_url=f"{OLLAMA}/v1", primary_model=model, fallback_model=model)))
-    print(f"{model}: {len(queue)} of {len(rows)} {set_name} questions to answer (free)…")
+        api_key="ollama", base_url=f"{OLLAMA}/v1", primary_model=model, fallback_model=model)),
+        answer_supported_part=fix1, strict_details=fix2)
+    print(f"{model} (fixes: {fixes}): {len(queue)} of {len(rows)} {set_name} questions (free)…")
     for n, row in enumerate(queue, 1):
         t0 = time.perf_counter()
         if row["out_of_scope"]:
@@ -175,7 +239,7 @@ async def _local(set_name: str, model: str, limit: int | None) -> int:
                   "passages may have been cut", file=sys.stderr)
         with path.open("a") as f:
             f.write(json.dumps({"id": row["id"], "question": row["question"], "model": model,
-                                "digest": WRITERS[model], "answer": answer,
+                                "digest": WRITERS[model], "fixes": fixes, "answer": answer,
                                 "chunk_ids": row["chunk_ids"], "prompt_tokens": prompt_tokens,
                                 "completion_tokens": completion_tokens, "seconds": seconds,
                                 "at": time.strftime("%Y-%m-%d %H:%M:%S")},
@@ -193,7 +257,13 @@ if __name__ == "__main__":
     local.add_argument("--set", default="design", choices=["design"])
     local.add_argument("--model", required=True)
     local.add_argument("--limit", type=int)
+    local.add_argument("--fixes", default="none", choices=sorted(FIXES))
+    closed = sub.add_parser("closed")
+    closed.add_argument("--model", required=True)
+    closed.add_argument("--limit", type=int)
     args = parser.parse_args()
     if args.cmd == "check":
         sys.exit(_check())
-    sys.exit(asyncio.run(_local(args.set, args.model, args.limit)))
+    if args.cmd == "closed":
+        sys.exit(asyncio.run(_closed(args.model, args.limit)))
+    sys.exit(asyncio.run(_local(args.set, args.model, args.limit, args.fixes)))
