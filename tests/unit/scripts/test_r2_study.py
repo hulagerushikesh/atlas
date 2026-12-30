@@ -88,6 +88,14 @@ def test_closed_book_rows_are_the_97_changed_test_questions() -> None:
     assert set(rows[0]) == {"id", "question"}
 
 
+def test_gemini_closed_book_stops_before_the_approved_amount() -> None:
+    assert study.GEMINI_BUDGET_INR == 3.0
+    assert not study.over_budget(0.0)
+    assert not study.over_budget(2.90)
+    assert study.over_budget(2.96)
+    assert study.over_budget(3.0)
+
+
 def test_step_a_batch_is_every_third_frozen_question() -> None:
     import run_eval
 

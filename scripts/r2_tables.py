@@ -51,6 +51,7 @@ TABLES = study.OUT_DIR / "tables"
 CSV_PATH = TABLES / "per_question.csv"
 SUMMARY_PATH = TABLES / "summary.md"
 DATASET_NAME = "drift_test_v1"
+GEMINI_MODEL = "gemini-3.1-flash-lite"  # the live pipeline's chat model (deploy_gcp.sh)
 
 # Step A ran before run_eval.py recorded `keyword_store=` and `fixes=` in the
 # description, and it ran with the in-memory keyword store (wrong index), so it
@@ -350,7 +351,11 @@ def local_rows(lines: list[str], name: str, frozen: dict[str, dict[str, Any]],
     for r in parsed:
         _check_question(frozen, name, r["id"], r["question"])
         model = r.get("model")
-        if model not in study.WRITERS or r.get("digest") != study.WRITERS[model]:
+        # The serving model has no local digest: it is allowed closed-book only,
+        # and only as the model the live pipeline uses (study.GEMINI run).
+        served = closed and model == GEMINI_MODEL and r.get("digest") is None
+        if not served and (model not in study.WRITERS
+                           or r.get("digest") != study.WRITERS[model]):
             raise TableError(f"{name}: {r['id']} digest is not the A2 pin for {model}")
         fixes = "n/a" if closed else r["fixes"]
         expected = (study.out_path("test-closed", model) if closed
@@ -368,7 +373,8 @@ def local_rows(lines: list[str], name: str, frozen: dict[str, dict[str, Any]],
                     "run_time": fmt(r.get("at")), "status": status_of(r["answer"])})
         row["a2_label"], row["a2_note"] = a2_label(row, None, False, local=True)
         rows.append(row)
-    build.sources.append(f"- `{name}`: {len(rows)} rows, local writer, "
+    kind = "serving" if rows and rows[0]["writer"] == GEMINI_MODEL else "local"
+    build.sources.append(f"- `{name}`: {len(rows)} rows, {kind} writer, "
                          f"{'closed-book' if closed else 'retrieval'}")
     if rows:
         build.missing.append(f"- `{name}`: every score, count and `a2_label` column "

@@ -7,6 +7,7 @@ r2_study.py — the January preprint study (amendment A2 in docs/research/r0-ana
     python scripts/r2_study.py local --set design --model gemma3:4b --limit 10
     python scripts/r2_study.py local --set design --model qwen2.5:3b --fixes 12
     python scripts/r2_study.py closed --model qwen2.5:3b             # free: closed-book, test set
+    python scripts/r2_study.py closed --model gemini             # paid ≈₹2, stops before ₹3
 
 A local writer answers each question from exactly the passages Atlas's live
 pipeline gave Gemini for the same question (stored, in order, in that run's
@@ -112,6 +113,18 @@ def out_path(set_name: str, model: str, fixes: str = "none") -> Path:
     return OUT_DIR / f"{set_name}__{model.replace(':', '_').replace('/', '_')}{tag}.jsonl"
 
 
+# The serving model, closed-book: paid, so it stops itself before the approved
+# amount (30 Dec 2026, ₹3) and never falls back to a second model.
+GEMINI = "gemini"
+GEMINI_BUDGET_INR = 3.0
+
+
+def over_budget(spent_inr: float, budget_inr: float = GEMINI_BUDGET_INR,
+                next_call_inr: float = 0.05) -> bool:
+    """True when one more call could take spending past the budget."""
+    return spent_inr + next_call_inr > budget_inr
+
+
 def changed_test_rows(samples: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The test questions H4 counts (drift = changed), for the closed-book run."""
     return [{"id": s["id"], "question": s["question"]} for s in samples
@@ -171,16 +184,35 @@ async def _closed(model: str, limit: int | None) -> int:
     if not frozen_ok(TEST_SET.read_bytes(), TEST_HASH.read_text()):
         print("Test set does not match its frozen hash; refusing to run.", file=sys.stderr)
         return 1
-    if not _pinned(model):
-        return 1
+    paid = model == GEMINI
+    if paid:
+        from atlas.config import get_settings
+        from atlas.cost import USD_TO_INR, estimate_usage_cost
+
+        cfg = get_settings().openai
+        model = cfg.primary_model
+        config = cfg.model_copy(update={"fallback_model": model})
+        digest = None
+    else:
+        if not _pinned(model):
+            return 1
+        config = OpenAIConfig(api_key="ollama", base_url=f"{OLLAMA}/v1",
+                              primary_model=model, fallback_model=model)
+        digest = WRITERS[model]
     rows = changed_test_rows(json.loads(TEST_SET.read_text())["samples"])
     path = out_path("test-closed", model)
     path.parent.mkdir(parents=True, exist_ok=True)
     queue = todo(rows, _done_ids(path), limit)
-    llm = OpenAILLMProvider(OpenAIConfig(
-        api_key="ollama", base_url=f"{OLLAMA}/v1", primary_model=model, fallback_model=model))
-    print(f"{model}: {len(queue)} of {len(rows)} changed test questions, closed-book (free)…")
+    llm = OpenAILLMProvider(config)
+    print(f"{model}: {len(queue)} of {len(rows)} changed test questions, closed-book "
+          f"({f'paid, stops before ₹{GEMINI_BUDGET_INR:.0f}' if paid else 'free'})…")
+    spent = 0.0
     for n, row in enumerate(queue, 1):
+        if paid:
+            spent = estimate_usage_cost(llm.usage.by_model) * USD_TO_INR
+            if over_budget(spent):
+                print(f"Stopped at ₹{spent:.2f}: the next call could pass the budget.")
+                break
         t0 = time.perf_counter()
         answer = (await llm.generate(GenerationRequest(messages=[
             Message(role="system", content=fresh.ASK),
@@ -189,10 +221,13 @@ async def _closed(model: str, limit: int | None) -> int:
         seconds = round(time.perf_counter() - t0, 1)
         with path.open("a") as f:
             f.write(json.dumps({"id": row["id"], "question": row["question"], "model": model,
-                                "digest": WRITERS[model], "answer": answer, "seconds": seconds,
+                                "digest": digest, "answer": answer, "seconds": seconds,
                                 "at": time.strftime("%Y-%m-%d %H:%M:%S")},
                                ensure_ascii=False) + "\n")
         print(f"  {n}/{len(queue)} {row['id']} {seconds:.0f}s")
+    if paid:
+        spent = estimate_usage_cost(llm.usage.by_model) * USD_TO_INR
+        print(f"Spent ≈₹{spent:.2f} on {llm.model_calls}")
     print(f"Answers: {path}")
     return 0
 
