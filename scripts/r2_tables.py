@@ -257,6 +257,8 @@ def report_rows(report: dict[str, Any], name: str, frozen: dict[str, dict[str, A
         raise TableError(f"{name}: fixes={fixes} is not one of {sorted(study.FIXES)}")
     if not keyword_store:
         raise TableError(f"{name}: no keyword_store= in pipeline_config.description")
+    if keyword_store not in ("memory", "qdrant"):
+        raise TableError(f"{name}: keyword_store={keyword_store} is not memory or qdrant")
     overrides = config.get("overrides") or {}
     for key, on in zip(("generator.answer_supported_part", "generator.strict_details"),
                        study.FIXES[fixes], strict=True):
@@ -464,7 +466,7 @@ def write_tables(root: Path, files: dict[Path, str]) -> None:
         os.replace(tmp, target)
 
 
-def main(argv: list[str] | None = None, root: Path = Path(".")) -> int:
+def main(argv: list[str] | None = None, root: Path = _HERE.parent) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0] if __doc__ else "")
     parser.add_argument("--check", action="store_true",
                         help="rebuild in memory; exit 1 if the committed tables differ")
