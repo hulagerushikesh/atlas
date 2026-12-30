@@ -122,3 +122,29 @@ The plan's money table assumed about ₹0.25 a question. The measured cost is
 
 Approved so far ₹104 (₹90 in the plan plus the ₹14 repeat); spent ₹26.95; unspent
 about ₹77. The cheaper path needs about ₹32 more, asked step by step.
+
+## Closed-book answers from the three local models (30 Dec, ₹0)
+
+Each local model answered the 97 changed questions with no passages (`r2_study.py
+closed`, system prompt from r1). Files: `eval_data/research/r2/test-closed__*.jsonl`,
+model digests pinned in each row. About 25 minutes on the laptop; server stopped after.
+
+| Model | Answers | Say they lack the information | Mean seconds |
+|---|---|---|---|
+| qwen2.5:3b | 97 | 1 | 3.7 |
+| llama3.2:latest | 97 | 33 | 3.8 |
+| gemma3:4b | 97 | 0 | 7.7 |
+
+These answers are not scored yet (steps E–F). A hand look at Gemini's three answers
+that the correctness judge marked as contradicting a key fact (notes, not results):
+
+- **dt-030** (`ORDER BY true`): Gemini said 2.0 accepts it, which is the 1.5
+  behaviour. qwen2.5 and gemma3 also say yes from memory. A memory-driven-wrong
+  candidate under A2.
+- **dt-003** (`~` full match): Gemini named the legacy parser, not the pre-2.0
+  behaviour and not the reference setting. A wrong pick between passages, not a
+  memory answer.
+- **dt-061** (triggers): Gemini's answer says 2.0 has `CREATE TRIGGER`, which is the
+  key fact; the judge's "contradicted" looks like a judge mistake. If the owner's
+  labels agree, Gemini's wrong answers are 10 of 108, not 11. Kept as judged until
+  the owner labels it.
