@@ -1,5 +1,35 @@
 # Step A: Gemini on 40 frozen test questions (2026-12-30)
 
+## Repeat with the live settings (the run that counts)
+
+`run_eval.py --research`, `RETRIEVAL_KEYWORD_STORE=qdrant`, same 40 ids, fixes off.
+Raw outputs: `eval_data/reports/r2-stepA-live_20261230-144304.json`; rows in
+`eval_data/research/r2/tables/per_question.csv` (condition `final`). **Cost ₹13.49.**
+Descriptive only: no test runs on one batch.
+
+Labels by the key-fact judge (`answer_correct`, essential facts under rule A1):
+
+| | Count |
+|---|---|
+| Correct | 33 |
+| Incomplete (a key fact missing, none contradicted) | 1 (dt-034) |
+| A key fact contradicted (memory-driven wrong needs the closed-book run) | 1 (dt-061) |
+| Answerable but routed out of scope | 1 (dt-019) |
+| Unanswerable: out of scope or refused | 4 |
+
+What this means for the plan:
+
+- **Gemini is wrong on about 3 of 36 answerable questions (8%)**. The plan's power note
+  expected about 10%, so H5 and H6 on Gemini alone will have few errors; the
+  pooled analysis with the local writers carries them, as A2 already says.
+- **The "11 incomplete" in the exploratory run below was the wrong measure.** It
+  came from `answer_correctness`, which splits the full reference answer into many
+  facts, not from the plan's key facts. On key facts, the one incomplete answer
+  (dt-034) scores 1.0 on both faithfulness and coverage: the pattern is there but
+  rare for Gemini.
+
+## First run (exploratory, not used)
+
 > **Exploratory, to be repeated.** A free check after the run found it used the
 > local keyword index, not the live site's (`RETRIEVAL_KEYWORD_STORE=memory`, live
 > is `qdrant`). The two return the same top-20 passages in order for **0 of the 40**
@@ -24,10 +54,9 @@ question, judges ₹0.12). Descriptive only: no hypothesis is tested on one batc
 
 Notes for the analysis (not results):
 
-- 11 answered questions miss a key fact (one contradicts one), and the faithfulness
-  check scores **every one of them 1.0**. This is the paper's central pattern
-  ("faithful but incomplete"), now on held-out questions.
-- The coverage check also scored all 11 at 1.0: it saw no gap either. If that holds across all 120, H5 (coverage beats
+- 11 answered questions miss at least one fact of the full reference answer
+  (`answer_correctness`, not the plan's key facts), and faithfulness and coverage
+  scored all 11 at 1.0. The repeat above measures key facts and finds 1. If that holds across all 120, H5 (coverage beats
   faithfulness at spotting incomplete answers) may fail. The plan reports that
   either way.
 - One answerable question (dt-019) was routed out of scope. One unanswerable
@@ -41,13 +70,13 @@ The plan's money table assumed about ₹0.25 a question. The measured cost is
 
 | Step | As planned | Measured rate | Cheaper option, needs a dated addendum first |
 |---|---|---|---|
-| A repeated with live settings | 0 | ≈14 | — |
+| A repeated with live settings | 0 | 13.49 (done) | — |
 | B: other 80 questions | 15 | ≈27 | — (two batches of 40, ≈₹13.5 each) |
 | C: both fixes, 120 questions | 15 | ≈40 | reuse steps A–B passages, rerun only the answer and its checks: ≈28 |
 | D: fix 2 alone, 120 questions | 15 | ≈40 | drop it (an ablation, not needed for H6): 0 |
 | E–F: check 360 local answers + closed-book | 30 | ≈52 | skip the answer-relevance judge: ≈39 |
 | Release check before deploy | 15 | 15 | — |
-| **Total still to spend** | 90 | ≈188 | **≈123** |
+| **Total still to spend (after the repeat)** | — | ≈174 | **≈109** |
 
-Approved and unspent: about ₹76 (₹1.54 of step A's ₹15 is left). The cheaper path
-needs about ₹47 more, asked step by step.
+Approved so far ₹104 (₹90 in the plan plus the ₹14 repeat); spent ₹26.95; unspent
+about ₹77. The cheaper path needs about ₹32 more, asked step by step.

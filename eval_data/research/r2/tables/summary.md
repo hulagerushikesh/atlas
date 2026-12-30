@@ -7,9 +7,11 @@ Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_questio
 | writer | mode | fixes | condition | covered | answered | refused | out_of_scope |
 |---|---|---|---|---|---|---|---|
 | gemini-3.1-flash-lite | retrieval | none | exploratory: keyword_store=memory | 40 of 120 covered | 36 | 1 | 3 |
+| gemini-3.1-flash-lite | retrieval | none | final | 40 of 120 covered | 36 | 1 | 3 |
 
 ## Sources
 
+- `eval_data/reports/r2-stepA-live_20261230-144304.json`: 40 rows, run 2026-12-30 14:43:04, gemini-3.1-flash-lite / none / keyword_store=qdrant
 - `eval_data/reports/r2-stepA_20261230-134516.json`: 40 rows, run 2026-12-30 13:45:16, gemini-3.1-flash-lite / none / keyword_store=memory
 
 ## Empty columns (input does not exist yet)
