@@ -78,7 +78,8 @@ def _local(root: Path, name: str, rows: list[dict[str, Any]]) -> None:
 def _local_row(qid: str, model: str = "qwen2.5:3b", **extra: Any) -> dict[str, Any]:
     return {"id": qid, "question": FROZEN[qid]["question"], "model": model,
             "digest": study.WRITERS[model], "answer": "An answer [1].",
-            "at": "2027-01-02 10:00:00", **extra}
+            "at": "2027-01-02 10:00:00",
+            "passages_from": study.TEST_REPORTS[0].name, **extra}
 
 
 def _rows(root: Path) -> list[dict[str, str]]:
@@ -422,6 +423,13 @@ def test_serving_model_allowed_closed_book_only(built_root: Path,
     row = {**_local_row("dt-002"), "model": gemini, "digest": None, "fixes": "none"}
     _local(built_root, f"test__{gemini}.jsonl", [row])
     _stops(built_root, capsys, "digest is not the A2 pin")
+
+
+def test_stop_on_unknown_passages_source(built_root: Path,
+                                         capsys: pytest.CaptureFixture[str]) -> None:
+    _local(built_root, "test__qwen2.5_3b.jsonl",
+           [_local_row("dt-002", fixes="none", passages_from="r1-pilot.json")])
+    _stops(built_root, capsys, "passages_from=r1-pilot.json")
 
 
 def test_stop_when_test_set_changed(built_root: Path,
