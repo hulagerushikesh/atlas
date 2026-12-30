@@ -1,0 +1,30 @@
+# Per-question tables: summary
+
+Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_question.csv`.
+
+## Coverage
+
+| writer | mode | fixes | condition | covered | answered | refused | out_of_scope |
+|---|---|---|---|---|---|---|---|
+| gemini-3.1-flash-lite | retrieval | none | exploratory: keyword_store=memory | 40 of 120 covered | 36 | 1 | 3 |
+
+## Sources
+
+- `eval_data/reports/r2-stepA_20261230-134516.json`: 40 rows, run 2026-12-30 13:45:16, gemini-3.1-flash-lite / none / keyword_store=memory
+
+## Empty columns (input does not exist yet)
+
+A metric marked not applicable on a row is also empty, never 0.
+
+- `eval_data/reports/r2-stepA_20261230-134516.json`: `answer_correct` (not in this report), `a2_label` (needs answer_correct)
+
+## Reasoning that did not parse
+
+- none
+
+## Ignored files
+
+- `eval_data/research/r2/design__gemma3_4b.jsonl`: not a test-set file
+- `eval_data/research/r2/design__llama3.2_latest.jsonl`: not a test-set file
+- `eval_data/research/r2/design__qwen2.5_3b.jsonl`: not a test-set file
+- `eval_data/research/r2/design__qwen2.5_3b__fix12.jsonl`: not a test-set file

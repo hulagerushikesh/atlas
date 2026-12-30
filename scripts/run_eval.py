@@ -129,6 +129,7 @@ def _build_metrics(settings):
     from atlas.evaluation.metrics.answer_relevance import AnswerRelevanceMetric
     from atlas.evaluation.metrics.context_precision import ContextPrecisionMetric
     from atlas.evaluation.metrics.context_recall import ContextRecallMetric
+    from atlas.evaluation.metrics.coverage import CoverageMetric
     from atlas.evaluation.metrics.faithfulness import FaithfulnessMetric
     from atlas.ingestion.embedder import OpenAIEmbedder
     from atlas.orchestration.llm import OpenAILLMProvider
@@ -146,7 +147,34 @@ def _build_metrics(settings):
         FaithfulnessMetric(llm),
         AnswerRelevanceMetric(llm, embedder),
         AnswerCorrectnessMetric(llm),
+        # H5's signal (amendment A2). Reads only the question and the answer.
+        CoverageMetric(llm),
     ]
+
+
+def live_settings_differ(settings, wanted: dict[str, str]) -> dict[str, tuple]:
+    """Settings that differ from what the deploy script sets, as (local, live)."""
+    local = {
+        "OPENAI_PRIMARY_MODEL": settings.openai.primary_model,
+        "OPENAI_FALLBACK_MODEL": settings.openai.fallback_model,
+        "OPENAI_EMBEDDING_MODEL": settings.openai.embedding_model,
+        "OPENAI_EMBEDDING_DIMENSIONS": str(settings.openai.embedding_dimensions),
+        "ROUTER_DOMAIN_NAMESPACE": settings.router.domain_namespace,
+        "RETRIEVAL_KEYWORD_STORE": settings.retrieval.keyword_store,
+    }
+    return {k: (local.get(k), v) for k, v in wanted.items() if local.get(k) != v}
+
+
+def fixes_name(generator) -> str:
+    """The preprint fixes switched on, named as r2_study's --fixes names them."""
+    on = ("1" if generator.answer_supported_part else "") + (
+        "2" if generator.strict_details else "")
+    return on or "none"
+
+
+def only_ids(text: str) -> set[str]:
+    """Ids from an --only-ids file: one per line, '#' starts a comment."""
+    return {line.split("#")[0].strip() for line in text.splitlines()} - {""}
 
 
 async def main(args: argparse.Namespace) -> int:
@@ -232,12 +260,37 @@ async def main(args: argparse.Namespace) -> int:
         return 1
     notes.extend(mismatch)
 
+    if args.only_ids:
+        wanted = only_ids(Path(args.only_ids).read_text())
+        missing = wanted - {s.id for s in dataset.samples}
+        if missing:
+            print(f"Error: ids not in the dataset: {sorted(missing)[:5]}", file=sys.stderr)
+            return 1
+        dataset = dataset.model_copy(
+            update={"samples": [s for s in dataset.samples if s.id in wanted]})
+        notes.append(f"only the {len(wanted)} ids in {args.only_ids}")
+
     for note in notes:
         print(f"Warning     : {note}")
     print(f"Samples     : {len(dataset.samples)}")
 
     pipeline = _build_pipeline(settings, args.namespace)
     metrics = _build_metrics(settings)
+    if args.research:
+        # A preprint run: the settings the live site runs with, or nothing.
+        # Step A (2026-12-30) ran with the local keyword store, not the live
+        # one, and had to be repeated; this check is what makes that a stop.
+        import release_gate as gate
+
+        from atlas.evaluation.metrics.answer_correct import AnswerCorrectMetric
+        from atlas.orchestration.llm import OpenAILLMProvider
+
+        differ = live_settings_differ(settings, gate.deploy_models(gate.DEPLOY_SCRIPT.read_text()))
+        if differ:
+            print(f"Error: local settings differ from the live site: {differ}", file=sys.stderr)
+            return 1
+        metrics.append(AnswerCorrectMetric(OpenAILLMProvider(settings.openai),
+                                           gate._key_facts(dataset)))
 
     runner = EvalRunner(pipeline=pipeline, metrics=metrics, concurrency=args.concurrency)
 
@@ -253,7 +306,10 @@ async def main(args: argparse.Namespace) -> int:
             f"/top_k={settings.reranker.top_k} "
             f"chunk={settings.chunking.strategy}/{settings.chunking.size}"
             f"/{settings.chunking.overlap} "
-            f"namespace={args.namespace}"
+            f"namespace={args.namespace} "
+            f"keyword_store={settings.retrieval.keyword_store} "
+            # Same names as r2_study's --fixes: none, 1, 2, 12.
+            f"fixes={fixes_name(settings.generator)}"
         ),
         overrides=overrides,
     )
@@ -348,5 +404,17 @@ if __name__ == "__main__":
         metavar="SECTION.FIELD=VALUE",
         help="Override a setting for this run, e.g. reranker.enabled=false or "
              "retrieval.top_k=30. Repeatable. Recorded in the report.",
+    )
+    parser.add_argument(
+        "--research",
+        action="store_true",
+        help="A preprint test-set run: refuse unless the settings match the live "
+             "site, and add the key-fact judge (answer_correct).",
+    )
+    parser.add_argument(
+        "--only-ids",
+        metavar="FILE",
+        help="Run only the sample ids listed in FILE (one per line), e.g. one "
+             "pre-registered batch of a frozen test set.",
     )
     sys.exit(asyncio.run(main(parser.parse_args())))

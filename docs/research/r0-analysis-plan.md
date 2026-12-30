@@ -230,3 +230,24 @@ by a unit test, so any edit fails CI. The coverage check of H5 is
 the question and the answer. Its prompt may be revised on the design set until the
 first test-set run (step A) and is frozen from then. H5 is computed on **answered**
 rows (not refusals, not out of scope), the rows where both signals give a score.
+
+*Addendum, 2026-12-30, before the first test-set run.* The pilots' measured cost is
+about ₹0.33 per question with all metrics (re-pilot: 388k prompt and 35k completion
+tokens for 40 questions), so 60 questions would pass the ₹20 stop rule. Step A
+therefore runs **40** questions, `eval_data/research/drift_test_stepA.ids` (every
+third id; 17 direct, 3 query result, 6 false premise, 10 two-page, 4 unanswerable),
+and the other 80 follow in later batches. Batching changes cost only: the tests use
+all 120. Fixes are off. The coverage check runs in the same pass, and its prompt is
+frozen from this commit. Fixes 1 and 2 may still be revised on the design set until
+step C.
+
+*Addendum, 2026-12-30, after step A (₹13.46 for 40, ₹0.34 a question) and before
+step B.* Step B's ₹15 covers 40 more questions, `drift_test_stepB1.ids` (id number
+mod 3 == 2); the last 40 (mod 3 == 0) follow under a new approval. Same code and
+settings as step A.
+
+*Addendum, 2026-12-30, after step A.* Step A ran with the local keyword index
+instead of the live one, and without the key-fact judge. It is kept as exploratory
+(`step-a-results.md`) and **repeated on the same 40 ids** with
+`run_eval.py --research`, which refuses settings that differ from the deploy script
+and adds `answer_correct`. Only the repeat enters the tests.

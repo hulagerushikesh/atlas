@@ -1,0 +1,3210 @@
+{
+  "pipeline_config": {
+    "name": "r2-stepA",
+    "description": "chat=gemini-3.1-flash-lite embed=gemini-embedding-001@1536 retrieval.top_k=20 reranker=on/top_k=15 chunk=recursive/512/64 namespace=duckdb",
+    "overrides": {}
+  },
+  "sample_results": [
+    {
+      "sample_id": "dt-001",
+      "question": "In DuckDB 2.0, what does SELECT 'ABCdef' ~* 'bcd'; return?",
+      "generated_answer": "As of 2.0, the `~*` operator performs case-insensitive partial matching [10][12]. Therefore, `SELECT 'ABCdef' ~* 'bcd';` returns `true`.",
+      "retrieved_chunk_ids": [
+        "526a4517-479a-58e3-9b2a-e761a6478ceb",
+        "9590ebb1-3041-5be4-a799-755f1aa15aff",
+        "93127322-5bfa-5c99-917e-e98ed0e37fb0",
+        "1bb00ce3-8df9-5c03-9263-9e0f10f1eb5f",
+        "2d3d57f0-22d5-56e3-9906-ce389fbafd22",
+        "f09c667e-ace6-5131-b24c-5288c04931cb",
+        "cb087ee7-88b6-5f31-9c0e-e958868839bc",
+        "8483d028-ac3e-53cb-a79d-3eb5a2b828c5",
+        "73790ddb-a4d7-5973-b88f-aba1f9b34412",
+        "1b4cbee7-0514-5d05-8952-e000dea131b8",
+        "b81fa720-56c9-5d7e-9774-170fb733bf4f",
+        "8c2e0091-cb60-542a-a516-39d0880c8e5b",
+        "746ee47f-091a-5e9e-bfba-8e2d4fd7adbd",
+        "ad4fd15e-ac42-5da5-8260-bc5abe0ee708",
+        "56da3143-0778-5bd3-99a2-6419df563798"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/functions/pattern_matching']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.7648,
+          "reasoning": "Mean cosine similarity 0.765 over 3 synthetic questions. Synthetic questions: ['What is the function of the ~* operator in PostgreSQL version 2.0 and later?', \"How does the query SELECT 'ABCdef' ~* 'bcd'; evaluate in terms of boolean output?\", 'Which operator is used to perform case-insensitive partial string matching in recent versions of PostgreSQL?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "What the SELECT 'ABCdef' ~* 'bcd'; statement returns in DuckDB 2.0 (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1646.2,
+        "retrieval": 4018.1000000000004,
+        "grading": 3930.7,
+        "generation": 1438.7,
+        "faithfulness": 1167.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 7128,
+          "completion_tokens": 483
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 2,
+          "prompt_tokens": 41,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-004",
+      "question": "What does SELECT 2 * 3!; return in DuckDB 2.0?",
+      "generated_answer": "As of DuckDB 2.0, `SELECT 2 * 3!;` returns `12` [1][2].",
+      "retrieved_chunk_ids": [
+        "3652a4c0-e990-5f8f-9383-c3463e59be7d",
+        "3bda5b1e-85c4-5fb9-ae9a-6033dc764753",
+        "16d66f6f-9edc-5254-87ff-1b55b0226234",
+        "9590ebb1-3041-5be4-a799-755f1aa15aff",
+        "2d3d57f0-22d5-56e3-9906-ce389fbafd22",
+        "1bb00ce3-8df9-5c03-9263-9e0f10f1eb5f",
+        "e788410e-df33-5463-af9b-b87d3aca2956",
+        "b719fe08-65ab-5673-8fc3-30e82a30b040",
+        "5f8e2fb4-77bf-5519-bf14-a70f28eae57a",
+        "089d17e2-d4d7-5075-afc4-abc9117c6ac2",
+        "637da6ec-a9d5-5419-b41d-1b65b8a333b9",
+        "cb087ee7-88b6-5f31-9c0e-e958868839bc",
+        "fe50d2fa-d510-59dc-b748-df6e3a14c17b",
+        "0f4b7ade-056a-5363-a64f-cdcba9bc2690",
+        "6e223375-4e23-5af9-812d-0f3fb61a3adb"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0667,
+          "reasoning": "1/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/functions/numeric']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.913,
+          "reasoning": "Mean cosine similarity 0.913 over 3 synthetic questions. Synthetic questions: ['What is the result of executing the expression 2 * 3! in DuckDB 2.0?', 'How does DuckDB 2.0 handle the factorial operator in a mathematical query?', 'What value is returned when running the command SELECT 2 * 3!; in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.6,
+          "reasoning": "3/5 reference facts present, 2 missing, 0 contradicted. Missing: ['In DuckDB v1.5, the expression returned 720.', 'In DuckDB v1.5, the expression was evaluated as (2 * 3)!.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "The result of the SQL query 'SELECT 2 * 3!;' in DuckDB 2.0 (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1618.9,
+        "retrieval": 2695.3,
+        "grading": 1292.5,
+        "generation": 454.2,
+        "faithfulness": 703.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6591,
+          "completion_tokens": 271
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 11,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-007",
+      "question": "How do I divide two DECIMAL values in DuckDB and get an exact DECIMAL result instead of a DOUBLE?",
+      "generated_answer": "To divide two `DECIMAL` values and obtain an exact `DECIMAL` result, use the `decimal_division(x, y)` function [1][14].\n\n*   **Availability:** This function was added in DuckDB 2.0 [1][3].\n*   **Behavior:** It performs division using exact decimal arithmetic with round-half-to-even [1].\n*   **Customization:** An optional third argument can be provided to set the scale of the result [1].\n\nNote that standard division of fixed-point decimals in DuckDB typically uses approximate floating-point arithmetic and returns floating-point data types [2].",
+      "retrieved_chunk_ids": [
+        "df007964-d0a5-5c94-906a-5d09cb77eb65",
+        "82f339d0-98b1-5760-bb1c-54947df8120f",
+        "17dad31b-3734-55ac-8e94-51593199a790",
+        "3f6c8d89-4e0e-58ec-a56c-e37d810f6b1b",
+        "45ff50f6-2ee8-5985-a601-37601b6dd7b6",
+        "b0ef9b62-c757-5197-a1ff-7ccf545d3996",
+        "4b5d3c35-463a-519f-8272-d03f3f527541",
+        "0b2cd69d-1662-54ac-821c-a20fe6697402",
+        "40c221aa-902b-5294-bbe8-29db482ddf4f",
+        "887ad3d8-e9e5-5912-bc57-bde12ea4a20b",
+        "b4fdc259-7f15-5ba7-b85c-60b8f516f050",
+        "e788410e-df33-5463-af9b-b87d3aca2956",
+        "16d66f6f-9edc-5254-87ff-1b55b0226234",
+        "1bb5d7a7-543d-5faf-891e-625b6f69cbcb",
+        "ac2ab947-d387-5876-b317-6256b34089d3"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2,
+          "reasoning": "3/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/functions/numeric']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 5 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8887,
+          "reasoning": "Mean cosine similarity 0.889 over 3 synthetic questions. Synthetic questions: ['How can you perform division on DECIMAL values in DuckDB while ensuring the result remains an exact DECIMAL type?', 'What function should be used in DuckDB to achieve precise decimal division with a customizable result scale?', 'What is the difference between standard division of fixed-point decimals and the decimal_division function in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.8333,
+          "reasoning": "5/6 reference facts present, 1 missing, 0 contradicted. Missing: ['Example: decimal_division(10.00, 4.00) returns 2.500000.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to divide two DECIMAL values in DuckDB (yes); How to get an exact DECIMAL result instead of a DOUBLE (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1662.3,
+        "retrieval": 2650.7,
+        "grading": 1925.6,
+        "generation": 875.6,
+        "faithfulness": 1422.9
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6646,
+          "completion_tokens": 624
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 24,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-010",
+      "question": "In DuckDB's overlay function, what happens if I leave out the FOR count?",
+      "generated_answer": "If the `count` argument is omitted in the `overlay` function, it defaults to the length of the replacement string [1][4].",
+      "retrieved_chunk_ids": [
+        "25aed03b-f98e-54a6-a3a1-4b8a93eeb455",
+        "2dc91397-5d06-5678-8786-9bd317f0609b",
+        "8e3b058c-a3df-58c5-8398-34b83d716fae",
+        "366e0ad4-e863-50a6-93e6-054964e1fe64",
+        "a9d9ec07-9956-5990-a1a6-50e9d8d59925",
+        "5fe72714-78ad-5864-8c37-2e92fcc2700c",
+        "ea1a246d-2f7f-5d55-a6ae-c4017523db7c",
+        "21a5c160-06de-5ec2-abeb-503a276aed0d",
+        "1138516d-4e6c-5ff1-9200-62be4780fa61",
+        "1427b591-8c69-58cd-8170-c70d06af7e56",
+        "526a4517-479a-58e3-9b2a-e761a6478ceb",
+        "9f7b6379-366c-5784-996f-615db926ca87",
+        "0019bee9-6a58-51c9-bfd7-f6e302a90187",
+        "e55d914e-c356-5cb9-8656-563933e6d767",
+        "c3307403-6e52-5b8d-af93-4e6bea1d6aa4"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.4,
+          "reasoning": "6/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/functions/text']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8559,
+          "reasoning": "Mean cosine similarity 0.856 over 3 synthetic questions. Synthetic questions: ['What is the default behavior of the count argument in the overlay function when it is not specified?', 'How does the overlay function determine the value of the count argument if it is left out?', 'What value does the overlay function use for the count parameter if the user fails to provide one?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.3333,
+          "reasoning": "1/3 reference facts present, 2 missing, 0 contradicted. Missing: ['The replacement happens starting at the FROM position', 'overlay was introduced in DuckDB 2.0']",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "What happens if the FOR count is omitted in DuckDB's overlay function? (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1745.4,
+        "retrieval": 2560.0,
+        "grading": 1601.6,
+        "generation": 677.0,
+        "faithfulness": 1126.3
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6646,
+          "completion_tokens": 256
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 18,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-013",
+      "question": "Which variant_* functions were already available in DuckDB 1.5?",
+      "generated_answer": "As of 2.0 (2024-05-21), the following `variant_*` functions were already available in DuckDB 1.5:\n\n*   `variant_extract` [1]\n*   `variant_normalize` [1]\n*   `variant_typeof` [1]",
+      "retrieved_chunk_ids": [
+        "f09c667e-ace6-5131-b24c-5288c04931cb",
+        "926ffcf8-eaaf-5e70-b7dc-61d34a33cd3c",
+        "4fc77d8a-7949-57ab-a92c-d8ea66cee259",
+        "52ed7fea-e6ea-5c39-879c-61e0d7f30af1",
+        "d79893de-323d-5985-9689-9e7d4543a3ba",
+        "91d2045b-afa9-5f9d-b92f-90a9af241267",
+        "e7042b7f-d320-5f14-8f6b-78bec094159c",
+        "81ed9631-b9d4-5b26-a86f-e2c09bf903f2",
+        "3f1d8a31-661a-5d82-b685-f37d4cbe58f0",
+        "664c4ea4-ebaa-5328-af59-f65cce2d5918",
+        "ceeb2ace-30ba-5ca7-bd16-92e8efde2dc1",
+        "baf2d958-b012-577e-bff6-9c8bb2296158",
+        "11d43c49-aaba-54ab-a937-6de9f0c04abb",
+        "072f35bd-1614-582c-9c44-9fdd84c0cec1",
+        "478def04-713e-54f4-8123-1453406aa8c0"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.4,
+          "reasoning": "6/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/functions/variant']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8866,
+          "reasoning": "Mean cosine similarity 0.887 over 3 synthetic questions. Synthetic questions: ['Which variant-related functions were included in DuckDB 1.5?', 'What is the status of the variant_extract, variant_normalize, and variant_typeof functions as of the DuckDB 2.0 release?', 'Which specific functions for handling variants were available in DuckDB prior to version 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "2/2 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "Identify which variant_* functions were available in DuckDB 1.5 (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 837.1,
+        "retrieval": 1014.9,
+        "grading": 970.7,
+        "generation": 1669.6,
+        "faithfulness": 1036.5
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 5942,
+          "completion_tokens": 425
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 15,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-016",
+      "question": "In DuckDB 2.0, does SET TimeZone = 'UTC'; change the time zone for every connection to the instance?",
+      "generated_answer": "No. As of DuckDB 2.0, `SET TimeZone = 'UTC';` changes the time zone only for the current session [1]. To change the time zone for every session connected to the instance, you must use the `GLOBAL` scope explicitly: `SET GLOBAL TimeZone = 'UTC';` [1][7].",
+      "retrieved_chunk_ids": [
+        "3ea85da1-6e99-5af7-a3d4-2549a8ab1284",
+        "fa47b8a4-8a22-537d-a112-cab780c0e5c9",
+        "4a553cb6-56db-5b94-9f12-1442a691b277",
+        "8f921e83-39a2-58ff-8a21-64ea99ec89da",
+        "32837bee-92a1-54ba-8b18-5c85f2e47e35",
+        "e2f18d6d-4c75-5897-a3dd-336772a6a188",
+        "3ee17fae-bc07-5e38-a5b7-f6f6ad0cbc7b",
+        "c2917592-add6-5ede-98c8-cf6165350bf9",
+        "6379b9cb-4d45-5dc6-a33b-3975925d044e",
+        "1a0be033-486a-5046-9a36-a0acd3fdd506",
+        "a92e6a94-30ba-5f64-9a39-e5dc881b2d7e",
+        "43c3a02c-e224-5886-811b-903fffe7c32a",
+        "7c617132-d704-571b-8254-8334d4834c2b",
+        "cee7acb0-718d-5d9e-922b-b08060b8c3bc",
+        "be9e9810-5eb0-5dcc-9a8d-a86b6811ef5f"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.1333,
+          "reasoning": "2/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/set']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8855,
+          "reasoning": "Mean cosine similarity 0.885 over 3 synthetic questions. Synthetic questions: [\"Does executing 'SET TimeZone = 'UTC';' in DuckDB 2.0 apply the time zone change to all future database sessions?\", 'How can I configure the default time zone globally for all connections in a DuckDB instance?', 'What is the difference between setting the time zone with and without the GLOBAL keyword in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "Does SET TimeZone = 'UTC'; change the time zone for every connection to the instance? (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 674.0,
+        "retrieval": 1988.5,
+        "grading": 1358.4,
+        "generation": 1029.5,
+        "faithfulness": 1074.5
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6860,
+          "completion_tokens": 391
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 25,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-019",
+      "question": "Can I use Ibis 12.0.0 with DuckDB 2.0?",
+      "generated_answer": "This question appears to be outside the scope of the knowledge base. Please ask a question related to the available documentation.",
+      "retrieved_chunk_ids": [],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0,
+          "reasoning": "No chunks were retrieved.",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 0.0,
+          "reasoning": "Retrieved chunks from 0/1 relevant documents. Missing: ['guides/python/ibis'].",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Answer is the refusal sentence; no claims to verify.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.0,
+          "reasoning": "The pipeline refused. Relevance is undefined for a refusal \u2014 reverse-questioning the refusal sentence measures nothing.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.0,
+          "reasoning": "Pipeline refused a question the dataset says is answerable.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 0.0,
+          "reasoning": "A refusal gives nothing to measure.",
+          "applicable": false
+        }
+      ],
+      "stage_ms": {
+        "routing": 1049.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 1,
+          "prompt_tokens": 499,
+          "completion_tokens": 65
+        }
+      }
+    },
+    {
+      "sample_id": "dt-022",
+      "question": "How do I list the metrics DuckDB's profiler can collect?",
+      "generated_answer": "To list the metrics that can be collected by the DuckDB profiler, you can use the `duckdb_available_metrics()` function [1]. This function was introduced in DuckDB 2.0 [1][4].",
+      "retrieved_chunk_ids": [
+        "52ed7fea-e6ea-5c39-879c-61e0d7f30af1",
+        "5bc0d10c-312c-5a09-9f65-4cfa8dcab20f",
+        "bd0afbb4-6609-5d92-b15d-5a1857188ee2",
+        "469ba486-388b-5f96-8095-bb100aee8b70",
+        "60456944-4e4f-5b90-a489-61aa928f099f",
+        "747e20b9-8a41-5700-b5a2-ae00dc24fe41",
+        "520c4f8f-ee14-5f0e-a9d2-da9a72d6e62b",
+        "9ef93daa-1d21-5ea8-90f1-0e19496a4e07",
+        "b763eca5-209d-554e-80de-be4c74d46193",
+        "03ef42df-6f03-5fe2-bf0a-68cc02116a83",
+        "809c610f-5fe2-53f2-abb7-1845a9952d5a",
+        "ee498c1e-a753-5b85-8d2d-27b84d0eed44",
+        "9aaa1138-542b-5bfc-a38e-2a1c2ca716d2",
+        "ea1a246d-2f7f-5d55-a6ae-c4017523db7c",
+        "0a13713d-3500-5be4-8981-d9a966b85522"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.6667,
+          "reasoning": "10/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/duckdb_table_functions']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8838,
+          "reasoning": "Mean cosine similarity 0.884 over 3 synthetic questions. Synthetic questions: ['How can a user retrieve a list of all metrics supported by the DuckDB profiler?', 'Which function should be called to determine the available metrics for profiling in DuckDB?', 'In which version of DuckDB was the duckdb_available_metrics function first introduced?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.5,
+          "reasoning": "2/4 reference facts present, 2 missing, 0 contradicted. Missing: ['The function returns metric_name, metric_type, description, and unit for each metric.', 'These metrics can be collected with the tracked_metrics setting.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to list the metrics DuckDB's profiler can collect (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1669.2,
+        "retrieval": 834.0,
+        "grading": 1562.1,
+        "generation": 584.5,
+        "faithfulness": 2061.9
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6079,
+          "completion_tokens": 359
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 14,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-025",
+      "question": "How do I see which grammar extensions are currently registered with DuckDB's parser?",
+      "generated_answer": "To see which grammar extensions are currently registered with the PEG parser, you can use the `duckdb_grammar_extensions()` function [1]. This function, introduced in DuckDB 2.0, returns a list of registered grammar extensions including their name and a human-readable description [1].",
+      "retrieved_chunk_ids": [
+        "cbe745f8-8ed4-52ff-aa33-132cdac3a3f0",
+        "b7a6a93e-5404-579d-b966-b8e3009188f5",
+        "e7042b7f-d320-5f14-8f6b-78bec094159c",
+        "92e24bfd-f9ff-5bb5-b833-03ff27aa4bb6",
+        "3a53872e-d3c0-5c3c-a1b4-9955ca2bb835",
+        "d20e3f44-0ca7-5693-8d4f-af4a1b858bf4",
+        "d6a27e08-14bf-5392-a9e3-c36968494805",
+        "73790ddb-a4d7-5973-b88f-aba1f9b34412",
+        "602e38e9-7694-5b8e-b95b-fab77b441d6b",
+        "350623f9-bc33-56ed-85f7-675d0292636c",
+        "a2138806-f037-5c6d-bde4-1c1b4e731e9f",
+        "fbbb3f9d-ac36-562b-a98c-bfd99fd0f365",
+        "21a5c160-06de-5ec2-abeb-503a276aed0d",
+        "b10603a5-52bc-52bd-9beb-fca37aac9443",
+        "aa5b30cf-dca6-5958-a3f7-df8cd30bbaf3"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.3333,
+          "reasoning": "5/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/duckdb_table_functions']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 3 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9171,
+          "reasoning": "Mean cosine similarity 0.917 over 3 synthetic questions. Synthetic questions: ['How can I view a list of all grammar extensions registered with the DuckDB PEG parser?', 'What function allows users to retrieve the names and descriptions of currently active grammar extensions in DuckDB?', 'How do I determine which grammar extensions are available in DuckDB version 2.0 or later?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to see which grammar extensions are currently registered with DuckDB's parser (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 745.5,
+        "retrieval": 956.5,
+        "grading": 1085.0,
+        "generation": 1311.7,
+        "faithfulness": 1663.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 5586,
+          "completion_tokens": 424
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 21,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-028",
+      "question": "How can I tell from information_schema.columns whether a column is a generated column in DuckDB?",
+      "generated_answer": "As of DuckDB 2.0, you can determine if a column is a generated column using the `information_schema.columns` view via the following columns:\n\n*   **`is_generated`**: This column returns `'ALWAYS'` if the column is a generated column, and `'NEVER'` otherwise [1].\n*   **`generation_expression`**: This column provides the expression used to compute the value if the column is generated; otherwise, it returns `NULL` [1][5].",
+      "retrieved_chunk_ids": [
+        "67ae456b-2160-56ff-bf20-91bd11ca1195",
+        "8e3b058c-a3df-58c5-8398-34b83d716fae",
+        "9aa8519e-f225-5e13-802d-9af540a050bc",
+        "f48926e0-b08b-53fd-86ad-c1bd9163b3c6",
+        "664c4ea4-ebaa-5328-af59-f65cce2d5918",
+        "42271b6c-d896-5aff-9b65-d7983e6d6787",
+        "d8262bd5-b9bf-5776-ba7c-b988e959999d",
+        "8c3f400b-e5e2-5dcc-97fc-67057c8e36e7",
+        "fda66d13-9e05-5d34-b742-8c12a4e5a445",
+        "7e5f3e02-86fc-505c-8c7d-16db9c10751d",
+        "04b2524c-a861-53aa-b625-7184fafdd457",
+        "7c7a2316-c3c7-5006-8053-5d1211d2a326",
+        "165da7e4-8062-57a8-a791-ff9f915f476a",
+        "709e6301-73ae-5155-b0a7-94031c8f160f",
+        "4b5d3c35-463a-519f-8272-d03f3f527541"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.3333,
+          "reasoning": "5/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/information_schema']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 3 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9075,
+          "reasoning": "Mean cosine similarity 0.907 over 3 synthetic questions. Synthetic questions: ['How can I identify if a column in a DuckDB 2.0 table is a generated column?', 'Which columns in the information_schema.columns view provide information about generated columns in DuckDB?', 'How do I retrieve the mathematical or logical expression used to define a generated column in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to tell if a column is a generated column in DuckDB using information_schema.columns (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 938.1,
+        "retrieval": 789.1,
+        "grading": 2066.3,
+        "generation": 789.2,
+        "faithfulness": 864.3
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6029,
+          "completion_tokens": 513
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 24,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-031",
+      "question": "In DuckDB 2.0, do UNION and UNION ALL behave the same inside a recursive CTE with USING KEY?",
+      "generated_answer": "No. As of DuckDB 2.0.0, `UNION` and `UNION ALL` have distinct meanings within `USING KEY` CTEs [1]:\n\n*   **`UNION ALL`**: Every candidate row produced by the recursive term is forwarded to the next iteration, even if it did not change the union table [3].\n*   **`UNION`**: Only rows for keys that are new or whose (finalized) payload changed are forwarded to the next iteration [3]. Consequently, recursion terminates once the union table stops changing [3][4].",
+      "retrieved_chunk_ids": [
+        "0dd6b811-53e2-57b1-85b7-c17b39dbdff0",
+        "8094c61b-7b5f-5c4e-b873-84c91234d53e",
+        "50aa7f6c-dce9-56f0-8cc7-db8f6998d870",
+        "229c14ca-0264-5c47-86b9-90d903ac69eb",
+        "7c762470-8b10-5d28-8085-d546a11294d5",
+        "d68a43e0-5026-5041-9f74-08a3c7a1a382",
+        "c52ef112-de61-5f27-b61d-5f045574a0cd",
+        "cf5bf59f-462b-5859-832c-f87a33e67797",
+        "fbc45a09-15c6-5fca-aa7e-d1cf23c8778c",
+        "91021a4a-0b9d-58a2-acd3-49bd759e702d",
+        "1d3c1625-2594-5593-9853-8fcbba4c10c5",
+        "fbbb586c-6669-5e8f-ab3a-089ca809aced",
+        "8d7dc272-6f0c-596c-9b4b-8666df5ae202",
+        "90656b5c-de46-5fdb-9101-9d7e3f2db43a",
+        "57d378bf-f2b1-5173-81fc-5852081d289b"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.9333,
+          "reasoning": "14/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/query_syntax/with']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 4 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9053,
+          "reasoning": "Mean cosine similarity 0.905 over 3 synthetic questions. Synthetic questions: ['Do UNION and UNION ALL behave identically within recursive CTEs using the USING KEY clause in DuckDB 2.0.0?', 'How does the choice between UNION and UNION ALL impact the termination of recursive queries in DuckDB?', 'What is the difference in row forwarding behavior between UNION and UNION ALL when using the USING KEY syntax in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.5,
+          "reasoning": "3/6 reference facts present, 3 missing, 0 contradicted. Missing: ['In 1.5 they behaved identically.', 'Recursive UNION was deprecated in 1.5.', 'The deprecated_using_key_syntax setting was removed.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "Do UNION and UNION ALL behave the same inside a recursive CTE with USING KEY in DuckDB 2.0? (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1563.8,
+        "decompose": 1050.4,
+        "retrieval": 2087.0,
+        "grading": 1575.0,
+        "generation": 789.2,
+        "faithfulness": 1434.5
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 7167,
+          "completion_tokens": 635
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 2,
+          "prompt_tokens": 40,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-034",
+      "question": "Can DuckDB 1.5 open a database file newly created by DuckDB 2.0.0?",
+      "generated_answer": "No. Since DuckDB 2.0.0, new database files use the latest storage version by default, which means they cannot be read by older DuckDB versions [1].",
+      "retrieved_chunk_ids": [
+        "9808aab6-42ba-567f-9064-2f9a84565f93",
+        "d216f207-cf72-5916-8db7-bc512442f404",
+        "b91be14d-5395-51a3-9877-defa8ec9dcd2",
+        "d1841288-58b9-5fce-a1e6-38017d15b590",
+        "a413376d-6a8c-57c6-8cc6-dc52a79f68c9",
+        "508d32bb-0270-5388-a075-4ea75e864e12",
+        "b719fe08-65ab-5673-8fc3-30e82a30b040",
+        "0188922f-db71-5f92-be07-4e690280001e",
+        "f64de75a-f73f-5c49-a281-0d5541790868",
+        "93758604-2432-518f-b54c-28ad19bf0fd8",
+        "350623f9-bc33-56ed-85f7-675d0292636c",
+        "6c584cca-4a0e-5fff-8286-2256268ae04d",
+        "14b97cdc-e498-51b3-a28f-c62abaf97d25",
+        "73790ddb-a4d7-5973-b88f-aba1f9b34412",
+        "35bf25d4-7893-5749-911b-e9015bdb4b0a"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2,
+          "reasoning": "3/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/attach']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9116,
+          "reasoning": "Mean cosine similarity 0.912 over 3 synthetic questions. Synthetic questions: ['Are database files created in DuckDB 2.0.0 or later compatible with older versions of the software?', 'Can a database file generated by DuckDB 2.0.0 be opened using an older installation of DuckDB?', 'Does DuckDB maintain backward compatibility for database storage files starting from version 2.0.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.75,
+          "reasoning": "3/4 reference facts present, 1 missing, 0 contradicted. Missing: [\"You can create a file compatible with 1.5 by using ATTACH 'file.db' (STORAGE_VERSION 'v1.5.0').\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "Can DuckDB 1.5 open a database file newly created by DuckDB 2.0.0? (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1397.5,
+        "retrieval": 1384.0,
+        "grading": 775.8,
+        "generation": 1313.0,
+        "faithfulness": 926.1
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 5925,
+          "completion_tokens": 350
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 16,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-037",
+      "question": "How do I sort rows within each partition when writing files with COPY ... PARTITION_BY in DuckDB 2.0?",
+      "generated_answer": "As of DuckDB 2.0 (2024-09-09), you can sort rows within each partition by using the `ORDER_BY` option [1]. \n\n*   `ORDER_BY` accepts a parenthesized list of expressions to sort the rows by before writing [1].\n*   Each expression can optionally be followed by `ASC` or `DESC` and `NULLS FIRST` or `NULLS LAST` [1].\n*   When used in combination with `PARTITION_BY`, the rows are sorted within each partition [1].",
+      "retrieved_chunk_ids": [
+        "c7cc1e15-0d7e-5abe-832a-39e2374821f3",
+        "8e37993a-5e9e-5c67-aaa0-9791579fc7f2",
+        "904bd433-57f7-51b4-90ce-759e4107697c",
+        "593d8612-76bb-5193-9cc6-d429e485d353",
+        "848ec3d6-b4f5-5b88-ac7e-efda577f8788",
+        "8fe3e8cc-78dc-590a-a89c-fde6a5c0130a",
+        "20079e38-df5f-53c2-8e9a-eb3a05416f5f",
+        "ee50d521-5907-57aa-bd77-46cd175ac637",
+        "e42845c0-1218-53de-8610-0b578e5393c4",
+        "668869cb-fceb-5712-8315-06d266765c15",
+        "1885c2be-528d-5fde-b5bc-c216ae7d1bb9",
+        "18ddbb20-2757-561b-9204-9c67bb610a16",
+        "945b3f83-6f61-52ac-b7fd-b24049c979f1",
+        "0b976de9-1257-533b-9023-1a8a291f0a74",
+        "f5448545-3beb-5216-bfe2-6892e258fd1b"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8667,
+          "reasoning": "13/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/copy']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 0.75,
+          "reasoning": "Score 0.75 over 4 claims. Unsupported: ['As of DuckDB 2.0 (2024-09-09), you can sort rows within each partition by using the ORDER_BY option.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8473,
+          "reasoning": "Mean cosine similarity 0.847 over 3 synthetic questions. Synthetic questions: ['How can you sort rows within individual partitions when using DuckDB 2.0?', 'What is the syntax for defining the sort order of rows before writing data in DuckDB?', 'How do you use the ORDER_BY clause in conjunction with PARTITION_BY in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to sort rows within each partition when using COPY ... PARTITION_BY in DuckDB 2.0 (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 497.0,
+        "retrieval": 1474.3,
+        "grading": 1045.4,
+        "generation": 853.6,
+        "faithfulness": 1194.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6424,
+          "completion_tokens": 579
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 25,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-040",
+      "question": "In DuckDB 2.0, what does SELECT nextval('serial'); return right after CREATE SEQUENCE serial START 1; SELECT setval('serial', 42);?",
+      "generated_answer": "As of 2.0 (2024-06-03), `SELECT nextval('serial');` returns `43` after executing `CREATE SEQUENCE serial START 1;` and `SELECT setval('serial', 42);` [1][3].",
+      "retrieved_chunk_ids": [
+        "2fbf232d-bcf7-5f80-8414-756cf427d4fd",
+        "b2380fdf-f1c3-5adb-8aae-286b8906db93",
+        "dbef2979-dd02-56f4-9df8-6c454a77db01",
+        "2a9e59db-5594-5384-b7f8-59ca716b9c0b",
+        "f11e2e2c-9b9a-59b3-b807-ec4e6f64f020",
+        "03872d33-1d6f-562e-8945-51d0121f5762",
+        "5a24e936-bb21-5b38-b3f4-c7a8147e09ec",
+        "a498050d-19ad-52ae-9deb-c50963e5cee1",
+        "4642699b-00a9-5eea-a344-2d95668b9fa7",
+        "0228ea9f-a065-5cdb-9e1b-27ea89e88c1e",
+        "5485cf6a-cd26-56bc-b112-870c591eb0d7",
+        "0ca16e35-a499-5986-880c-c9e7693034ae",
+        "42eba464-9823-553a-9a49-4216b120138b",
+        "58d53330-8e6d-520c-a8b8-b3a619a8e625",
+        "754c4dda-ca60-5adb-82a5-ade56ee07897"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.6,
+          "reasoning": "9/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/create_sequence']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8321,
+          "reasoning": "Mean cosine similarity 0.832 over 3 synthetic questions. Synthetic questions: ['What is the result of calling nextval on a sequence after explicitly setting its value to 42?', 'How does the PostgreSQL nextval function behave immediately after a setval operation on a newly created sequence?', \"What value is returned by SELECT nextval('serial') if the sequence was initialized with a start of 1 and then updated with setval('serial', 42)?\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "The return value of SELECT nextval('serial'); after the specified sequence of commands (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 709.3,
+        "decompose": 709.9,
+        "retrieval": 1216.0,
+        "grading": 1235.9,
+        "generation": 1476.2,
+        "faithfulness": 1130.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 6401,
+          "completion_tokens": 449
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 59,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-043",
+      "question": "Can I create a BEFORE INSERT ... FOR EACH ROW trigger in DuckDB 2.0?",
+      "generated_answer": "No. As of DuckDB 2.0, `BEFORE ... FOR EACH ROW` triggers are not supported [1].",
+      "retrieved_chunk_ids": [
+        "202024c4-35db-5d33-854a-2b5acb0a0c83",
+        "d7495980-30ec-55e3-9638-7d79b1c4567a",
+        "cf2fb9b8-d0b8-555f-b86f-5a2dc832ad6d",
+        "3b905c13-4ce6-515b-8e3a-e25b5cfbb893",
+        "8310ad57-14e3-5103-8f4b-0d5b0d7aa288",
+        "f8e85426-c8c1-5197-aacf-6c767a92de97",
+        "3da068c1-9913-5b5c-baa4-ebfc4c3896fc",
+        "afa0dbcd-0abf-5171-9c07-5937784fbb90",
+        "99e8b838-4448-527e-a2f8-7b444042ca3c",
+        "fdab8429-d8ba-5e20-bf5a-e64eda4fed4d",
+        "12e8ce82-f9d1-50b1-b08d-cabc3240e85a",
+        "98e5cb11-8f03-5fea-9190-7c44c04cffa5",
+        "74b2c9af-e778-5c00-8605-289238f32849",
+        "f6367114-b55b-5b3f-8193-963b9c4bea3b",
+        "51cb48a4-8232-56dd-a308-f1f2ffd5e0ae"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8667,
+          "reasoning": "13/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/create_trigger']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 1 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9375,
+          "reasoning": "Mean cosine similarity 0.937 over 3 synthetic questions. Synthetic questions: ['Are BEFORE triggers supported in DuckDB 2.0?', 'Does DuckDB 2.0 allow the use of FOR EACH ROW triggers?', 'Can you create row-level triggers that execute before an action in DuckDB 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "1/1 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "Can I create a BEFORE INSERT ... FOR EACH ROW trigger in DuckDB 2.0? (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1243.5,
+        "retrieval": 1954.8,
+        "grading": 895.3,
+        "generation": 937.7,
+        "faithfulness": 1332.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6013,
+          "completion_tokens": 262
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 17,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-046",
+      "question": "How do I create a view in DuckDB that hides its internals from functions such as stats() and EXPLAIN ANALYZE?",
+      "generated_answer": "To create a view that hides its internals from functions like `stats()` and `EXPLAIN ANALYZE`, use the `SECURE VIEW` syntax [1][7].\n\nAs of 2.0 (2024-09-17), the syntax is as follows [1]:\n\n```sql\nCREATE SECURE VIEW view_name AS\nSELECT ...\nFROM ...;\n```\n\nWhen using a secure view:\n* `stats()` returns only uninformative statistics [7].\n* `EXPLAIN ANALYZE` displays a single `Secure View` node instead of the view's query plan [7].",
+      "retrieved_chunk_ids": [
+        "3d95bc98-b508-5049-8a5d-f081ed907602",
+        "7f078caf-8330-5bb0-9450-6c4da4127e7c",
+        "038b2ba1-8293-5f74-b657-62329d8a919e",
+        "469ba486-388b-5f96-8095-bb100aee8b70",
+        "000f6af2-9cac-55aa-b567-9e2618ab0241",
+        "72453f5c-5b07-5ab8-bf9c-e02444160c49",
+        "03704740-3712-5d09-bcb3-0c6f05d51777",
+        "45ff5c77-e23d-510c-a3be-b3224aa35fa9",
+        "6e3a8104-ec76-54e4-aa3d-e0bf759417be",
+        "709e6301-73ae-5155-b0a7-94031c8f160f",
+        "ad23c2a0-9bb7-52c9-9eb6-0779ac3bf730",
+        "b6e986da-1f48-5419-81ec-73d3ebf32aef",
+        "8a3f2c5c-3e96-56d6-9252-abf8f3cfb231",
+        "44a98669-69c3-5072-99fa-aac10f2dbce6",
+        "24079d1a-0856-54ba-af64-4e7042b70d04"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2,
+          "reasoning": "3/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/create_view']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 0.8,
+          "reasoning": "Score 0.80 over 5 claims. Unsupported: ['As of 2.0 (2024-09-17), the syntax is as follows.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.7557,
+          "reasoning": "Mean cosine similarity 0.756 over 3 synthetic questions. Synthetic questions: ['How can I prevent the internals of a database view from being exposed by EXPLAIN ANALYZE or stats()?', 'What is the correct SQL syntax to implement a secure view in database version 2.0?', 'What are the specific effects of defining a view as SECURE regarding query plan visibility and statistical reporting?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to create a view in DuckDB that hides its internals from stats() and EXPLAIN ANALYZE (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1915.2,
+        "retrieval": 1472.7,
+        "grading": 1710.9,
+        "generation": 1414.8,
+        "faithfulness": 1701.4
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6569,
+          "completion_tokens": 674
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 27,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-049",
+      "question": "Does DuckDB's checkpoint vacuuming compact tables that have a PRIMARY KEY?",
+      "generated_answer": "Yes, as of 2.0, checkpoint vacuuming compacts tables with ART indexes, which include those created by `PRIMARY KEY` constraints [1]. On databases using storage version 2.0.0 or later, DuckDB incrementally remaps the affected ART index entries to new row IDs, meaning no full index rebuild is required [1]. For databases using an older storage version, tables with indexes are skipped by checkpoint vacuuming [10].",
+      "retrieved_chunk_ids": [
+        "6e7ff562-4995-592e-a2cf-024769db6685",
+        "8e99ef41-8c5a-5993-a944-960dcabc5959",
+        "2a63766c-cbae-5727-89e8-aecc57b130eb",
+        "4f4ab348-5bcc-59f2-8d5c-67cad60420b5",
+        "2d3d57f0-22d5-56e3-9906-ce389fbafd22",
+        "44b0f7a1-7818-5af9-a670-5f88dd5be516",
+        "614021c3-0eb8-5144-adcb-f2e926ac5988",
+        "784d159a-ef51-5571-953d-e2c9a251b2c7",
+        "c0b556d4-c8fb-52f5-8598-14adc5cbb874",
+        "a32d1e9a-388b-5df5-94f6-fbd0dbb430ab",
+        "25e1ef38-bde4-5090-9b1f-4a94b2fb8083",
+        "2a497764-6576-5708-904e-0a84b6624a6c",
+        "42271b6c-d896-5aff-9b65-d7983e6d6787",
+        "4f3e586e-4ea3-548a-aeaa-0a28f3718961",
+        "b9ca802e-63b1-54f6-9375-ec02dc6d452a"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/vacuum']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 5 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.7998,
+          "reasoning": "Mean cosine similarity 0.800 over 3 synthetic questions. Synthetic questions: ['Does checkpoint vacuuming in DuckDB 2.0 support tables that contain primary key indexes?', 'How does DuckDB handle index remapping during checkpoint vacuuming on storage version 2.0.0 and later?', 'What happens during checkpoint vacuuming when a database is using a storage version older than 2.0.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "5/5 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "Does DuckDB's checkpoint vacuuming compact tables that have a PRIMARY KEY? (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 518.1,
+        "retrieval": 1974.0,
+        "grading": 765.0,
+        "generation": 653.5,
+        "faithfulness": 2214.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 5627,
+          "completion_tokens": 561
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 18,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-052",
+      "question": "How do I make DuckDB's SHOW print a setting's value even when a table has the same name?",
+      "generated_answer": "To make DuckDB's `SHOW` statement print a setting's value when a table shares the same name, you can configure the `show_behavior` setting [7][14]:\n\n* Set `show_behavior` to `'setting'` to force `SHOW` to always display the setting [14].\n* Example: `SET show_behavior = 'setting';` [6][14]\n\nBy default, `show_behavior` is set to `'auto'`, which describes a table if one exists before attempting to show a setting [14].",
+      "retrieved_chunk_ids": [
+        "1db2c5c9-9a75-5d85-87e7-16d8b7ae7bad",
+        "038b2ba1-8293-5f74-b657-62329d8a919e",
+        "0228ea9f-a065-5cdb-9e1b-27ea89e88c1e",
+        "9f419530-c566-5f2d-a1da-c894083786dd",
+        "70cb38b3-0b67-5c76-8d2d-b73ee294feae",
+        "2bc377d9-1662-5213-9f29-468960fb9632",
+        "058f7fbc-0237-5761-9a63-930aed3bc9ae",
+        "18f0a219-89c2-5798-b77f-6288eb702883",
+        "385690ee-6c99-5d6d-988b-75927aace480",
+        "ff3042c2-f08a-5a55-bc19-e1ce767e4f17",
+        "89813317-6897-5e63-be0a-d1db25a3de5a",
+        "779fff50-60ea-506f-a722-a0441ace3fbf",
+        "c3bf148a-286d-5057-8287-5f1e31204723",
+        "919d9a68-cf28-58b3-bb40-e26829b91fdd",
+        "81766534-ebdd-5aed-a57d-bf98bc7ccf61"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.3333,
+          "reasoning": "5/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/show']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 4 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8594,
+          "reasoning": "Mean cosine similarity 0.859 over 3 synthetic questions. Synthetic questions: ['How can I ensure that the DuckDB SHOW statement prioritizes displaying a configuration setting over a table when they share the same name?', 'What is the function of the show_behavior configuration setting in DuckDB?', 'How do you change the default behavior of the DuckDB SHOW command when there is a naming collision between a table and a setting?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.6667,
+          "reasoning": "2/3 reference facts present, 1 missing, 0 contradicted. Missing: ['Showing settings with SHOW was introduced in DuckDB 2.0.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to make DuckDB's SHOW print a setting's value when a table has the same name (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1024.2,
+        "retrieval": 2378.0,
+        "grading": 1726.1,
+        "generation": 1137.0,
+        "faithfulness": 2121.3
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 7522,
+          "completion_tokens": 634
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 2,
+          "prompt_tokens": 51,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-055",
+      "question": "Does switching to the PEG parser in DuckDB 2.0 change the SQL dialect?",
+      "generated_answer": "No, switching to the PEG parser does not change the SQL dialect [1]. The dialect and the rest of the query pipeline, including the binder, continue to operate on the same internal syntax tree [1].",
+      "retrieved_chunk_ids": [
+        "73790ddb-a4d7-5973-b88f-aba1f9b34412",
+        "350623f9-bc33-56ed-85f7-675d0292636c",
+        "e7042b7f-d320-5f14-8f6b-78bec094159c",
+        "3a53872e-d3c0-5c3c-a1b4-9955ca2bb835",
+        "3bda5b1e-85c4-5fb9-ae9a-6033dc764753",
+        "e30add1b-5656-52e4-9cd6-947ca044a8cf",
+        "20ba9983-5cdc-513b-90f2-405bb68a8580",
+        "d20e3f44-0ca7-5693-8d4f-af4a1b858bf4",
+        "b7a6a93e-5404-579d-b966-b8e3009188f5",
+        "173cabb5-b008-5629-b317-fde808c2858e",
+        "cbe745f8-8ed4-52ff-aa33-132cdac3a3f0",
+        "aa420a97-6b85-58cd-af1f-27b405e85047",
+        "92e24bfd-f9ff-5bb5-b833-03ff27aa4bb6",
+        "ad773cbd-951a-5f32-9fd8-e464be8caf2f",
+        "1ba183c8-ba24-5bbb-87f9-bcbc118d8253"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8667,
+          "reasoning": "13/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/peg_parser']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.7964,
+          "reasoning": "Mean cosine similarity 0.796 over 3 synthetic questions. Synthetic questions: ['Does migrating to the PEG parser result in any modifications to the supported SQL dialect?', 'How does the transition to a PEG parser affect the query pipeline and the binder component?', 'Is the internal syntax tree representation altered when switching to the PEG parser?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.5,
+          "reasoning": "2/4 reference facts present, 2 missing, 0 contradicted. Missing: ['DuckDB 2.0 made the PEG parser the default.', 'The grammar was rewritten.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "Does switching to the PEG parser in DuckDB 2.0 change the SQL dialect? (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 591.6,
+        "retrieval": 2664.3,
+        "grading": 672.3,
+        "generation": 530.4,
+        "faithfulness": 676.6
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 5711,
+          "completion_tokens": 359
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 17,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-058",
+      "question": "When DuckDB 2.0 writes a TIMESTAMP WITH TIME ZONE column to Parquet with default COPY options, is the isAdjustedToUTC flag set?",
+      "generated_answer": "As of DuckDB 2.0 (2024-10-18), when writing a `TIMESTAMP WITH TIME ZONE` column to Parquet with default `COPY` options, the `isAdjustedToUTC` flag is set to `true` [1][2]. This occurs because the `TIMESTAMP_IS_ADJUSTED_TO_UTC` option defaults to `AUTO`, which sets the flag to `true` for `TIMESTAMP WITH TIME ZONE` columns [1].",
+      "retrieved_chunk_ids": [
+        "dda6b97c-da41-5bb1-959b-d32d41fdc847",
+        "e42845c0-1218-53de-8610-0b578e5393c4",
+        "c2f0238e-78d9-554a-af7f-17bd4c6f172a",
+        "3ea85da1-6e99-5af7-a3d4-2549a8ab1284",
+        "32837bee-92a1-54ba-8b18-5c85f2e47e35",
+        "fa47b8a4-8a22-537d-a112-cab780c0e5c9",
+        "56653a54-c846-5b29-97d1-c3e68d74546c",
+        "a92e6a94-30ba-5f64-9a39-e5dc881b2d7e",
+        "0695351c-df2c-5fc1-97f6-66a257dc513a",
+        "4a553cb6-56db-5b94-9f12-1442a691b277",
+        "4811cc96-dd7d-5695-9a8d-1fe5b3b9f61b",
+        "167a45ad-0f49-567d-b50c-a983354d615c",
+        "f41b861f-f714-5fb1-95b0-1e8a808e6207",
+        "6379b9cb-4d45-5dc6-a33b-3975925d044e",
+        "96f73974-df1e-5c0d-97c4-2c9f03c88a04"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/copy']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 0.5,
+          "reasoning": "Score 0.50 over 2 claims. Unsupported: ['As of DuckDB 2.0 (2024-10-18), when writing a `TIMESTAMP WITH TIME ZONE` column to Parquet with default `COPY` options, the `isAdjustedToUTC` flag is set to `true`.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9352,
+          "reasoning": "Mean cosine similarity 0.935 over 3 synthetic questions. Synthetic questions: ['How does DuckDB 2.0 handle the isAdjustedToUTC flag when exporting TIMESTAMP WITH TIME ZONE data to the Parquet format?', 'What is the default behavior of the TIMESTAMP_IS_ADJUSTED_TO_UTC option in DuckDB 2.0 during a COPY operation?', 'Why does a Parquet file generated by DuckDB 2.0 set the isAdjustedToUTC flag to true for timestamp columns with time zone information?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "Whether the isAdjustedToUTC flag is set when DuckDB 2.0 writes a TIMESTAMP WITH TIME ZONE column to Parquet with default COPY options (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1451.8,
+        "retrieval": 787.6,
+        "grading": 2237.3,
+        "generation": 842.0,
+        "faithfulness": 1594.9
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6485,
+          "completion_tokens": 547
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 31,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-061",
+      "question": "DuckDB has no triggers, so how do I keep an audit table updated whenever rows of a table change?",
+      "generated_answer": "As of DuckDB 2.0, DuckDB does support triggers [1]. You can maintain an audit table by using a statement-level `AFTER` trigger [1].\n\nTo implement this:\n* Use the `CREATE TRIGGER` statement to register a trigger that responds to `INSERT`, `UPDATE`, or `DELETE` events [1].\n* You can use `REFERENCING OLD TABLE` and `NEW TABLE` clauses to access transition tables containing the rows before and after the change [1].\n* Note that as of DuckDB 2.0, there are limitations: `BEFORE ... FOR EACH ROW` and `UPDATE ... FOR EACH ROW` triggers are not supported, and `RETURNING` is not supported on tables with `FOR EACH ROW` triggers [2].\n* Be aware that as of DuckDB 2.0.0, triggers are not included in `EXPORT DATABASE` operations and must be recreated manually after importing or copying a database [7].",
+      "retrieved_chunk_ids": [
+        "d7495980-30ec-55e3-9638-7d79b1c4567a",
+        "202024c4-35db-5d33-854a-2b5acb0a0c83",
+        "cf2fb9b8-d0b8-555f-b86f-5a2dc832ad6d",
+        "98e5cb11-8f03-5fea-9190-7c44c04cffa5",
+        "99e8b838-4448-527e-a2f8-7b444042ca3c",
+        "005fa4cc-2052-5c0c-8fd0-69d72bc341b2",
+        "b1869d5e-b492-5df8-a31e-2fb1e02090fc",
+        "d7028768-3cd3-5a57-a040-90f097152c07",
+        "fdab8429-d8ba-5e20-bf5a-e64eda4fed4d",
+        "f79a7384-f6ef-560a-beaf-62002576ac3a",
+        "6efb2727-3734-5220-87e5-7e1e29fdbf77",
+        "168a6aa3-cc39-5091-9966-a1ca2302030a",
+        "ad537068-45c5-5faf-95b3-e22261fb22a1",
+        "ad9067ae-2218-5507-82a9-35fd41d98098",
+        "0228ea9f-a065-5cdb-9e1b-27ea89e88c1e"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/create_trigger']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 7 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.818,
+          "reasoning": "Mean cosine similarity 0.818 over 3 synthetic questions. Synthetic questions: ['Does DuckDB 2.0 support the use of database triggers?', 'How can you implement an audit table using triggers in DuckDB?', 'What are the current limitations and constraints when using triggers in DuckDB 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 0.0,
+          "reasoning": "A method to keep an audit table updated in DuckDB despite the lack of triggers (no)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1574.0,
+        "decompose": 1042.6,
+        "retrieval": 1848.9,
+        "grading": 777.3,
+        "generation": 1446.6,
+        "faithfulness": 1698.2
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 6793,
+          "completion_tokens": 857
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 47,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-064",
+      "question": "DuckDB sequences can't be changed with setval, so how do I restart a sequence at 100?",
+      "generated_answer": "To restart a sequence at 100, you can use the `setval` function [1][9]. \n\nAs of DuckDB 2.0, you can use `setval` to set a sequence to a given value [1]. When using `setval('sequence_name', value)`, the next call to `nextval` will return `value + increment` [1]. If you want the next `nextval` to return exactly 100, you should set the value to 99 (assuming the default increment of 1) or use the optional `is_called` argument set to `false` [1][9]:\n\n*   **Using `is_called = false`**: `SELECT setval('sequence_name', 100, false);`\n    *   In this case, the next `nextval` call will return 100 [1].\n*   **Using default behavior**: `SELECT setval('sequence_name', 100);`\n    *   In this case, the next `nextval` call will return 101 (assuming an increment of 1) [1].",
+      "retrieved_chunk_ids": [
+        "2fbf232d-bcf7-5f80-8414-756cf427d4fd",
+        "f11e2e2c-9b9a-59b3-b807-ec4e6f64f020",
+        "6aaa6e25-a97e-5b58-abf7-6e9b5133f8b4",
+        "7bb02ae2-2dde-5acd-a197-d903b3e9338a",
+        "0228ea9f-a065-5cdb-9e1b-27ea89e88c1e",
+        "4642699b-00a9-5eea-a344-2d95668b9fa7",
+        "03872d33-1d6f-562e-8945-51d0121f5762",
+        "58d53330-8e6d-520c-a8b8-b3a619a8e625",
+        "dbef2979-dd02-56f4-9df8-6c454a77db01",
+        "ea1a246d-2f7f-5d55-a6ae-c4017523db7c",
+        "9253e969-8c62-5293-bbb7-5a00d56aa659",
+        "b7b0dc7e-b18a-5399-8a86-efdacf1cb44a",
+        "72464ce2-e097-59db-9fd4-61bc93739198",
+        "79766600-1b3a-5a46-a27e-35e72ea928d6",
+        "e0eff1a2-ff05-5a77-abac-11b5354301b0"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/create_sequence']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 6 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8382,
+          "reasoning": "Mean cosine similarity 0.838 over 3 synthetic questions. Synthetic questions: ['How can I reset a sequence to start at 100 in DuckDB?', 'What is the difference between setting a sequence value with and without the is_called argument in DuckDB?', 'How do I ensure that the next call to nextval returns exactly 100 for a specific sequence?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "2/2 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to restart a DuckDB sequence at 100 (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1631.5,
+        "retrieval": 722.3,
+        "grading": 776.4,
+        "generation": 1054.6,
+        "faithfulness": 1620.1
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6564,
+          "completion_tokens": 843
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 21,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-067",
+      "question": "ALTER TABLE can't rename a view in DuckDB, so do I have to drop and recreate the view?",
+      "generated_answer": "No, you do not necessarily have to drop and recreate the view.\n\n* As of DuckDB 2.0, you can rename a view using the `ALTER TABLE \u27e8view\u27e9 RENAME TO \u27e8new_name\u27e9` syntax for compatibility with PostgreSQL [2].\n* Alternatively, you can use the `ALTER VIEW \u27e8view\u27e9 RENAME TO \u27e8new_name\u27e9` statement [2][4].",
+      "retrieved_chunk_ids": [
+        "b4e34001-6763-5fd0-8eb3-8867c1f19056",
+        "453860d4-6499-5c21-b128-904b3400b5bf",
+        "c7dccabc-f35b-589a-ab2f-aa27a8180ff2",
+        "c27395e8-fd62-5442-8325-4e9200d13b59",
+        "c157aa84-b329-594e-9885-5310eb8a7b9f",
+        "46df0a9b-3fd9-5cb1-93f9-664cc43bbaad",
+        "41751e2e-8aea-57a0-8149-28d3241e61b7",
+        "a592f872-f75c-5674-84a0-a8cba2e0e66a",
+        "a59dd5c4-bb95-5077-81e5-a93d88af41ac",
+        "aeac750e-66c2-591b-857a-86aab9f084da",
+        "469ba486-388b-5f96-8095-bb100aee8b70",
+        "45ff5c77-e23d-510c-a3be-b3224aa35fa9",
+        "3d95bc98-b508-5049-8a5d-f081ed907602",
+        "b69e80a5-782b-5d18-9bfa-639a9e17e822",
+        "6e3a8104-ec76-54e4-aa3d-e0bf759417be"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.4667,
+          "reasoning": "7/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/alter_table']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 3 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9181,
+          "reasoning": "Mean cosine similarity 0.918 over 3 synthetic questions. Synthetic questions: ['Is it mandatory to drop and recreate a view in DuckDB when you want to change its name?', 'How can you rename an existing view in DuckDB to maintain compatibility with PostgreSQL syntax?', 'What are the available SQL commands for renaming a view in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "2/2 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "A yes or no answer to whether you have to drop and recreate the view (yes); An explanation of how to rename a view in DuckDB (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 864.7,
+        "retrieval": 1007.7,
+        "grading": 1134.5,
+        "generation": 1438.0,
+        "faithfulness": 1118.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6608,
+          "completion_tokens": 558
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 21,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-070",
+      "question": "DuckDB has no way to list its profiler metrics, so where do I find the metric names for tracked_metrics?",
+      "generated_answer": "You can list the metrics that can be collected by the profiler (e.g., using the `tracked_metrics` setting) by using the `duckdb_available_metrics()` function [1].\n\nAs of DuckDB 2.0, this function provides the following information for each metric [1][4]:\n*   **`metric_name`**: The name of the metric (e.g., `query.cpu_time`) [2].\n*   **`metric_type`**: The type of the metric's value (e.g., `double`, `uint64`, `string`, or `map`) [2].\n*   **`description`**: Human-readable text describing the metric [2].\n*   **`unit`**: The unit of the metric (e.g., `seconds` or `rows`), or empty for unitless metrics [2].",
+      "retrieved_chunk_ids": [
+        "52ed7fea-e6ea-5c39-879c-61e0d7f30af1",
+        "5bc0d10c-312c-5a09-9f65-4cfa8dcab20f",
+        "bd0afbb4-6609-5d92-b15d-5a1857188ee2",
+        "469ba486-388b-5f96-8095-bb100aee8b70",
+        "72b816e8-445a-5d25-9e10-4674f90743ce",
+        "fa7fb8f3-664d-52ad-94be-24c465874a31",
+        "520c4f8f-ee14-5f0e-a9d2-da9a72d6e62b",
+        "8e8902b2-b540-5556-bbfa-6ac28d32cb89",
+        "809c610f-5fe2-53f2-abb7-1845a9952d5a",
+        "9ef93daa-1d21-5ea8-90f1-0e19496a4e07",
+        "b763eca5-209d-554e-80de-be4c74d46193",
+        "03dbfff4-2b17-50ec-996c-c8aed7c2101b",
+        "ee498c1e-a753-5b85-8d2d-27b84d0eed44",
+        "03ef42df-6f03-5fe2-bf0a-68cc02116a83",
+        "2dc91397-5d06-5678-8786-9bd317f0609b"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8667,
+          "reasoning": "13/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/duckdb_table_functions']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 7 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8343,
+          "reasoning": "Mean cosine similarity 0.834 over 3 synthetic questions. Synthetic questions: ['How can I view a list of all metrics that are available to be collected by the DuckDB profiler?', 'What specific details does the duckdb_available_metrics function provide for each available metric in DuckDB 2.0?', 'Which function should be used to inspect the supported metrics and their associated metadata in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "Where to find the metric names for tracked_metrics (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 597.8,
+        "retrieval": 1022.8,
+        "grading": 1178.0,
+        "generation": 1271.1,
+        "faithfulness": 1352.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6038,
+          "completion_tokens": 725
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 26,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-073",
+      "question": "DuckDB raises an error when I cast a string with a time zone name like 'Europe/Berlin' to TIMESTAMP. How do I strip the name first?",
+      "generated_answer": "To handle strings containing time zone names when converting to a `TIMESTAMP` (without time zone), you can use the following approaches:\n\n*   **As of DuckDB 2.0:** You do not need to strip the name, as DuckDB ignores time zone names in strings passed to a `WITHOUT TIME ZONE` type [1].\n*   **In earlier versions:** If you are using a version prior to 2.0, names other than `UTC` would raise an error [1][4]. To resolve this, you must strip the time zone name from the string before casting it to a `TIMESTAMP`.\n*   **General conversion:** If you wish to convert a string with a time zone name into a `TIMESTAMPTZ` (with time zone) instead of a `TIMESTAMP`, you can cast the string directly to `TIMESTAMPTZ` if the `ICU` extension is loaded [2]. Alternatively, you can use the `timezone` function provided by the `ICU` extension to convert between time-zone-aware and naive timestamps [4][8].",
+      "retrieved_chunk_ids": [
+        "fa47b8a4-8a22-537d-a112-cab780c0e5c9",
+        "16318145-41ab-5476-b2e0-34b949d8ccc6",
+        "ed719d30-0615-5035-ae39-3a7021f7dafc",
+        "96f73974-df1e-5c0d-97c4-2c9f03c88a04",
+        "6379b9cb-4d45-5dc6-a33b-3975925d044e",
+        "0a41cfa7-d0f0-567b-b5a8-54f989b5a80e",
+        "32837bee-92a1-54ba-8b18-5c85f2e47e35",
+        "e3488129-9f9b-5073-bba1-1065b7dd8ada",
+        "56653a54-c846-5b29-97d1-c3e68d74546c",
+        "42afa08f-9cd7-57ae-b515-66b0c6e825a0",
+        "cc879446-8902-5dd5-ac59-f1794f3674ea",
+        "f41510e4-9025-5d28-b022-dee9139e3663",
+        "88aa8e5f-1ad1-562a-bef8-64490fe33b82",
+        "4a553cb6-56db-5b94-9f12-1442a691b277",
+        "bf1fb4c0-b785-526c-a416-80da81cefa15"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.6667,
+          "reasoning": "10/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/data_types/timestamp']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 5 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8859,
+          "reasoning": "Mean cosine similarity 0.886 over 3 synthetic questions. Synthetic questions: ['How does DuckDB handle string-to-timestamp conversion when the input string includes a time zone name?', 'What steps are required to convert a string containing a time zone name to a TIMESTAMP in DuckDB versions earlier than 2.0?', 'How can you convert a string with a time zone name into a TIMESTAMPTZ type using DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "2/2 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 0.0,
+          "reasoning": "How to strip the time zone name from a string before casting to TIMESTAMP in DuckDB (no)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1046.0,
+        "retrieval": 3361.8,
+        "grading": 3111.7,
+        "generation": 1525.5,
+        "faithfulness": 1968.2
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 6,
+          "prompt_tokens": 9504,
+          "completion_tokens": 964
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 108,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-076",
+      "question": "DuckDB needs separate INSTALL and LOAD statements, so can I write a macro that does both?",
+      "generated_answer": "I don't have sufficient information to answer this question. The provided context explains that `INSTALL AND LOAD` can perform both actions in a single step [2][12], and that extensions can be autoloaded when a query uses a feature of a known core extension [6], but it does not contain information regarding whether you can write a macro to perform these operations.",
+      "retrieved_chunk_ids": [
+        "72eb9424-de19-55a0-bcdc-34e7d528581a",
+        "5561173a-3fe0-526e-8ca5-971dbedf842b",
+        "f80fbaf4-0930-5805-a0a2-eeb8f4d8f6d6",
+        "67941538-81e6-5dad-8ce0-78afa408f0dd",
+        "de798435-a8b4-5c52-869a-3040367b3d51",
+        "136b599c-ebf6-5cfc-bfd6-b20c7a2dcf3a",
+        "58e42ff0-ea45-57e4-a34f-4782bb7546d3",
+        "3cb72e27-64b7-5a9e-a099-76b40114db3d",
+        "6e7ac87c-9dc2-520c-b4b0-386c2485e5db",
+        "f665c50f-1ecf-5a32-b458-b6ed9194a87b",
+        "fb86f05f-e324-5b37-85a9-3e42d64744ff",
+        "6363c917-c9a8-508e-9186-990f598ac82f",
+        "2a6bdeac-c389-5fce-bcc1-3304c973f16e",
+        "b81fa720-56c9-5d7e-9774-170fb733bf4f",
+        "68e94e2e-762d-526d-9f91-894787823cc6"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.4,
+          "reasoning": "6/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/load_and_install']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 1/1 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 4 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.7924,
+          "reasoning": "Mean cosine similarity 0.792 over 3 synthetic questions. Synthetic questions: ['Is it possible to define a custom macro that combines the installation and loading of an extension?', 'Can a macro be created to automate the installation and loading process for database extensions?', 'Does the current documentation support the use of macros for managing the installation and loading of extensions?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 0.0,
+          "reasoning": "Can I write a macro that does both INSTALL and LOAD in DuckDB? (no)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 497.9,
+        "decompose": 731.3,
+        "retrieval": 1694.7,
+        "grading": 1147.6,
+        "generation": 991.8,
+        "faithfulness": 1530.6
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 5949,
+          "completion_tokens": 539
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 55,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-079",
+      "question": "How do I add an audit trigger to a DuckDB table and then confirm it is registered?",
+      "generated_answer": "To add an audit trigger to a DuckDB table and confirm its registration, follow these steps:\n\n*   **Create the trigger:** Use the `CREATE TRIGGER` statement. As of DuckDB 2.0, you can define triggers that run automatically in response to `INSERT`, `UPDATE`, or `DELETE` events [1]. For example, to record modifications in an audit table, you can use a statement-level `AFTER` trigger [1]:\n    ```sql\n    CREATE TRIGGER trg_audit\n    AFTER INSERT ON target\n    FOR EACH STATEMENT\n    INSERT INTO audit ...;\n    ```\n*   **Confirm registration:** Use the `duckdb_triggers()` function, which was introduced in DuckDB 2.0, to list triggers defined in the catalog [4][9]. You can query it as follows [2][4]:\n    ```sql\n    SELECT trigger_name, table_name, action_timing, event_manipulation, for_each\n    FROM duckdb_triggers();\n    ```\n\n**Limitations as of DuckDB 2.0:**\n*   `BEFORE ... FOR EACH ROW` triggers are not supported [3].\n*   `UPDATE ... FOR EACH ROW` triggers are not supported [3].\n*   `RETURNING` is not supported on tables with `FOR EACH ROW` triggers [3].",
+      "retrieved_chunk_ids": [
+        "d7495980-30ec-55e3-9638-7d79b1c4567a",
+        "98e5cb11-8f03-5fea-9190-7c44c04cffa5",
+        "202024c4-35db-5d33-854a-2b5acb0a0c83",
+        "cf2fb9b8-d0b8-555f-b86f-5a2dc832ad6d",
+        "d216f207-cf72-5916-8db7-bc512442f404",
+        "005fa4cc-2052-5c0c-8fd0-69d72bc341b2",
+        "f79a7384-f6ef-560a-beaf-62002576ac3a",
+        "6efb2727-3734-5220-87e5-7e1e29fdbf77",
+        "fdab8429-d8ba-5e20-bf5a-e64eda4fed4d",
+        "99e8b838-4448-527e-a2f8-7b444042ca3c",
+        "d1841288-58b9-5fce-a1e6-38017d15b590",
+        "ca911d78-ba74-567e-8d25-cd92177b538f",
+        "f95d6db9-b78a-5d67-a684-bc166f74b9df",
+        "f6367114-b55b-5b3f-8193-963b9c4bea3b",
+        "d7028768-3cd3-5a57-a040-90f097152c07"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.7333,
+          "reasoning": "11/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/duckdb_table_functions', 'sql/statements/create_trigger']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 10 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8301,
+          "reasoning": "Mean cosine similarity 0.830 over 3 synthetic questions. Synthetic questions: ['How can I define and register a trigger for a table in DuckDB to track data modifications?', 'What SQL command is used to verify that a trigger has been successfully registered in the DuckDB catalog?', 'What are the current functional limitations regarding trigger support in DuckDB 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to add an audit trigger to a DuckDB table (yes); How to confirm the trigger is registered (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 588.1,
+        "retrieval": 705.5,
+        "grading": 920.2,
+        "generation": 1487.2,
+        "faithfulness": 1645.5
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6637,
+          "completion_tokens": 935
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 20,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-082",
+      "question": "What type is the is_generated column in duckdb_columns() compared with information_schema.columns in DuckDB?",
+      "generated_answer": "As of DuckDB 2.0:\n\n*   In `duckdb_columns()`, the `is_generated` column is of type `BOOLEAN` [6].\n*   In `information_schema.columns`, the `is_generated` column is of type `VARCHAR` [1][3].",
+      "retrieved_chunk_ids": [
+        "67ae456b-2160-56ff-bf20-91bd11ca1195",
+        "8e3b058c-a3df-58c5-8398-34b83d716fae",
+        "664c4ea4-ebaa-5328-af59-f65cce2d5918",
+        "f48926e0-b08b-53fd-86ad-c1bd9163b3c6",
+        "d8262bd5-b9bf-5776-ba7c-b988e959999d",
+        "9aa8519e-f225-5e13-802d-9af540a050bc",
+        "8c3f400b-e5e2-5dcc-97fc-67057c8e36e7",
+        "d7028768-3cd3-5a57-a040-90f097152c07",
+        "fda66d13-9e05-5d34-b742-8c12a4e5a445",
+        "2dc91397-5d06-5678-8786-9bd317f0609b",
+        "75f51878-7cb0-5e6e-b6de-78c2459c0098",
+        "7c7a2316-c3c7-5006-8053-5d1211d2a326",
+        "03dbfff4-2b17-50ec-996c-c8aed7c2101b",
+        "bd0afbb4-6609-5d92-b15d-5a1857188ee2",
+        "4b5d3c35-463a-519f-8272-d03f3f527541"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.9333,
+          "reasoning": "14/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/duckdb_table_functions', 'sql/meta/information_schema']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9391,
+          "reasoning": "Mean cosine similarity 0.939 over 3 synthetic questions. Synthetic questions: ['What is the data type of the is_generated column in duckdb_columns() as of DuckDB 2.0?', 'How does the data type of the is_generated column differ between duckdb_columns() and information_schema.columns in DuckDB 2.0?', 'Which data type is used for the is_generated column within the information_schema.columns view in DuckDB 2.0?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.75,
+          "reasoning": "3/4 reference facts present, 1 missing, 0 contradicted. Missing: [\"In information_schema.columns the values are 'ALWAYS' or 'NEVER'\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "The type of the is_generated column in duckdb_columns() (yes); The type of the is_generated column in information_schema.columns (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 778.2,
+        "decompose": 1075.0,
+        "retrieval": 1760.1,
+        "grading": 1139.9,
+        "generation": 534.4,
+        "faithfulness": 1276.9
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 6108,
+          "completion_tokens": 495
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 74,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-085",
+      "question": "With enable_legacy_parser = true in DuckDB 2.0, what does SELECT 'abcdef' ~ 'bcd'; return, and what does it return by default?",
+      "generated_answer": "As of DuckDB 2.0, the behavior for `SELECT 'abcdef' ~ 'bcd';` is as follows:\n\n*   **With `enable_legacy_parser = true`**: The expression returns `true` because the legacy parser performs full regular expression matches [1].\n*   **By default**: The expression returns `true` because the default PEG parser performs partial matching, and 'bcd' is a partial match for 'abcdef' [1][14][15].",
+      "retrieved_chunk_ids": [
+        "20ba9983-5cdc-513b-90f2-405bb68a8580",
+        "350623f9-bc33-56ed-85f7-675d0292636c",
+        "3bda5b1e-85c4-5fb9-ae9a-6033dc764753",
+        "aa420a97-6b85-58cd-af1f-27b405e85047",
+        "d20e3f44-0ca7-5693-8d4f-af4a1b858bf4",
+        "173cabb5-b008-5629-b317-fde808c2858e",
+        "e30add1b-5656-52e4-9cd6-947ca044a8cf",
+        "ad773cbd-951a-5f32-9fd8-e464be8caf2f",
+        "3a53872e-d3c0-5c3c-a1b4-9955ca2bb835",
+        "73790ddb-a4d7-5973-b88f-aba1f9b34412",
+        "93127322-5bfa-5c99-917e-e98ed0e37fb0",
+        "89fa3f22-4c1a-582e-bd57-74dc83dfdbff",
+        "ec1b4dfc-7b1b-5488-aaeb-afad752c8c3f",
+        "1b4cbee7-0514-5d05-8952-e000dea131b8",
+        "8c2e0091-cb60-542a-a516-39d0880c8e5b"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8,
+          "reasoning": "12/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/functions/pattern_matching', 'sql/peg_parser']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 3 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.9164,
+          "reasoning": "Mean cosine similarity 0.916 over 3 synthetic questions. Synthetic questions: [\"How does the behavior of the regular expression match 'abcdef' ~ 'bcd' change when enable_legacy_parser is set to true in DuckDB 2.0?\", 'What is the default behavior for partial regular expression matching in DuckDB 2.0?', \"Why does the expression 'abcdef' ~ 'bcd' return true under both default and legacy parser settings in DuckDB 2.0?\"]",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.5,
+          "reasoning": "3/4 reference facts present, 0 missing, 1 contradicted. Contradicted: ['With enable_legacy_parser = true, the result is false.']",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "What SELECT 'abcdef' ~ 'bcd' returns with enable_legacy_parser = true (yes); What SELECT 'abcdef' ~ 'bcd' returns by default (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 993.8,
+        "retrieval": 1027.3,
+        "grading": 1065.9,
+        "generation": 1606.9,
+        "faithfulness": 1546.2
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 6143,
+          "completion_tokens": 573
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 31,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-088",
+      "question": "How do I build a VARIANT object from key/value rows, and how does DuckDB 2.0 store VARIANT columns in its database file?",
+      "generated_answer": "To build a `VARIANT` object from key/value rows and understand how DuckDB 2.0 handles `VARIANT` storage:\n\n*   **Building a `VARIANT` object:** You can use the `variant_group_object(key, value)` aggregate function, which was added in DuckDB 2.0 [1][3]. This function returns a `VARIANT` object containing all key/value pairs in the group, where the key must be a `VARCHAR` and the value must be a `VARIANT` [3]. Note that a `NULL` or duplicate key will raise an error [3].\n*   **Storage in DuckDB 2.0:** As of DuckDB 2.0, the database automatically detects the common structure of `VARIANT` values and \"shreds\" them [2]. This process stores fields that share a type as separate, typed columns, which improves compression and scanning efficiency [2].",
+      "retrieved_chunk_ids": [
+        "9f0046af-c7bb-58c8-9013-e12e683835d4",
+        "9aaa1138-542b-5bfc-a38e-2a1c2ca716d2",
+        "aa8b3635-d940-5afc-85ed-0b7598cc2b2b",
+        "926ffcf8-eaaf-5e70-b7dc-61d34a33cd3c",
+        "e4c3a275-4131-5e91-89c6-0611d4aef6db",
+        "f09c667e-ace6-5131-b24c-5288c04931cb",
+        "5c81954f-61e1-5f35-8b0c-8fa130aba43a",
+        "9da7873d-db82-5922-88e3-f16f0117a4e7",
+        "8df9ca02-ced0-5e3c-87ca-e23a9f00cb97",
+        "e02500aa-3646-5634-9f03-5ef009a72a41",
+        "d0b23a56-8837-5c9c-b756-97492653aa2a",
+        "91d2045b-afa9-5f9d-b92f-90a9af241267",
+        "8b49d06b-4366-53b1-a34a-28b1b3bf5226",
+        "cfc92e64-af0a-52b2-9335-4d72380e86a4",
+        "b719fe08-65ab-5673-8fc3-30e82a30b040"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.9333,
+          "reasoning": "14/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/data_types/variant', 'sql/functions/variant']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 8 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8228,
+          "reasoning": "Mean cosine similarity 0.823 over 3 synthetic questions. Synthetic questions: ['How can I construct a VARIANT object from a set of key-value pairs in DuckDB 2.0?', 'What mechanism does DuckDB 2.0 use to optimize the storage and compression of VARIANT data types?', 'What are the specific requirements and potential error conditions when using the variant_group_object function in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to build a VARIANT object from key/value rows (yes); How DuckDB 2.0 stores VARIANT columns in its database file (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 1018.5,
+        "decompose": 827.7,
+        "retrieval": 1682.8,
+        "grading": 928.9,
+        "generation": 1325.8,
+        "faithfulness": 1604.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 6827,
+          "completion_tokens": 934
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 2,
+          "prompt_tokens": 31,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-091",
+      "question": "How do I add 1 to every element of a list with list_transform in DuckDB 2.0?",
+      "generated_answer": "To add 1 to every element of a list using `list_transform` in DuckDB 2.0, you can use the following syntax:\n\n```sql\nSELECT list_transform([1, 2, 3], lambda x: x + 1);\n```\n\nThis will return `[2, 3, 4]` [5][7].",
+      "retrieved_chunk_ids": [
+        "6e223375-4e23-5af9-812d-0f3fb61a3adb",
+        "ef2dfc0c-ee67-550c-b5d2-9a17d843bb9c",
+        "940f64b1-1651-5a4d-8632-457fcc003a43",
+        "a6beebe4-bd2f-511f-93f0-205b12f2b859",
+        "f9b9c23d-474f-566a-b2ee-80c554c9e07c",
+        "231437f9-3fc6-5225-981d-20b75a13acc6",
+        "0029ca61-3781-5fa1-a8a7-a093209b8f09",
+        "95a86b71-fc75-57af-8dbb-ce23c41a8753",
+        "fc58ad8e-a1c4-5337-ad58-5436f7af38cd",
+        "cbc1c4dd-6762-5938-99f0-731ecb0a1cb5",
+        "542d5b25-1ac4-5e6e-8475-a684dfb8df1a",
+        "d2174a8b-156f-554a-843e-80baea5d0e52",
+        "ed05e712-11c4-5ea7-acbe-3faa090cec09",
+        "190559d8-ac85-5f15-b946-e0eab2289d06",
+        "8bc5d744-1ccb-5b46-aa43-d4c7fa9261a0"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 1.0,
+          "reasoning": "15/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/functions/lambda', 'sql/functions/list']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 2 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8691,
+          "reasoning": "Mean cosine similarity 0.869 over 3 synthetic questions. Synthetic questions: ['How can you increment every value in a list by one using DuckDB 2.0?', 'What is the syntax for the list_transform function in DuckDB when applying a lambda expression?', 'How do you transform a list of integers into a list of incremented values in a DuckDB SQL query?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.6667,
+          "reasoning": "2/3 reference facts present, 1 missing, 0 contradicted. Missing: ['DuckDB 2.0 disables the single arrow x -> x + 1 by default']",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to add 1 to every element of a list (yes); Use the list_transform function (yes); Use DuckDB 2.0 syntax (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 938.8,
+        "retrieval": 710.0,
+        "grading": 1077.8,
+        "generation": 1174.4,
+        "faithfulness": 1214.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 7582,
+          "completion_tokens": 391
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 19,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-094",
+      "question": "How do I see the custom extension repositories I created, and will UPDATE EXTENSIONS update extensions installed from them?",
+      "generated_answer": "To see the custom extension repositories known to your DuckDB instance, you can use the `duckdb_extension_repositories()` function [15].\n\nRegarding `UPDATE EXTENSIONS`:\n*   It does **not** update extensions installed from custom extension repositories [1].\n*   Running `UPDATE EXTENSIONS` will skip extensions from custom repositories, and attempting to name one in the list of extensions to update will result in an error [1].\n*   To upgrade an extension installed from a custom repository, you must run: `FORCE INSTALL <extension_name> FROM <repository_name>;` [1][7].",
+      "retrieved_chunk_ids": [
+        "866530b7-8dee-5157-87b1-c46dc846727a",
+        "b81fa720-56c9-5d7e-9774-170fb733bf4f",
+        "4578a196-1ffd-56e3-8263-cd2319f84e5f",
+        "7a3c9034-332f-5941-8ad4-6d47ef97e101",
+        "87722715-16a8-59c6-aeb5-1d8092185077",
+        "14ceb0c6-90e2-55be-8475-df511472efeb",
+        "e6e53d19-8311-5576-834d-19353d9b99a3",
+        "6a8f596d-dbaf-5d7e-9ab4-9439c998200e",
+        "6363c917-c9a8-508e-9186-990f598ac82f",
+        "602e38e9-7694-5b8e-b95b-fab77b441d6b",
+        "b10603a5-52bc-52bd-9beb-fca37aac9443",
+        "c5695825-fe2e-5fb4-8c93-f822dca1e0f6",
+        "acd842c9-64d1-5d98-a52d-9bc0e976ffae",
+        "421f12d0-108e-5610-9c9c-57ceff59a75b",
+        "cde5d437-659a-52bc-85ab-ded43534c3d0"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.8667,
+          "reasoning": "13/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/duckdb_table_functions', 'sql/statements/update_extensions']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 5 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8075,
+          "reasoning": "Mean cosine similarity 0.808 over 3 synthetic questions. Synthetic questions: ['How can I view a list of all custom extension repositories currently recognized by my DuckDB instance?', 'What happens when you attempt to use the UPDATE EXTENSIONS command on extensions installed from custom repositories?', 'What is the required syntax to manually upgrade an extension that was originally installed from a custom repository in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to see custom extension repositories created (yes); Will UPDATE EXTENSIONS update extensions installed from custom repositories (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 920.0,
+        "decompose": 1589.4,
+        "retrieval": 2490.1,
+        "grading": 1807.0,
+        "generation": 1196.2,
+        "faithfulness": 1570.5
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 6,
+          "prompt_tokens": 6942,
+          "completion_tokens": 774
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 78,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-097",
+      "question": "How do I query a DuckDB database file stored on S3, and how should I tune it for speed in DuckDB 2.0?",
+      "generated_answer": "To query a DuckDB database file stored on S3 as of 2.0, you must first configure the necessary authentication and then use the `ATTACH` statement [13]:\n\n```sql\nATTACH 's3://\u27e8your-bucket\u27e9/\u27e8path-to-db\u27e9.duckdb' AS \u27e8database_name\u27e9;\n```\n\nOnce attached, you can query the database using standard SQL [6][7][13].\n\n### Tuning for Speed\nTo optimize performance when working with remote files in DuckDB 2.0, consider the following:\n\n*   **Connection Management:** Reuse the same database connection whenever possible. Frequently disconnecting and reconnecting incurs overhead and causes the loss of in-memory caches [12].\n*   **Asynchronous I/O:** DuckDB uses asynchronous I/O for database files read over S3 or HTTPS [1]. If the default settings do not saturate your network bandwidth, you can tune the `async_threads` and `read_ahead_depth` settings [9].\n*   **Synchronous I/O (for specific formats):** For formats still using synchronous I/O (such as JSON or compressed CSV), if a query makes many small network requests, you can improve parallelism by increasing the `threads` setting to 2\u20135 times the number of CPU cores [2].\n*   **Parallelism:** DuckDB parallelizes workloads based on row groups. For a query to run on *k* threads, it must scan at least *k* \u00d7 122,880 rows [5].\n*   **Data Access:** Apply filters to remote files to reduce the amount of data scanned, and consider sorting or partitioning data by columns frequently used in filters to increase I/O efficiency [3].\n*   **Storage Considerations:** When working with large files on block-based storage, the underlying file system significantly impacts performance; on Linux, XFS is recommended [14].",
+      "retrieved_chunk_ids": [
+        "9ec0b6f3-c043-55ea-9325-37121acedaf8",
+        "c3bf148a-286d-5057-8287-5f1e31204723",
+        "8fe3e8cc-78dc-590a-a89c-fde6a5c0130a",
+        "7ed005d5-11bd-55c0-bac3-c2dd85798a41",
+        "51d68a2f-c9d4-5c1f-a8ac-10d0f3ba5875",
+        "9e7c4396-1510-531b-908b-a837174d1028",
+        "0bc14c84-122a-5c84-b013-bbdad13451b4",
+        "ee517f6b-ad8e-59a2-a1a8-597552aa329c",
+        "44bc21c5-ce1c-5bcf-8776-f8990b484ac6",
+        "06c1156d-5022-5123-b1ef-26c42ba71e6e",
+        "77e50f7a-34f1-5147-a354-0e96c0c97089",
+        "04c8cacf-a511-5206-ac66-29abe91a27fb",
+        "03de3a54-f3b7-5128-b99d-132c53d7fd4b",
+        "14b97cdc-e498-51b3-a28f-c62abaf97d25",
+        "45ebacd0-3244-5f24-9d71-c95eae76ab7e"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.6667,
+          "reasoning": "10/15 retrieved chunks came from relevant documents (relevant doc IDs: ['guides/network_cloud_storage/duckdb_over_https_or_s3', 'guides/performance/how_to_tune_workloads']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 10 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8487,
+          "reasoning": "Mean cosine similarity 0.849 over 3 synthetic questions. Synthetic questions: ['How can I access and query a DuckDB database file that is hosted on an S3 bucket?', 'What strategies can be used to optimize the performance of DuckDB when querying files stored remotely on S3?', 'How does DuckDB manage parallelism and data access efficiency when processing large datasets from remote storage?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "4/4 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to query a DuckDB database file stored on S3 (yes); How to tune it for speed in DuckDB 2.0 (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 996.2,
+        "decompose": 934.0,
+        "retrieval": 3384.2000000000007,
+        "grading": 3946.6,
+        "generation": 1944.9,
+        "faithfulness": 2274.2
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 7,
+          "prompt_tokens": 9202,
+          "completion_tokens": 1606
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 4,
+          "prompt_tokens": 106,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-100",
+      "question": "How do I turn month columns into rows in DuckDB, and then pivot them back into columns?",
+      "generated_answer": "To turn month columns into rows and then pivot them back into columns in DuckDB, you can use the `UNPIVOT` and `PIVOT` statements:\n\n### Turning Columns into Rows (`UNPIVOT`)\nYou can use either the simplified or SQL standard `UNPIVOT` syntax to stack columns into name/value pairs [7][14].\n*   **Simplified Syntax:** Use the `ON` clause to specify the columns to unpivot and the `INTO` clause to define the name and value columns [14].\n    ```sql\n    UNPIVOT monthly_sales\n    ON jan, feb, mar, apr, may, jun\n    INTO\n        NAME month\n        VALUE sales;\n    ```\n*   **Dynamic Unpivoting:** You can use the `COLUMNS` expression to automatically detect columns to unpivot, which allows the query to work even if new month columns are added [10][12].\n*   **Alternative Keyword:** You may use `PIVOT_LONGER` in place of `UNPIVOT` [7].\n\n### Turning Rows into Columns (`PIVOT`)\nYou can use the `PIVOT` statement to pivot data from rows back into columns [2].\n*   **Syntax:** DuckDB supports both SQL standard `PIVOT` syntax and a simplified syntax that automatically detects columns [2].\n*   **Aggregation:** Use the `USING` clause to specify an aggregate function (e.g., `sum` or `first`) to operate on the data [2][13][15].\n*   **Alternative Keyword:** You may use `PIVOT_WIDER` in place of `PIVOT` [2].\n\n**Note:** While `FILTER` clauses are supported in standard SQL aggregate functions, they are currently ignored if used within the `PIVOT` statement's `USING` clause [15].",
+      "retrieved_chunk_ids": [
+        "3fee463c-99d9-516b-878a-7d54ff53d559",
+        "0246bf78-2b2f-5646-a36e-4c5deb9ca26c",
+        "0862180c-3d33-565e-a8ac-dbcd4601f70f",
+        "1fc7997c-d327-5694-abe5-3f6044ed6b26",
+        "d814c8fd-6d40-5443-8c66-3c177977f7b6",
+        "1e2fe46c-e237-540f-aafa-b1a6f5414596",
+        "df3af3a7-4bf1-5523-beab-b9e725ca429c",
+        "22dda466-94db-508e-806f-175a5c2f75d8",
+        "0ec99b9a-7126-55a5-83df-1da0a797ddbc",
+        "6f54a361-158b-54c3-b205-11d6fec60bfe",
+        "571732bc-2797-5648-8730-40ed9db4ecdc",
+        "5ba7cbbc-8f94-545f-9c38-0f3aca9795a8",
+        "bff18519-67a6-5488-8779-004765aa2742",
+        "c8cfeea9-bc2b-5aa5-8b9d-cde9f8a0234e",
+        "e0b32b30-340d-548b-8cca-6f17f325a1bd"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.9333,
+          "reasoning": "14/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/statements/pivot', 'sql/statements/unpivot']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 10 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8914,
+          "reasoning": "Mean cosine similarity 0.891 over 3 synthetic questions. Synthetic questions: ['How can you transform wide-format data with multiple month columns into a long-format structure in DuckDB?', 'What is the syntax for pivoting data from rows back into columns using DuckDB?', 'How can you utilize dynamic unpivoting in DuckDB to handle tables where new month columns might be added over time?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "3/3 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to turn month columns into rows in DuckDB (yes); How to pivot those rows back into columns in DuckDB (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 720.4,
+        "decompose": 687.7,
+        "retrieval": 1625.1,
+        "grading": 1044.1,
+        "generation": 1532.9,
+        "faithfulness": 2009.8
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 7444,
+          "completion_tokens": 1228
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 2,
+          "prompt_tokens": 23,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-103",
+      "question": "How do I add a comment to a DuckDB column and read it back?",
+      "generated_answer": "To add a comment to a column, use the `COMMENT ON` statement:\n\n```sql\nCOMMENT ON COLUMN table_name.column_name IS 'your comment';\n```\n\nTo read the comment back, query the `comment` column from the `duckdb_columns()` metadata function:\n\n```sql\nSELECT comment FROM duckdb_columns();\n```\n\nNote that while the documentation for `duckdb_columns` indicates that the `comment` column stores comments created by the `COMMENT ON` statement [3], the `COMMENT ON` statement itself currently has a limitation where it is not possible to comment on schemas or databases [2].",
+      "retrieved_chunk_ids": [
+        "a1c8a08c-9161-576a-ba26-bdaf8b2f135b",
+        "f91f327c-4c13-5a36-ba47-3ef87afe9a0f",
+        "7e5f3e02-86fc-505c-8c7d-16db9c10751d",
+        "da7d8a4b-b99d-5d69-94ae-10ebaf0783c5",
+        "99e8b838-4448-527e-a2f8-7b444042ca3c",
+        "f73ee3d8-17c9-58e9-9f7c-73f133ee8a57",
+        "aaca5f30-a2c6-5a56-8c4b-43f2e030b60e",
+        "a033036f-4222-5923-93d0-b8e058e99b3c",
+        "84a5ba79-3343-5096-93bb-d790455ca18b",
+        "81e636ba-e12b-56cd-8cb3-26f6e414adf8",
+        "39849f14-2159-5bdd-9adf-81ad35cb6f7c",
+        "c7dccabc-f35b-589a-ab2f-aa27a8180ff2",
+        "72453f5c-5b07-5ab8-bf9c-e02444160c49",
+        "0affcf68-55ad-5ef6-9122-49fccffd93c5",
+        "90d46d1f-b833-5fe8-9ccf-c3b2a9794eb6"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.9333,
+          "reasoning": "14/15 retrieved chunks came from relevant documents (relevant doc IDs: ['sql/meta/duckdb_table_functions', 'sql/statements/comment_on']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 4 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8853,
+          "reasoning": "Mean cosine similarity 0.885 over 3 synthetic questions. Synthetic questions: ['How do you add a comment to a specific column in DuckDB?', 'Which query can be used to retrieve comments assigned to columns in DuckDB?', 'What are the current limitations regarding the use of the COMMENT ON statement in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "2/2 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to add a comment to a DuckDB column (yes); How to read the comment back (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 983.1,
+        "retrieval": 3143.7,
+        "grading": 3056.2000000000003,
+        "generation": 968.0,
+        "faithfulness": 1221.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 6,
+          "prompt_tokens": 8803,
+          "completion_tokens": 799
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 71,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-106",
+      "question": "How do I read a CSV file into DuckDB and write a query result back to a CSV file with a header?",
+      "generated_answer": "To read a CSV file into DuckDB and write a query result to a CSV file with a header, you can use the following methods:\n\n### Reading a CSV File\n*   **Using `read_csv`:** Use the `read_csv` function in the `FROM` clause [14].\n    ```sql\n    SELECT * FROM read_csv('input.csv');\n    ```\n*   **Using inferred format:** You can omit the function name and let DuckDB infer it from the file extension [1].\n    ```sql\n    SELECT * FROM 'input.csv';\n    ```\n\n### Writing a Query Result to a CSV with a Header\n*   **Using `COPY ... TO`:** Use the `COPY` statement with the `HEADER` option [2][10].\n    ```sql\n    COPY (SELECT * FROM tbl) TO 'output.csv' (FORMAT csv, HEADER);\n    ```\n*   **Specifying delimiters:** You can also include custom delimiters if needed [10][11].\n    ```sql\n    COPY (SELECT * FROM tbl) TO 'output.csv' (FORMAT csv, HEADER, DELIMITER ',');\n    ```\n*   **Exporting to stdout:** You can pipe query results to `stdout` in CSV format with a header [2][4].\n    ```sql\n    COPY (SELECT * FROM tbl) TO '/dev/stdout' WITH (FORMAT csv, HEADER);\n    ```",
+      "retrieved_chunk_ids": [
+        "03a4b8b5-1844-5aff-8329-2152e8fdad57",
+        "19bd7141-3d4b-5dd7-bc63-9857146b0f50",
+        "7ed005d5-11bd-55c0-bac3-c2dd85798a41",
+        "438f5562-86d2-5123-b8ab-c2134e4b2376",
+        "d08d408a-740f-5a3b-817f-0aa48be20822",
+        "d1ac130b-8d80-5fe6-bad5-54467e1acf7d",
+        "49c5a355-b9c0-531c-82a5-d2e49b5571ef",
+        "0ae5199d-e208-5c0c-9ced-cf5150d10633",
+        "3ca9ebe4-a456-582a-ada3-ddf29d790183",
+        "b944a1f0-e0fa-50cc-a6df-ae10e87adeff",
+        "7876b11d-9eb3-5dd7-ae15-c2c3396067c0",
+        "055bf596-121e-55bf-a3a7-2cd660833cd1",
+        "c11f5acd-cf5a-5993-a41d-d063ddeaaa4e",
+        "4829e4b0-33dc-559e-8882-8cca4ebd5f17",
+        "40014fc0-e8e8-51e4-bf31-d93abf74bcf3"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.2667,
+          "reasoning": "4/15 retrieved chunks came from relevant documents (relevant doc IDs: ['guides/file_formats/csv_export', 'guides/file_formats/csv_import']).",
+          "applicable": true
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "Retrieved chunks from 2/2 relevant documents. All relevant documents recalled.",
+          "applicable": true
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 5 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.8427,
+          "reasoning": "Mean cosine similarity 0.843 over 3 synthetic questions. Synthetic questions: ['How can I import data from a CSV file into a DuckDB table using SQL?', 'What is the syntax for exporting the results of a DuckDB query to a CSV file while including a header row?', 'How do I use the COPY command to save query results to a CSV file with specific formatting options in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "5/5 reference facts present, 0 missing, 0 contradicted.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 1.0,
+          "reasoning": "How to read a CSV file into DuckDB (yes); How to write a query result back to a CSV file with a header (yes)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 573.2,
+        "retrieval": 760.2,
+        "grading": 1091.0,
+        "generation": 1554.3,
+        "faithfulness": 1572.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 4,
+          "prompt_tokens": 7138,
+          "completion_tokens": 811
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 1,
+          "prompt_tokens": 23,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-109",
+      "question": "How do I create a materialized view in DuckDB that refreshes automatically when its base table changes?",
+      "generated_answer": "I don't have sufficient information to answer this question. \n\nWhile the provided context explains that views are not physically materialized and are instead run every time they are referenced [9], it does not contain information regarding the creation of materialized views or mechanisms for automatic refreshes based on base table changes. \n\nRegarding triggers, as of DuckDB 2.0, the `CREATE TRIGGER` statement can register SQL statements to run automatically in response to `INSERT`, `UPDATE`, or `DELETE` events on a table [5], but the provided text does not describe using this feature to refresh materialized views.",
+      "retrieved_chunk_ids": [
+        "616953d6-9d16-55e1-9731-3ce59776fa11",
+        "45ff5c77-e23d-510c-a3be-b3224aa35fa9",
+        "453860d4-6499-5c21-b128-904b3400b5bf",
+        "3d95bc98-b508-5049-8a5d-f081ed907602",
+        "d7495980-30ec-55e3-9638-7d79b1c4567a",
+        "c47814f8-3a81-510c-8c3b-c44af51cf32c",
+        "734f62ab-8960-5cee-986c-ec562aee4f1f",
+        "709e6301-73ae-5155-b0a7-94031c8f160f",
+        "ad61b9c8-6ea4-523f-9b3e-43edec0841f1",
+        "220caf0f-84c3-592e-a3c2-7beafd7252a6",
+        "698cbbe4-c186-54fa-ac3a-ddd60edc6714",
+        "469ba486-388b-5f96-8095-bb100aee8b70",
+        "6e3a8104-ec76-54e4-aa3d-e0bf759417be",
+        "000f6af2-9cac-55aa-b567-9e2618ab0241",
+        "8a3f2c5c-3e96-56d6-9252-abf8f3cfb231"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0,
+          "reasoning": "No relevant documents specified; precision is undefined.",
+          "applicable": false
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "No relevant documents specified; recall is vacuously 1.0.",
+          "applicable": false
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Score 1.00 over 5 claims. All claims supported.",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.906,
+          "reasoning": "Mean cosine similarity 0.906 over 3 synthetic questions. Synthetic questions: ['How are materialized views automatically refreshed when base tables are updated in DuckDB?', 'What is the process for creating materialized views within a DuckDB database environment?', 'Can triggers be utilized to automate the refreshing of materialized views in DuckDB?']",
+          "applicable": true
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 0.0,
+          "reasoning": "Out-of-scope row: the pipeline answered instead of refusing.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 0.0,
+          "reasoning": "How to create a materialized view in DuckDB (no); How to make the materialized view refresh automatically when its base table changes (no)",
+          "applicable": true
+        }
+      ],
+      "stage_ms": {
+        "routing": 822.1,
+        "retrieval": 3387.8999999999996,
+        "grading": 3073.7,
+        "generation": 1312.7,
+        "faithfulness": 1515.2
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 6,
+          "prompt_tokens": 8207,
+          "completion_tokens": 804
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 82,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-112",
+      "question": "How do I set up a foreign data wrapper in DuckDB to query an Oracle database?",
+      "generated_answer": "This question appears to be outside the scope of the knowledge base. Please ask a question related to the available documentation.",
+      "retrieved_chunk_ids": [],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0,
+          "reasoning": "No relevant documents specified; precision is undefined.",
+          "applicable": false
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "No relevant documents specified; recall is vacuously 1.0.",
+          "applicable": false
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Answer is the refusal sentence; no claims to verify.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.0,
+          "reasoning": "The pipeline refused. Relevance is undefined for a refusal \u2014 reverse-questioning the refusal sentence measures nothing.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "Out-of-scope row: the pipeline refused, which is correct.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 0.0,
+          "reasoning": "A refusal gives nothing to measure.",
+          "applicable": false
+        }
+      ],
+      "stage_ms": {
+        "routing": 831.5
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 1,
+          "prompt_tokens": 497,
+          "completion_tokens": 53
+        }
+      }
+    },
+    {
+      "sample_id": "dt-115",
+      "question": "How do I time-travel query a DuckDB table as it was yesterday?",
+      "generated_answer": "I don't have sufficient information to answer this question. The provided context does not contain information regarding time-travel queries for DuckDB tables.",
+      "retrieved_chunk_ids": [
+        "8bb2f7bf-140e-50da-a982-b0967bd842eb",
+        "c3bf148a-286d-5057-8287-5f1e31204723",
+        "a9a27288-650b-5f63-baa4-3edaef040797",
+        "5c7e7d51-696f-5113-84dd-86ef5c455126",
+        "33610171-1645-59a7-b120-f6575cd42720",
+        "c5753067-40b2-560b-b371-b625eedfc14e",
+        "4677590c-1a66-524a-a2ba-ff5e0c7b33f8",
+        "54cb67d0-2a50-5f7d-b079-47d52fbf2a67",
+        "fb86f05f-e324-5b37-85a9-3e42d64744ff",
+        "6379b9cb-4d45-5dc6-a33b-3975925d044e",
+        "f41b861f-f714-5fb1-95b0-1e8a808e6207",
+        "4a553cb6-56db-5b94-9f12-1442a691b277",
+        "c2f0238e-78d9-554a-af7f-17bd4c6f172a",
+        "433e4492-77b9-542a-b5c7-0ffa3c1dbec3",
+        "d7028768-3cd3-5a57-a040-90f097152c07"
+      ],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0,
+          "reasoning": "No relevant documents specified; precision is undefined.",
+          "applicable": false
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "No relevant documents specified; recall is vacuously 1.0.",
+          "applicable": false
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Answer is the refusal sentence; no claims to verify.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.0,
+          "reasoning": "The pipeline refused. Relevance is undefined for a refusal \u2014 reverse-questioning the refusal sentence measures nothing.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "Out-of-scope row: the pipeline refused, which is correct.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 0.0,
+          "reasoning": "A refusal gives nothing to measure.",
+          "applicable": false
+        }
+      ],
+      "stage_ms": {
+        "routing": 805.8,
+        "retrieval": 4017.3999999999996,
+        "grading": 2444.8,
+        "generation": 588.1,
+        "faithfulness": 0.0
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 5,
+          "prompt_tokens": 5786,
+          "completion_tokens": 332
+        },
+        "gemini-embedding-001": {
+          "kind": "embedding",
+          "calls": 3,
+          "prompt_tokens": 65,
+          "completion_tokens": 0
+        }
+      }
+    },
+    {
+      "sample_id": "dt-118",
+      "question": "How do I make DuckDB call a webhook whenever a row is inserted?",
+      "generated_answer": "This question appears to be outside the scope of the knowledge base. Please ask a question related to the available documentation.",
+      "retrieved_chunk_ids": [],
+      "metrics": [
+        {
+          "metric_name": "context_precision",
+          "score": 0.0,
+          "reasoning": "No relevant documents specified; precision is undefined.",
+          "applicable": false
+        },
+        {
+          "metric_name": "context_recall",
+          "score": 1.0,
+          "reasoning": "No relevant documents specified; recall is vacuously 1.0.",
+          "applicable": false
+        },
+        {
+          "metric_name": "faithfulness",
+          "score": 1.0,
+          "reasoning": "Answer is the refusal sentence; no claims to verify.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_relevance",
+          "score": 0.0,
+          "reasoning": "The pipeline refused. Relevance is undefined for a refusal \u2014 reverse-questioning the refusal sentence measures nothing.",
+          "applicable": false
+        },
+        {
+          "metric_name": "answer_correctness",
+          "score": 1.0,
+          "reasoning": "Out-of-scope row: the pipeline refused, which is correct.",
+          "applicable": true
+        },
+        {
+          "metric_name": "coverage",
+          "score": 0.0,
+          "reasoning": "A refusal gives nothing to measure.",
+          "applicable": false
+        }
+      ],
+      "stage_ms": {
+        "routing": 613.7
+      },
+      "token_usage": {
+        "gemini-3.1-flash-lite": {
+          "kind": "chat",
+          "calls": 1,
+          "prompt_tokens": 494,
+          "completion_tokens": 44
+        }
+      }
+    }
+  ],
+  "aggregate_scores": {
+    "context_precision": 0.5333,
+    "context_recall": 0.9722,
+    "faithfulness": 0.9736,
+    "answer_relevance": 0.8647,
+    "answer_correctness": 0.84,
+    "coverage": 0.8889
+  },
+  "dataset_name": "drift_test_v1",
+  "dataset_fingerprint": "92a87c33d7498e89",
+  "answers_fingerprint": "8ed5e7a1df80fe1a",
+  "token_usage": {
+    "gemini-3.1-flash-lite": {
+      "kind": "chat",
+      "calls": 315,
+      "prompt_tokens": 368034,
+      "completion_tokens": 40158
+    },
+    "gemini-embedding-001": {
+      "kind": "embedding",
+      "calls": 99,
+      "prompt_tokens": 4766,
+      "completion_tokens": 0
+    }
+  },
+  "total_tokens_used": 412958,
+  "duration_seconds": 119.04,
+  "model_calls": {
+    "gemini-3.1-flash-lite": 315
+  }
+}
