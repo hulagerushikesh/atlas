@@ -1,6 +1,6 @@
 # Atlas agent team — proposal (not started)
 
-Status: **draft for the owner's review, 2026-12-30.** Nothing here runs until the owner says go.
+Status: **approved by the owner, 2026-12-30 ("go").** Agent files in `.claude/agents/`; templates in `planning/requirements/` and `planning/specs/`. First trial: the per-question tables script for the test-set runs.
 
 ## 1. The team
 
