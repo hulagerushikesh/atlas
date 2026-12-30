@@ -366,6 +366,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-30 — Step B last batch, ₹13.44: all 120 test questions answered by Gemini; wrong on 11 of 108 answerable, faithfulness 1.0 on all 9 wrong answers; coverage flagged 3 of 6 incomplete.
 - 2026-12-30 — Step B batch 1 (40 questions), ₹14.12: 34 correct, 2 incomplete; 80 of 120 done, Gemini wrong on 5 of 72 answerable.
 - 2026-12-30 — Step A repeated with live settings, ₹13.49: on key facts Gemini is correct on 33, incomplete 1, contradicted 1, routed out 1 (≈8% wrong on answerable).
 - 2026-12-30 — Step A: Gemini on 40 frozen test questions, ₹13.46, but on the local keyword index (caught after, free check), so exploratory and to be repeated; research runs now refuse non-live settings; 11 answers miss a key fact yet score 1.0 on faithfulness and coverage; money re-forecast (≈₹188 left at measured rate, ≈₹123 on the cheaper path). Agent team set up (6 roles).
