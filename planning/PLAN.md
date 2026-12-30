@@ -366,6 +366,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-30 — Fixes 1 and 2 built behind switches (off by default); Qwen tuning pass on the design set: unsupported dates 19 → 0, refusals 11 → 6, 4 new junk answers; closed-book mode added to the study script. ₹0.
 - 2026-12-25 — Ollama + 3 pinned local models; steps E–F approved (≈₹30); 120 test questions drafted, owner review found no problems, set frozen by hash; local-writer harness and coverage check built; 30-answer smoke run. ₹0.
 - 2026-12-24 — D17 spend approved (≈₹60); literature update (coverage idea is Q-CARE's, size direction contested) and amendment A2 registered before new data. ₹0.
 - 2026-12-23 — Two-week preprint plan drafted (D17 waiting): paper, hypotheses H4–H6, day-by-day research and developer work, ≈₹60. ₹0.

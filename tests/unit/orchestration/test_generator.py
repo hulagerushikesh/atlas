@@ -13,6 +13,7 @@ from atlas.orchestration.generator import (
     OUT_OF_SCOPE_MSG,
     REFUSAL,
     AnswerGenerator,
+    build_system_prompt,
     is_non_answer,
 )
 
@@ -184,4 +185,39 @@ class TestTheReleaseDatingRuleReachesTheModel:
         from atlas.orchestration import generator as gen
 
         source = inspect.getsource(gen.AnswerGenerator)
-        assert source.count("content=_SYSTEM_PROMPT") == 2
+        assert source.count("content=self._system") == 2
+
+
+class TestPreprintFixes:
+    """The H6 fixes: off by default, and each changes only its own rules."""
+
+    def test_both_off_is_the_live_prompt(self) -> None:
+        from atlas.orchestration.generator import _SYSTEM_PROMPT
+        assert build_system_prompt() == _SYSTEM_PROMPT
+
+    def test_fix1_allows_a_partial_answer(self) -> None:
+        prompt = build_system_prompt(answer_supported_part=True)
+        assert "answer that part" in prompt and "0.104.0" in prompt
+
+    def test_fix2_drops_the_example_date_and_adds_the_rule(self) -> None:
+        prompt = build_system_prompt(strict_details=True)
+        assert "0.104.0" not in prompt and "2023-10-18" not in prompt
+        assert "7. Add nothing" in prompt and "answer that part" not in prompt
+        assert "do not invent a date" in prompt.lower()
+
+    def test_each_switch_changes_the_prompt(self) -> None:
+        prompts = {build_system_prompt(a, b) for a in (False, True) for b in (False, True)}
+        assert len(prompts) == 4
+
+    @pytest.mark.asyncio
+    async def test_generator_sends_the_fixed_prompt(self) -> None:
+        llm = _llm_returning("x [1]")
+        gen = AnswerGenerator(llm, answer_supported_part=True, strict_details=True)
+        await gen.generate("q", [_chunk("c1")])
+        request = llm.generate.call_args.args[0]
+        assert request.messages[0].content == build_system_prompt(True, True)
+
+    def test_switches_default_off_in_settings(self) -> None:
+        from atlas.config import GeneratorConfig
+        cfg = GeneratorConfig()
+        assert cfg.answer_supported_part is False and cfg.strict_details is False

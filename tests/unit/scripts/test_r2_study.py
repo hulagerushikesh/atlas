@@ -74,3 +74,15 @@ def test_todo_resumes_and_limits() -> None:
 
 def test_out_path_is_one_file_per_set_and_writer() -> None:
     assert study.out_path("design", "llama3.2:latest").name == "design__llama3.2_latest.jsonl"
+
+
+def test_fixed_runs_get_their_own_file() -> None:
+    assert study.out_path("design", "qwen2.5:3b", "12").name == "design__qwen2.5_3b__fix12.jsonl"
+    assert study.out_path("design", "qwen2.5:3b", "none") == study.out_path("design", "qwen2.5:3b")
+
+
+def test_closed_book_rows_are_the_97_changed_test_questions() -> None:
+    samples = json.loads((ROOT / study.TEST_SET).read_text())["samples"]
+    rows = study.changed_test_rows(samples)
+    assert len(rows) == 97
+    assert set(rows[0]) == {"id", "question"}
