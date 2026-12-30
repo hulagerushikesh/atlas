@@ -115,3 +115,13 @@ def test_research_runs_refuse_settings_that_differ_from_the_live_site() -> None:
         settings.model_copy(update={"retrieval": settings.retrieval.model_copy(
             update={"keyword_store": "memory"})}), wanted)
     assert differ["RETRIEVAL_KEYWORD_STORE"] == ("memory", "qdrant")
+
+
+def test_eval_reports_name_fixes_like_the_study_script() -> None:
+    import run_eval
+
+    from atlas.config import GeneratorConfig
+
+    names = {run_eval.fixes_name(GeneratorConfig(answer_supported_part=a, strict_details=b))
+             for a in (False, True) for b in (False, True)}
+    assert names == set(study.FIXES)

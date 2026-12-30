@@ -165,6 +165,13 @@ def live_settings_differ(settings, wanted: dict[str, str]) -> dict[str, tuple]:
     return {k: (local.get(k), v) for k, v in wanted.items() if local.get(k) != v}
 
 
+def fixes_name(generator) -> str:
+    """The preprint fixes switched on, named as r2_study's --fixes names them."""
+    on = ("1" if generator.answer_supported_part else "") + (
+        "2" if generator.strict_details else "")
+    return on or "none"
+
+
 def only_ids(text: str) -> set[str]:
     """Ids from an --only-ids file: one per line, '#' starts a comment."""
     return {line.split("#")[0].strip() for line in text.splitlines()} - {""}
@@ -301,8 +308,8 @@ async def main(args: argparse.Namespace) -> int:
             f"/{settings.chunking.overlap} "
             f"namespace={args.namespace} "
             f"keyword_store={settings.retrieval.keyword_store} "
-            f"fixes={int(settings.generator.answer_supported_part)}"
-            f"{int(settings.generator.strict_details)}"
+            # Same names as r2_study's --fixes: none, 1, 2, 12.
+            f"fixes={fixes_name(settings.generator)}"
         ),
         overrides=overrides,
     )
