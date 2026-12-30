@@ -28,7 +28,24 @@ What this means for the plan:
   (dt-034) scores 1.0 on both faithfulness and coverage: the pattern is there but
   rare for Gemini.
 
-## First run (exploratory, not used)
+## Step B, first batch (2026-12-30)
+
+`drift_test_stepB1.ids` (id number mod 3 == 2), same command and settings as the
+repeat. Raw outputs: `eval_data/reports/r2-stepB1_20261230-150918.json`. **Cost
+₹14.12** (₹0.12 over the ₹14 asked; under the ₹20 stop rule).
+
+| | Batch B1 | A repeat + B1 (80 of 120) |
+|---|---|---|
+| Correct | 34 | 67 |
+| Incomplete | 2 (dt-083, dt-095) | 3 |
+| Key fact contradicted | 0 | 1 |
+| Answerable but refused or routed out | 0 | 1 |
+| Unanswerable, handled | 4 | 8 |
+
+So far Gemini is wrong on **5 of 72 answerable questions (7%)**. Faithfulness
+scored all 3 incomplete answers 1.0; coverage flagged 1 of them (dt-095, 0.0).
+Descriptive only; the tests wait for all 120.
+
 
 > **Exploratory, to be repeated.** A free check after the run found it used the
 > local keyword index, not the live site's (`RETRIEVAL_KEYWORD_STORE=memory`, live
