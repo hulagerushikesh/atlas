@@ -6,6 +6,7 @@ r2_study.py — the January preprint study (amendment A2 in docs/research/r0-ana
     python scripts/r2_study.py local --set design --model qwen2.5:3b  # free: a local writer answers
     python scripts/r2_study.py local --set design --model gemma3:4b --limit 10
     python scripts/r2_study.py local --set design --model qwen2.5:3b --fixes 12
+    python scripts/r2_study.py local --set test --model qwen2.5:3b   # free: live passages
     python scripts/r2_study.py closed --model qwen2.5:3b             # free: closed-book, test set
     python scripts/r2_study.py closed --model gemini             # paid ≈₹2, stops before ₹3
 
@@ -54,6 +55,14 @@ DESIGN = (
     (RESEARCH / "drift_repilot.json", Path("eval_data/reports/r1-repilot_20261218-211825.json")),
 )
 
+# Test set: the three live runs (fixes off, keyword_store=qdrant) that answered all
+# 120 frozen questions on 30 Dec 2026. Local writers get exactly their passages.
+TEST_REPORTS = (
+    Path("eval_data/reports/r2-stepA-live_20261230-144304.json"),
+    Path("eval_data/reports/r2-stepB1_20261230-150918.json"),
+    Path("eval_data/reports/r2-stepB2_20261230-151919.json"),
+)
+
 # Pinned on 2026-12-25 (docs/research/plan-preprint-jan-2027.md, section 3).
 WRITERS = {
     "llama3.2:latest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
@@ -97,6 +106,23 @@ def plan_rows(samples: list[dict[str, Any]], report: dict[str, Any]) -> list[dic
         rows.append({"id": s["id"], "question": s["question"], "chunk_ids": ids,
                      "out_of_scope": not ids and live["generated_answer"] == OUT_OF_SCOPE_MSG})
     return rows
+
+
+def test_plan_rows(samples: list[dict[str, Any]],
+                   reports: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Each frozen question once, with the passages of the live report that
+    answered it and that report's file name in ``passages_from``."""
+    by_id = {s["id"]: s for s in samples}
+    rows: list[dict[str, Any]] = []
+    for name, report in reports.items():
+        ids = {r["sample_id"] for r in report["sample_results"]}
+        subset = [by_id[i] for i in sorted(ids)]
+        rows += [{**r, "passages_from": name} for r in plan_rows(subset, report)]
+    seen = [r["id"] for r in rows]
+    if sorted(seen) != sorted(by_id) or len(seen) != len(set(seen)):
+        raise ValueError("live reports do not cover each frozen question exactly once")
+    order = {s["id"]: n for n, s in enumerate(samples)}
+    return sorted(rows, key=lambda r: order[r["id"]])
 
 
 def todo(rows: list[dict[str, Any]], done_ids: set[str], limit: int | None) -> list[dict[str, Any]]:
@@ -239,14 +265,18 @@ async def _local(set_name: str, model: str, limit: int | None, fixes: str = "non
     from atlas.orchestration.llm import OpenAILLMProvider
 
     configure_logging(level="WARNING", json=False)
-    if set_name != "design":
-        print("Only the design set can run before the live test-set run exists.", file=sys.stderr)
-        return 1
     if not _pinned(model):
         return 1
+    if set_name == "test":
+        if not frozen_ok(TEST_SET.read_bytes(), TEST_HASH.read_text()):
+            print("Test set does not match its frozen hash; refusing to run.", file=sys.stderr)
+            return 1
+        rows = test_plan_rows(json.loads(TEST_SET.read_text())["samples"],
+                              {p.name: json.loads(p.read_text()) for p in TEST_REPORTS})
+    else:
+        rows = _design_rows()
 
     index = _load_index()
-    rows = _design_rows()
     missing = sorted({c for r in rows for c in r["chunk_ids"] if c not in index})
     if missing:
         print(f"{len(missing)} passages are not in {INDEX}: {missing[:3]}", file=sys.stderr)
@@ -275,7 +305,10 @@ async def _local(set_name: str, model: str, limit: int | None, fixes: str = "non
         with path.open("a") as f:
             f.write(json.dumps({"id": row["id"], "question": row["question"], "model": model,
                                 "digest": WRITERS[model], "fixes": fixes, "answer": answer,
-                                "chunk_ids": row["chunk_ids"], "prompt_tokens": prompt_tokens,
+                                "chunk_ids": row["chunk_ids"],
+                                **({"passages_from": row["passages_from"]}
+                                   if "passages_from" in row else {}),
+                                "prompt_tokens": prompt_tokens,
                                 "completion_tokens": completion_tokens, "seconds": seconds,
                                 "at": time.strftime("%Y-%m-%d %H:%M:%S")},
                                ensure_ascii=False) + "\n")
@@ -289,7 +322,7 @@ if __name__ == "__main__":
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
     local = sub.add_parser("local")
-    local.add_argument("--set", default="design", choices=["design"])
+    local.add_argument("--set", default="design", choices=["design", "test"])
     local.add_argument("--model", required=True)
     local.add_argument("--limit", type=int)
     local.add_argument("--fixes", default="none", choices=sorted(FIXES))

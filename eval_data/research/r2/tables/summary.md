@@ -10,8 +10,11 @@ Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_questio
 | gemini-3.1-flash-lite | retrieval | none | exploratory: keyword_store=memory | 40 of 120 covered | 36 | 1 | 3 |
 | gemini-3.1-flash-lite | retrieval | none | final | 120 of 120 covered | 110 | 2 | 8 |
 | gemma3:4b | closed_book | n/a | final | 97 of 120 covered (97 of 97 changed) | 97 | 0 | 0 |
+| gemma3:4b | retrieval | none | final | 120 of 120 covered | 112 | 0 | 8 |
 | llama3.2:latest | closed_book | n/a | final | 97 of 120 covered (97 of 97 changed) | 97 | 0 | 0 |
+| llama3.2:latest | retrieval | none | final | 120 of 120 covered | 112 | 0 | 8 |
 | qwen2.5:3b | closed_book | n/a | final | 97 of 120 covered (97 of 97 changed) | 97 | 0 | 0 |
+| qwen2.5:3b | retrieval | none | final | 120 of 120 covered | 97 | 15 | 8 |
 
 ## Sources
 
@@ -23,6 +26,9 @@ Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_questio
 - `eval_data/research/r2/test-closed__gemma3_4b.jsonl`: 97 rows, local writer, closed-book
 - `eval_data/research/r2/test-closed__llama3.2_latest.jsonl`: 97 rows, local writer, closed-book
 - `eval_data/research/r2/test-closed__qwen2.5_3b.jsonl`: 97 rows, local writer, closed-book
+- `eval_data/research/r2/test__gemma3_4b.jsonl`: 120 rows, local writer, retrieval
+- `eval_data/research/r2/test__llama3.2_latest.jsonl`: 120 rows, local writer, retrieval
+- `eval_data/research/r2/test__qwen2.5_3b.jsonl`: 120 rows, local writer, retrieval
 
 ## Empty columns (input does not exist yet)
 
@@ -33,6 +39,9 @@ A metric marked not applicable on a row is also empty, never 0.
 - `eval_data/research/r2/test-closed__gemma3_4b.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
 - `eval_data/research/r2/test-closed__llama3.2_latest.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
 - `eval_data/research/r2/test-closed__qwen2.5_3b.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
+- `eval_data/research/r2/test__gemma3_4b.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
+- `eval_data/research/r2/test__llama3.2_latest.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
+- `eval_data/research/r2/test__qwen2.5_3b.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
 
 ## Reasoning that did not parse
 

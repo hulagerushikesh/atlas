@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import r2_study as study  # noqa: E402
@@ -86,6 +88,16 @@ def test_closed_book_rows_are_the_97_changed_test_questions() -> None:
     rows = study.changed_test_rows(samples)
     assert len(rows) == 97
     assert set(rows[0]) == {"id", "question"}
+
+
+def test_test_plan_rows_cover_each_frozen_question_once() -> None:
+    samples = json.loads((ROOT / study.TEST_SET).read_text())["samples"]
+    reports = {p.name: json.loads((ROOT / p).read_text()) for p in study.TEST_REPORTS}
+    rows = study.test_plan_rows(samples, reports)
+    assert [r["id"] for r in rows] == [s["id"] for s in samples]
+    assert {r["passages_from"] for r in rows} == set(reports)
+    with pytest.raises(ValueError, match="exactly once"):
+        study.test_plan_rows(samples, dict(list(reports.items())[:2]))
 
 
 def test_gemini_closed_book_stops_before_the_approved_amount() -> None:

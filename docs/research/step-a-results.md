@@ -164,3 +164,23 @@ lacks the information. Not scored yet. Hand notes on the questions above:
   correctness judge was wrong on this row.
 - **dt-003**: from memory Gemini gives `^…$` anchors, not the legacy parser it named
   with documents; the wrong answer came from a passage, not from memory.
+
+## Local models answer the test set with Gemini's live passages (31 Dec, ₹0)
+
+`r2_study.py local --set test`: each local writer answered all 120 frozen questions
+from exactly the passages the three live runs gave Gemini (each row names its source
+report in `passages_from`; all three ran on qdrant). No prompt hit the 8,192-token
+window. About 2 h 20 min on the laptop; server stopped after. Not scored yet (E–F).
+
+| Writer | Answered | Refused | Routed out (no passages) | Unanswerable, answered anyway | Answers without a citation | Mean seconds |
+|---|---|---|---|---|---|---|
+| Gemini (live, for reference) | 110 | 2 | 8 | 4 of 6 | — | — |
+| qwen2.5:3b | 97 | 15 | 8 | 4 of 6 | 78 of 112 | 20.6 |
+| llama3.2:latest | 112 | 0 | 8 | 6 of 6 | 83 of 112 | 20.2 |
+| gemma3:4b | 112 | 0 | 8 | 6 of 6 | 1 of 112 | 27.7 |
+
+"Unanswerable" counts the 6 unanswerable questions that reached the writer (the other
+6 were routed out before retrieval). Notes, not results: Llama and Gemma never
+refuse; Qwen refuses 13 answerable questions; Qwen and Llama mostly leave out the
+[n] citations Atlas asks for, which the faithfulness judge does not need but a
+reader does.

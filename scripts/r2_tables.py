@@ -364,9 +364,14 @@ def local_rows(lines: list[str], name: str, frozen: dict[str, dict[str, Any]],
             raise TableError(f"{name}: row for {model} / fixes={fixes} belongs in {expected}")
         row = {c: "" for c in COLUMNS}
         row.update(question_cols(frozen[r["id"]]))
-        # TODO(passages_from): once `r2_study local --set test` exists, its rows should say
-        # which report supplied the passages, and so its keyword store; until then local
-        # retrieval rows get keyword_store empty and condition final.
+        # A local retrieval row reuses a live report's passages; that report says
+        # which keyword store found them (all of TEST_REPORTS ran on qdrant).
+        if not closed:
+            source = r.get("passages_from")
+            if source not in {p.name for p in study.TEST_REPORTS}:
+                raise TableError(f"{name}: {r['id']} passages_from={source} is not one of "
+                                 "the live test reports")
+            row["keyword_store"] = "qdrant"
         row.update({"writer": model, "writer_digest": r["digest"],
                     "mode": "closed_book" if closed else "retrieval", "fixes": fixes,
                     "condition": "final", "run_name": Path(name).stem, "source_file": name,
