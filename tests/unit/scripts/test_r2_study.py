@@ -101,3 +101,17 @@ def test_only_ids_ignores_comments_and_blanks() -> None:
     import run_eval
 
     assert run_eval.only_ids("# head\na\n\nb  # note\n") == {"a", "b"}
+
+
+def test_research_runs_refuse_settings_that_differ_from_the_live_site() -> None:
+    import release_gate as gate
+    import run_eval
+
+    from atlas.config import Settings
+
+    wanted = gate.deploy_models(gate.DEPLOY_SCRIPT.read_text())
+    settings = Settings()
+    differ = run_eval.live_settings_differ(
+        settings.model_copy(update={"retrieval": settings.retrieval.model_copy(
+            update={"keyword_store": "memory"})}), wanted)
+    assert differ["RETRIEVAL_KEYWORD_STORE"] == ("memory", "qdrant")

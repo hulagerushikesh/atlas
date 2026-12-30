@@ -245,3 +245,9 @@ step C.
 step B.* Step B's ₹15 covers 40 more questions, `drift_test_stepB1.ids` (id number
 mod 3 == 2); the last 40 (mod 3 == 0) follow under a new approval. Same code and
 settings as step A.
+
+*Addendum, 2026-12-30, after step A.* Step A ran with the local keyword index
+instead of the live one, and without the key-fact judge. It is kept as exploratory
+(`step-a-results.md`) and **repeated on the same 40 ids** with
+`run_eval.py --research`, which refuses settings that differ from the deploy script
+and adds `answer_correct`. Only the repeat enters the tests.
