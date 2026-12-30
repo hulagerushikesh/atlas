@@ -240,3 +240,8 @@ and the other 80 follow in later batches. Batching changes cost only: the tests 
 all 120. Fixes are off. The coverage check runs in the same pass, and its prompt is
 frozen from this commit. Fixes 1 and 2 may still be revised on the design set until
 step C.
+
+*Addendum, 2026-12-30, after step A (₹13.46 for 40, ₹0.34 a question) and before
+step B.* Step B's ₹15 covers 40 more questions, `drift_test_stepB1.ids` (id number
+mod 3 == 2); the last 40 (mod 3 == 0) follow under a new approval. Same code and
+settings as step A.
