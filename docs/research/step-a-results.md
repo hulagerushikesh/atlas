@@ -28,7 +28,32 @@ What this means for the plan:
   (dt-034) scores 1.0 on both faithfulness and coverage: the pattern is there but
   rare for Gemini.
 
-## Step B, first batch (2026-12-30)
+## Step B, last batch, and all 120 (2026-12-30)
+
+`drift_test_stepB2.ids` (id number mod 3 == 0, registered and pushed before the run),
+same command and settings. Raw outputs: `eval_data/reports/r2-stepB2_20261230-151919.json`.
+**Cost ₹13.44.** Gemini with fixes off now has one live-settings answer for every
+frozen test question.
+
+| | Batch B2 | All 120 |
+|---|---|---|
+| Correct | 30 | 97 |
+| Incomplete | 3 | 6 |
+| Key fact contradicted (closed-book run decides "memory-driven") | 2 | 3 |
+| Answerable but refused or routed out | 1 | 2 |
+| Unanswerable, handled | 4 | 12 |
+
+- **Wrong on 11 of 108 answerable questions (10%)**, the rate the power note assumed.
+- **Faithfulness scored all 9 wrong-but-answered rows 1.0** (6 incomplete, 3
+  contradicted): on this test set it never flagged a wrong answer.
+- Coverage scored 3 of the 6 incomplete answers below 1.0 and all 3 contradicted
+  ones 1.0.
+- Descriptive only. H5 (AUROC, paired bootstrap) runs on these rows pooled with the
+  local writers' answers, after steps E–F.
+
+Gemini spend on the test set: ₹13.46 (exploratory) + ₹13.49 + ₹14.12 + ₹13.44 =
+**₹54.51**.
+
 
 `drift_test_stepB1.ids` (id number mod 3 == 2), same command and settings as the
 repeat. Raw outputs: `eval_data/reports/r2-stepB1_20261230-150918.json`. **Cost
