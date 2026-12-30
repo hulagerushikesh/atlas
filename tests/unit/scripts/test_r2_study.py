@@ -86,3 +86,18 @@ def test_closed_book_rows_are_the_97_changed_test_questions() -> None:
     rows = study.changed_test_rows(samples)
     assert len(rows) == 97
     assert set(rows[0]) == {"id", "question"}
+
+
+def test_step_a_batch_is_every_third_frozen_question() -> None:
+    import run_eval
+
+    ids = run_eval.only_ids((ROOT / "eval_data/research/drift_test_stepA.ids").read_text())
+    samples = json.loads((ROOT / study.TEST_SET).read_text())["samples"]
+    assert len(ids) == 40 and ids <= {s["id"] for s in samples}
+    assert all(int(i[3:]) % 3 == 1 for i in ids)
+
+
+def test_only_ids_ignores_comments_and_blanks() -> None:
+    import run_eval
+
+    assert run_eval.only_ids("# head\na\n\nb  # note\n") == {"a", "b"}

@@ -129,6 +129,7 @@ def _build_metrics(settings):
     from atlas.evaluation.metrics.answer_relevance import AnswerRelevanceMetric
     from atlas.evaluation.metrics.context_precision import ContextPrecisionMetric
     from atlas.evaluation.metrics.context_recall import ContextRecallMetric
+    from atlas.evaluation.metrics.coverage import CoverageMetric
     from atlas.evaluation.metrics.faithfulness import FaithfulnessMetric
     from atlas.ingestion.embedder import OpenAIEmbedder
     from atlas.orchestration.llm import OpenAILLMProvider
@@ -146,7 +147,14 @@ def _build_metrics(settings):
         FaithfulnessMetric(llm),
         AnswerRelevanceMetric(llm, embedder),
         AnswerCorrectnessMetric(llm),
+        # H5's signal (amendment A2). Reads only the question and the answer.
+        CoverageMetric(llm),
     ]
+
+
+def only_ids(text: str) -> set[str]:
+    """Ids from an --only-ids file: one per line, '#' starts a comment."""
+    return {line.split("#")[0].strip() for line in text.splitlines()} - {""}
 
 
 async def main(args: argparse.Namespace) -> int:
@@ -231,6 +239,16 @@ async def main(args: argparse.Namespace) -> int:
         )
         return 1
     notes.extend(mismatch)
+
+    if args.only_ids:
+        wanted = only_ids(Path(args.only_ids).read_text())
+        missing = wanted - {s.id for s in dataset.samples}
+        if missing:
+            print(f"Error: ids not in the dataset: {sorted(missing)[:5]}", file=sys.stderr)
+            return 1
+        dataset = dataset.model_copy(
+            update={"samples": [s for s in dataset.samples if s.id in wanted]})
+        notes.append(f"only the {len(wanted)} ids in {args.only_ids}")
 
     for note in notes:
         print(f"Warning     : {note}")
@@ -348,5 +366,11 @@ if __name__ == "__main__":
         metavar="SECTION.FIELD=VALUE",
         help="Override a setting for this run, e.g. reranker.enabled=false or "
              "retrieval.top_k=30. Repeatable. Recorded in the report.",
+    )
+    parser.add_argument(
+        "--only-ids",
+        metavar="FILE",
+        help="Run only the sample ids listed in FILE (one per line), e.g. one "
+             "pre-registered batch of a frozen test set.",
     )
     sys.exit(asyncio.run(main(parser.parse_args())))
