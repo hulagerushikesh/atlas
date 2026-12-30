@@ -8,6 +8,9 @@ Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_questio
 |---|---|---|---|---|---|---|---|
 | gemini-3.1-flash-lite | retrieval | none | exploratory: keyword_store=memory | 40 of 120 covered | 36 | 1 | 3 |
 | gemini-3.1-flash-lite | retrieval | none | final | 120 of 120 covered | 110 | 2 | 8 |
+| gemma3:4b | closed_book | n/a | final | 97 of 120 covered (97 of 97 changed) | 97 | 0 | 0 |
+| llama3.2:latest | closed_book | n/a | final | 97 of 120 covered (97 of 97 changed) | 97 | 0 | 0 |
+| qwen2.5:3b | closed_book | n/a | final | 97 of 120 covered (97 of 97 changed) | 97 | 0 | 0 |
 
 ## Sources
 
@@ -15,12 +18,18 @@ Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_questio
 - `eval_data/reports/r2-stepA_20261230-134516.json`: 40 rows, run 2026-12-30 13:45:16, gemini-3.1-flash-lite / none / keyword_store=memory
 - `eval_data/reports/r2-stepB1_20261230-150918.json`: 40 rows, run 2026-12-30 15:09:18, gemini-3.1-flash-lite / none / keyword_store=qdrant
 - `eval_data/reports/r2-stepB2_20261230-151919.json`: 40 rows, run 2026-12-30 15:19:19, gemini-3.1-flash-lite / none / keyword_store=qdrant
+- `eval_data/research/r2/test-closed__gemma3_4b.jsonl`: 97 rows, local writer, closed-book
+- `eval_data/research/r2/test-closed__llama3.2_latest.jsonl`: 97 rows, local writer, closed-book
+- `eval_data/research/r2/test-closed__qwen2.5_3b.jsonl`: 97 rows, local writer, closed-book
 
 ## Empty columns (input does not exist yet)
 
 A metric marked not applicable on a row is also empty, never 0.
 
 - `eval_data/reports/r2-stepA_20261230-134516.json`: `answer_correct` (not in this report), `a2_label` (needs answer_correct)
+- `eval_data/research/r2/test-closed__gemma3_4b.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
+- `eval_data/research/r2/test-closed__llama3.2_latest.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
+- `eval_data/research/r2/test-closed__qwen2.5_3b.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
 
 ## Reasoning that did not parse
 
