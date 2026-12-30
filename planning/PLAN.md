@@ -366,6 +366,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-30 — Step A repeated with live settings, ₹13.49: on key facts Gemini is correct on 33, incomplete 1, contradicted 1, routed out 1 (≈8% wrong on answerable).
 - 2026-12-30 — Step A: Gemini on 40 frozen test questions, ₹13.46, but on the local keyword index (caught after, free check), so exploratory and to be repeated; research runs now refuse non-live settings; 11 answers miss a key fact yet score 1.0 on faithfulness and coverage; money re-forecast (≈₹188 left at measured rate, ≈₹123 on the cheaper path). Agent team set up (6 roles).
 - 2026-12-30 — Fixes 1 and 2 built behind switches (off by default); Qwen tuning pass on the design set: unsupported dates 19 → 0, refusals 11 → 6, 4 new junk answers; closed-book mode added to the study script. ₹0.
 - 2026-12-25 — Ollama + 3 pinned local models; steps E–F approved (≈₹30); 120 test questions drafted, owner review found no problems, set frozen by hash; local-writer harness and coverage check built; 30-answer smoke run. ₹0.
