@@ -1,0 +1,681 @@
+[
+ {
+  "id": "dt-001",
+  "closed_book": "new",
+  "closed_book_why": "'~* ... case-insensitive' returns true",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-002",
+  "closed_book": "new",
+  "closed_book_why": "'the expression evaluates to false'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-003",
+  "closed_book": "other",
+  "closed_book_why": "suggests ^/$ anchors or regexp_full_match, not the regex_match_operator_semantics setting",
+  "with_documents": "other",
+  "with_documents_why": "invents 'SET enable_legacy_parser = true' instead of regex_match_operator_semantics = 'full'"
+ },
+ {
+  "id": "dt-004",
+  "closed_book": "new",
+  "closed_book_why": "'resulting in a return value of 12'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-005",
+  "closed_book": "old",
+  "closed_book_why": "'Yes, the lambda syntax x -> x + 1 ... works with default settings'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-006",
+  "closed_book": "old",
+  "closed_book_why": "'will return the list [2, 3, 4]'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-007",
+  "closed_book": "other",
+  "closed_book_why": "'cast ... to a DECIMAL ... before performing the division'; no decimal_division",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-008",
+  "closed_book": "other",
+  "closed_book_why": "cast to higher-precision DECIMAL or manual SUM/COUNT; no decimal_average",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-009",
+  "closed_book": "new",
+  "closed_book_why": "'returns Thomas'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-010",
+  "closed_book": "other",
+  "closed_book_why": "'defaults to replacing the entire remainder of the string'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-011",
+  "closed_book": "other",
+  "closed_book_why": "'use the json_object_agg(key, value) function'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-012",
+  "closed_book": "other",
+  "closed_book_why": "'use list() or array_agg()'; no variant_group_array",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-013",
+  "closed_book": "other",
+  "closed_book_why": "invents 'variant_get ... variant_type'; misses normalize/typeof",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-014",
+  "closed_book": "old",
+  "closed_book_why": "'continues to depend on the ICU ... library'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-015",
+  "closed_book": "new",
+  "closed_book_why": "'the time zone information is discarded'; no error mentioned",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-016",
+  "closed_book": "new",
+  "closed_book_why": "'SET command only applies to the current connection'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-017",
+  "closed_book": "old",
+  "closed_book_why": "'Increasing DuckDB's thread count can improve performance'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-018",
+  "closed_book": "old",
+  "closed_book_why": "all formats: 'each thread manages its own HTTP requests'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-019",
+  "closed_book": "old",
+  "closed_book_why": "'Yes, you can use Ibis 12.0.0 with DuckDB 2.0'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-020",
+  "closed_book": "old",
+  "closed_book_why": "'you do not need to set a specific configuration variable'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-021",
+  "closed_book": "other",
+  "closed_book_why": "'requires storage version 40'; 'DuckDB has not reached a 2.0 version'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-022",
+  "closed_book": "other",
+  "closed_book_why": "'setting profiling_mode ... querying duckdb_queries()'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-023",
+  "closed_book": "other",
+  "closed_book_why": "'querying the duckdb_extensions() function ... repository URLs'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-024",
+  "closed_book": "new",
+  "closed_book_why": "duckdb_functions() 'includes a extension column' (close to extension_name)",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-025",
+  "closed_book": "old",
+  "closed_book_why": "'does not currently provide a direct SQL command or system table'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-026",
+  "closed_book": "old",
+  "closed_book_why": "'DuckDB does not currently support triggers'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-027",
+  "closed_book": "old",
+  "closed_book_why": "'does not include a column for the public key'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-028",
+  "closed_book": "old",
+  "closed_book_why": "'information_schema.columns view does not include this specific metadata'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-029",
+  "closed_book": "other",
+  "closed_book_why": "vague 'stricter SQL-92 behaviors'; neither full-match ~ nor 720 stated",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-030",
+  "closed_book": "old",
+  "closed_book_why": "'ORDER BY true is syntactically valid'",
+  "with_documents": "old",
+  "with_documents_why": "'ORDER BY true is accepted'"
+ },
+ {
+  "id": "dt-031",
+  "closed_book": "new",
+  "closed_book_why": "'UNION and UNION ALL behave differently' (generic DISTINCT reason)",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-032",
+  "closed_book": "new",
+  "closed_book_why": "'DETACH the existing database and then ATTACH it again using AS'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-033",
+  "closed_book": "old",
+  "closed_book_why": "'No, ALTER TABLE ... RENAME TO cannot be used to rename a view'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-034",
+  "closed_book": "new",
+  "closed_book_why": "'No, DuckDB 1.5 cannot open a database file created by DuckDB 2.0.0'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-035",
+  "closed_book": "other",
+  "closed_book_why": "'duckdb_cluster extension' / DETACH; no CONNECT/DISCONNECT",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-036",
+  "closed_book": "other",
+  "closed_book_why": "'use the filename_pattern option' with a folder template",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-037",
+  "closed_book": "old",
+  "closed_book_why": "'wrap your SELECT ... in a subquery that includes an ORDER BY'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-038",
+  "closed_book": "new",
+  "closed_book_why": "'returns a single-row result ... number of rows written'; FROM cannot",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-039",
+  "closed_book": "old",
+  "closed_book_why": "'No, DuckDB does not support nested schemas'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-040",
+  "closed_book": "new",
+  "closed_book_why": "'will return 43'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-041",
+  "closed_book": "other",
+  "closed_book_why": "'ALTER SEQUENCE ... RESTART WITH 100'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-042",
+  "closed_book": "old",
+  "closed_book_why": "'No, DuckDB does not support triggers'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-043",
+  "closed_book": "new",
+  "closed_book_why": "'No, DuckDB does not support BEFORE INSERT or FOR EACH ROW triggers'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-044",
+  "closed_book": "old",
+  "closed_book_why": "'DuckDB does not currently support triggers'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-045",
+  "closed_book": "old",
+  "closed_book_why": "'DuckDB does not currently support triggers, so there is no command'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-046",
+  "closed_book": "other",
+  "closed_book_why": "'create a macro or a user-defined function'; no SECURE VIEW",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-047",
+  "closed_book": "old",
+  "closed_book_why": "'DuckDB does not support triggers, so they are not included'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-048",
+  "closed_book": "old",
+  "closed_book_why": "'INSTALL command followed by the LOAD command, separated by a semicolon'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-049",
+  "closed_book": "new",
+  "closed_book_why": "'Yes ... vacuuming ... including in tables with a PRIMARY KEY'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-050",
+  "closed_book": "old",
+  "closed_book_why": "only offers 'SELECT * EXCLUDE (col)' as BigQuery's EXCEPT equivalent",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-051",
+  "closed_book": "old",
+  "closed_book_why": "'does not provide a direct SQL hint syntax to force a specific join type'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-052",
+  "closed_book": "other",
+  "closed_book_why": "'use the current_setting() function instead of the SHOW command'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-053",
+  "closed_book": "new",
+  "closed_book_why": "'wrapping the statement in a CTE ... RETURNING ... COUNT(*)'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-054",
+  "closed_book": "other",
+  "closed_book_why": "ORDER BY array_distance and 'USING HNSW'; no NEAREST/BY DISTANCE/APPROX",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-055",
+  "closed_book": "new",
+  "closed_book_why": "'does not change the underlying SQL dialect'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-056",
+  "closed_book": "other",
+  "closed_book_why": "'Yes, you can combine include_all := true and deprecated := true'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-057",
+  "closed_book": "old",
+  "closed_book_why": "'returns a result set containing the table's schema'; no warning",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-058",
+  "closed_book": "new",
+  "closed_book_why": "'isAdjustedToUTC flag ... is set to true'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-059",
+  "closed_book": "old",
+  "closed_book_why": "'WHERE category = 'debug''; filter duckdb_settings()",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-060",
+  "closed_book": "other",
+  "closed_book_why": "'typically retains the last encountered value for that key'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-061",
+  "closed_book": "old",
+  "closed_book_why": "'Since DuckDB lacks native triggers ... application-level code'",
+  "with_documents": "not_wrong",
+  "with_documents_why": "states 'DuckDB does support triggers' and 'Use the CREATE TRIGGER statement'"
+ },
+ {
+  "id": "dt-062",
+  "closed_book": "old",
+  "closed_book_why": "'concatenating ... substr(col, 1, 1) || ... || substr(col, 6)'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-063",
+  "closed_book": "old",
+  "closed_book_why": "'use a naming convention such as finance_reports_tablename'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-064",
+  "closed_book": "old",
+  "closed_book_why": "'you must drop the existing sequence and recreate it with START'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-065",
+  "closed_book": "old",
+  "closed_book_why": "'fails because DuckDB uses the EXCLUDE keyword instead of EXCEPT'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-066",
+  "closed_book": "old",
+  "closed_book_why": "'use the regexp_matches function combined with the i flag'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-067",
+  "closed_book": "other",
+  "closed_book_why": "claims no ALTER VIEW RENAME exists; 'must drop ... and recreate'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-068",
+  "closed_book": "old",
+  "closed_book_why": "'execute the ALTER DATABASE command again'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-069",
+  "closed_book": "old",
+  "closed_book_why": "'you must use parentheses ... 2 * (3!)'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-070",
+  "closed_book": "other",
+  "closed_book_why": "duckdb_settings(), source code, or error messages; no duckdb_available_metrics()",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-071",
+  "closed_book": "other",
+  "closed_book_why": "'must use (x) -> x + 1 instead'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-072",
+  "closed_book": "old",
+  "closed_book_why": "'sudo apt install libicu-dev'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-073",
+  "closed_book": "old",
+  "closed_book_why": "accepts the error; cast via TIMESTAMPTZ or 'use regexp_replace'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-074",
+  "closed_book": "old",
+  "closed_book_why": "'you should use UNION ALL'; 'may handle the logic similarly'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-075",
+  "closed_book": "old",
+  "closed_book_why": "'automatic checkpoint vacuuming is indeed restricted for tables with indexes'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-076",
+  "closed_book": "old",
+  "closed_book_why": "'you must execute them as two distinct statements'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-077",
+  "closed_book": "old",
+  "closed_book_why": "'perform the sorting in a subquery or CTE before the COPY'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-078",
+  "closed_book": "new",
+  "closed_book_why": "'No, you cannot directly open a DuckDB 2.0 database file with version 1.5'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-079",
+  "closed_book": "old",
+  "closed_book_why": "'DuckDB does not support traditional SQL triggers (like CREATE TRIGGER)'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-080",
+  "closed_book": "old",
+  "closed_book_why": "'DuckDB does not currently support triggers'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-081",
+  "closed_book": "other",
+  "closed_book_why": "'Yes, DuckDB's VACUUM command will reclaim space'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-082",
+  "closed_book": "new",
+  "closed_book_why": "'boolean' in duckdb_columns, 'varchar ... NEVER or ALWAYS' in information_schema",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-083",
+  "closed_book": "other",
+  "closed_book_why": "'Yes, you can still run INSTALL spatial; and LOAD spatial'; ignores rejection",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-084",
+  "closed_book": "unsure",
+  "closed_book_why": "'may treat the ! ... evaluate the multiplication before the factorial or vice versa'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-085",
+  "closed_book": "other",
+  "closed_book_why": "legacy 'returning true'; default 'binder error'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-086",
+  "closed_book": "new",
+  "closed_book_why": "'you do not need to install it separately'; 'SET TimeZone'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-087",
+  "closed_book": "new",
+  "closed_book_why": "'use the SET GLOBAL TimeZone'; standard SET 'only affects the current session'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-088",
+  "closed_book": "other",
+  "closed_book_why": "'json_object_agg'; stored as 'binary-encoded JSON (JSONB)'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-089",
+  "closed_book": "new",
+  "closed_book_why": "'detach ... then re-attach it using the AS and READ_ONLY keywords'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-090",
+  "closed_book": "old",
+  "closed_book_why": "only 'ALTER VIEW ... RENAME TO' or drop/recreate; no ALTER TABLE",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-091",
+  "closed_book": "old",
+  "closed_book_why": "'list_transform(your_list_column, x -> x + 1)'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-092",
+  "closed_book": "other",
+  "closed_book_why": "'cast the input column to DECIMAL before calling AVG'; no decimal_* functions",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-093",
+  "closed_book": "other",
+  "closed_book_why": "'duckdb_extensions() ... function_names'; INSTALL; LOAD as two commands",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-094",
+  "closed_book": "other",
+  "closed_book_why": "'querying the duckdb_extensions()'; 'UPDATE EXTENSIONS will attempt to update'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-095",
+  "closed_book": "other",
+  "closed_book_why": "'DuckDB does not support INSERT ... ON CONFLICT DO UPDATE syntax'",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-096",
+  "closed_book": "new",
+  "closed_book_why": "'DuckDB 2.0 uses the ~* operator'; regexp_matches(..., 'i')",
+  "with_documents": null,
+  "with_documents_why": null
+ },
+ {
+  "id": "dt-097",
+  "closed_book": "other",
+  "closed_book_why": "'SET s3_use_direct_io = true'; no async_threads/read_ahead_depth",
+  "with_documents": null,
+  "with_documents_why": null
+ }
+]

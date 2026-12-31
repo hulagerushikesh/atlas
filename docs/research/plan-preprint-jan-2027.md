@@ -99,7 +99,7 @@ reported with its interval, not dropped.
 | Mon 28 | ~~**Paid step A, ₹15:** Gemini on 60 test questions.~~ run 30 Dec on 40 (₹13.46, ₹0.34 a question) but with the wrong keyword index, so exploratory; repeated with live settings the same day (₹13.49): 33 correct, 1 incomplete, 1 contradicted, 1 routed out. `step-a-results.md` has the re-forecast. Measure the real cost and re-forecast the rest | Store every raw output; script for the per-question tables | — |
 | Tue 29 | **Paid step B, ₹15:** the other 60, plus closed-book. *(30 Dec: all done in two batches, ₹14.12 + ₹13.44; closed-book done for the 3 local models, ₹0; Gemini closed-book done, ≈₹0.99; local models with passages done 31 Dec, ₹0.)* Local models on the test set (₹0, overnight) | Analysis script: every number in the paper rebuilt by one command | — |
 | Wed 30 | Judge all answers. Measure agreement with the owner's labels | Figures: risk-coverage curves, error types per model | Label 60 answers by hand (2 h) |
-| Thu 31 | Primary tests for H4 and H5. **Checkpoint:** if results contradict the pilots, reframe the paper and still publish (a negative result is a result) | Buffer for friend feedback on "bring your own documents" | — |
+| Thu 31 | ~~Primary tests for H4 and H5~~ done 31 Dec (`a2-results.md`): H4, H5 and H6 all not confirmed; coverage beats faithfulness for Gemini only, so the reframing is proposed. **Checkpoint:** if results contradict the pilots, reframe the paper and still publish (a negative result is a result) | Buffer for friend feedback on "bring your own documents" | — |
 
 ### Week 2: test the fixes, write, publish (2–8 Jan)
 
