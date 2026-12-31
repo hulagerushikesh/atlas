@@ -213,3 +213,25 @@ and the owner's labels). Read with care:
   back many good answers too.
 - 16 contradicted answers still need the closed-book comparison and labels before any
   is called memory-driven.
+
+## Judges on Llama's answers, 80 of 120 (31 Dec, ≈₹11.31 of ₹15 approved)
+
+Batches stepA and stepB1 cost ₹5.80 + ₹5.51 (Llama's answers are longer than
+Qwen's). The budget stop refused stepB2 (₹11.31 + forecast ₹4.80 with margin could
+pass ₹15), so the last 40 wait for a new approval (≈₹6).
+
+Same 72 answerable questions (stepA + stepB1) for all three writers:
+
+| | Gemini | qwen2.5:3b | llama3.2 |
+|---|---|---|---|
+| Correct | 67 | 47 | 53 |
+| Incomplete | 3 | 4 | 8 |
+| Contradicts a key fact | 1 | 9 | 10 |
+| Refused | 0 | 11 | 0 |
+| Wrong answers scored 1.0 on faithfulness | 4 of 4 | 0 of 13 | 3 of 18 |
+| Correct answers scored below 1.0 | 3 of 67 | 19 of 47 | 21 of 53 |
+| AUROC, faithfulness / coverage | 0.48 / 0.73 | 0.81 / 0.68 | 0.73 / 0.65 |
+
+Exploratory. Llama looks like Qwen: for the small writers faithfulness catches most
+wrong answers but also flags many right ones; for Gemini it catches none, and
+coverage is the better signal.
