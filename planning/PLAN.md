@@ -1,7 +1,7 @@
 # Atlas — the plan
 
 **Read this file first, every session. It is the only planning file that is
-current.** Last updated 2026-12-18.
+current.** Last updated 2026-12-31. Sections 1–2 are older; the log (section 8) is current.
 
 Status of this plan: **APPROVED by the owner, 2026-11-12.** Work proceeds
 through section 4 in order. **Since 2026-12-18 (D12): two tracks, product
@@ -171,10 +171,11 @@ Why and for whom: `docs/enterprise-product.md`. E1 design: `docs/e1-identity.md`
 Design, "done when" tests and order: `docs/product-and-research.md` §3 and §7.
 
 **P1 Bring your own documents** — a stranger gets a cited answer on their own files within 5 minutes.
-- [ ] **P1.1** "New sheet" in the console: upload up to 20 files or 300 pages a person; unreadable files named.
-- [ ] **P1.2** A free allowance per person (proposed ₹3/day) inside the site cap; plain message when spent.
-- [ ] **P1.3** An empty sheet suggests three questions from the person's own files.
-- [ ] **P1.4** Product numbers recorded (time to first answer, second-day return, thumbs down, cost per person), no question text.
+*Built as B1–B4 and live as B5 (log 19–22 Dec, row T56); waiting on a first real outsider.*
+- [x] **P1.1** "New sheet" in the console: upload up to 20 files or 300 pages a person; unreadable files named.
+- [x] **P1.2** A free allowance per person (proposed ₹3/day) inside the site cap; plain message when spent.
+- [x] **P1.3** An empty sheet suggests three questions from the person's own files.
+- [x] **P1.4** Product numbers recorded (time to first answer, second-day return, thumbs down, cost per person), no question text.
 
 **P2 Run it yourself** — clone to first cited answer in 15 minutes, proven in CI.
 - [x] **P2.1** Apache-2.0 licence; full git history scanned for secrets before announcing. **Done 2026-12-18:** 245 commits, nothing secret found.
@@ -223,7 +224,7 @@ parking lot in section 7 as one line, and the session moves on.
 | ~~T54~~ | ~~P2.1: Apache-2.0 licence, NOTICE for the fetched document sets, package metadata; scan all history for secrets~~ | C | ₹0 | **done 2026-12-18** — 245 commits scanned for 12 kinds of key and secret-named files: none found (only test placeholders and the example settings file); the wheel carries the licence | P2.1 |
 | ~~T55~~ | ~~R0: literature review, pre-registered analysis plan, power estimate for R1, go/no-go per research question~~ | C, then You (read, D13) | ₹0 | **done 2026-12-18** — `docs/research/`; D13 approved | R0 |
 | ~~T57~~ | ~~R1 pilot: 40 questions through the live set-up; Atlas must be wrong on 15–35%~~ | C | ≈₹27 spent | **closed 2026-12-18 (D15: no more research spend; free note written).** | **run 2026-12-18:** 3 of 40 wrong (8%) after A1 → registered "too easy"; 0 of 20 changed questions wrong; invented 2024 release dates in 4 of 20 answers. Re-pilot (D14) run the same day: 5 of 40 wrong (12%), still under the band → **R2 stopped by the registered rule**; closed-book check passed (model gives the old behaviour on 55%). Next waits on D15 (`docs/research/r1-pilot-results.md`) | R1 |
-| T56 | P1 design: who may create sheets, limits, the allowance, what is recorded; then build P1.1–P1.4 | C, then You (deploy) | ₹0 build | design note approved, then P1's "done when" test passes — **design written 2026-12-19** (`docs/p1-own-documents.md`, build steps B1–B5); D16 approved; **B1 built 2026-12-19** (sign-up switch, personal organisations, limits, ₹2/₹5 allowance; off until B5); **B2 built 2026-12-20** (own-files screen, consent, per-file results, delete all, landing button, privacy section; B4's 30-day clean-up must land before the switch goes on, as the privacy page promises it); **B3 built 2026-12-20** (three suggested questions from the person's own passages, charged to their allowance, kept until the files change; the one real model call is part of B5's live check); **B4 built 2026-12-22** (files deleted 30 days after a personal sheet's last question, run once a day from the keep-warm call; sign-up, first upload, first answer, questions a day and came-back counts, shown on the owner's overview once SELF_SERVE_OWNER_ORG is set at B5's deploy; known: an emptied sheet still holds one of the 50 places); **B5 live 2026-12-22** (switch on, 20 sheets; owner's test with a fresh Google account: sign-up to cited answer in **1 min 52 s**, ≈₹0.2; one real outsider still to come) | P1.1–P1.4 |
+| T56 | P1 design: who may create sheets, limits, the allowance, what is recorded; then build P1.1–P1.4 | C, then You (deploy) | ₹0 build | design note approved, then P1's "done when" test passes — **design written 2026-12-19** (`docs/p1-own-documents.md`, build steps B1–B5); D16 approved; **B1 built 2026-12-19** (sign-up switch, personal organisations, limits, ₹2/₹5 allowance; off until B5); **B2 built 2026-12-20** (own-files screen, consent, per-file results, delete all, landing button, privacy section; B4's 30-day clean-up must land before the switch goes on, as the privacy page promises it); **B3 built 2026-12-20** (three suggested questions from the person's own passages, charged to their allowance, kept until the files change; the one real model call is part of B5's live check); **B4 built 2026-12-22** (files deleted 30 days after a personal sheet's last question, run once a day from the keep-warm call; sign-up, first upload, first answer, questions a day and came-back counts, shown on the owner's overview once SELF_SERVE_OWNER_ORG is set at B5's deploy; known: an emptied sheet still held one of the places — fixed 2026-12-31, it gives its place up until its next upload); **B5 live 2026-12-22** (switch on, 20 sheets; owner's test with a fresh Google account: sign-up to cited answer in **1 min 52 s**, ≈₹0.2; one real outsider still to come) | P1.1–P1.4 |
 | ~~T8~~ | ~~Write the interview sheet~~ | C | ₹0 | **done 2026-11-13** — `learning/interview-sheet.md`, its numbers checked by tests | 7.1 |
 | ~~T9~~ | ~~Write the case study; publish on the site~~ | C + You | ₹0 | **done 2026-11-13** — `docs/case-study.md`, linked from the landing page, live since 2026-11-13 | 7.2 |
 | ~~T10~~ | ~~Write new resume bullets as text~~ | C | ₹0 | **done 2026-11-13** — `docs/resume-bullets.md`, its numbers checked by tests | 7.3 |
@@ -366,6 +367,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-31 — Build track restarted beside the paper, through the agent team: an emptied personal sheet now gives its place up (delete all, 30-day clean-up or last file deleted); P1 boxes ticked. ₹0.
 - 2026-12-31 — Llama's last 40 judged, ≈₹5.53 (₹6 approved): on all 108 answerable, Llama 76 correct, faithfulness AUROC 0.76 vs coverage 0.66; Gemini 0.48 vs 0.69.
 - 2026-12-31 — Llama judged on 80 of 120, ≈₹11.31 (₹15 approved; budget stop held the last 40): like Qwen, faithfulness flags most of Llama's wrong answers (AUROC 0.73) and many right ones; for Gemini only coverage helps.
 - 2026-12-31 — Qwen's 120 answers judged, ≈₹13.59 (₹15 approved): correct 68 of 108 answerable vs Gemini 97; for Qwen faithfulness does flag wrong answers (AUROC 0.78), unlike Gemini — the title may hold only for strong writers.
