@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-from unittest.mock import AsyncMock, MagicMock
+import sys
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from atlas.config import GeneratorConfig
 from atlas.interfaces.llm import GenerationResponse
@@ -43,7 +44,26 @@ async def test_note_on_makes_one_call_and_names_the_missing_parts() -> None:
     assert llm.generate.await_count == 1
     assert result.coverage is not None
     assert result.coverage.score == 0.5
-    assert result.coverage.missing == ["the reason", "the unit"]
+    assert result.coverage.missing == ["the reason"]
+    assert result.coverage.partial == ["the unit"]
+    assert "coverage" in result.stage_ms
+
+
+async def test_no_faithfulness_check_means_no_coverage_call() -> None:
+    llm = _llm()
+    pipeline = _pipeline()
+    pipeline._coverage = CoverageChecker(llm)
+    pipeline._faithfulness.enabled = False
+
+    result = await pipeline.run("What is the limit?")
+
+    assert result.coverage is None
+    llm.generate.assert_not_awaited()
+
+
+async def test_a_failing_import_is_just_a_failed_check() -> None:
+    with patch.dict(sys.modules, {"atlas.evaluation.metrics.coverage": None}):
+        assert await CoverageChecker(_llm()).check("q", "An answer.") is None
 
 
 async def test_a_refusal_is_not_measured_and_costs_nothing() -> None:

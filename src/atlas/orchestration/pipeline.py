@@ -250,10 +250,13 @@ class RAGPipeline:
         faithfulness = await self._faithfulness.check(generation.answer, chunks)
         stage_ms["faithfulness"] = _elapsed_ms(t0)
 
-        coverage = (
-            await self._coverage.check(query, generation.answer)
-            if self._coverage is not None else None
-        )
+        # Only beside a faithfulness check that runs: the note is shown with
+        # its verdict, and the streaming route follows the same rule.
+        coverage = None
+        if self._coverage is not None and self._faithfulness.enabled:
+            t0 = time.perf_counter()
+            coverage = await self._coverage.check(query, generation.answer)
+            stage_ms["coverage"] = _elapsed_ms(t0)
 
         # `is False`, not `not`: None means no verdict, and warning about an
         # answer no one audited would make the flag meaningless.

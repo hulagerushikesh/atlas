@@ -29,7 +29,8 @@ logger = structlog.get_logger(__name__)
 @dataclass
 class CoverageResult:
     score: float  # share of the question's parts given; "partly" counts half
-    missing: list[str]  # the parts not fully given
+    missing: list[str]  # the parts not given at all
+    partial: list[str]  # the parts given only partly
 
 
 class _Recorder:
@@ -51,24 +52,23 @@ class CoverageChecker:
 
     async def check(self, question: str, answer: str) -> CoverageResult | None:
         """None when there is nothing to measure (a refusal) or no usable verdict."""
-        # Imported here so a server with the note off never loads the
-        # evaluation package.
-        from atlas.evaluation.metrics.coverage import CoverageMetric  # noqa: PLC0415
-
         try:
+            # Imported here so a server with the note off never loads the
+            # evaluation package; inside the try so a failed import is just
+            # another failed check.
+            from atlas.evaluation.metrics.coverage import CoverageMetric  # noqa: PLC0415
+
             recorder = _Recorder(self._llm)
             metric = CoverageMetric(cast(BaseLLMProvider, recorder))
             verdict = await metric.score(question, "", answer, [], [])
             if not verdict.applicable:
                 return None
             parsed = parse_json_response(recorder.content)
-            missing = [
-                str(ask)
-                for ask, given in zip(parsed["asks"], parsed["gives"], strict=True)
-                if given != "yes"
-            ]
+            parts = list(zip(parsed["asks"], parsed["gives"], strict=True))
+            missing = [str(ask) for ask, given in parts if given == "no"]
+            partial = [str(ask) for ask, given in parts if given == "partly"]
         except Exception as exc:  # noqa: BLE001 -- the answer must survive this
             logger.warning("coverage_check_failed", error=str(exc),
                            error_type=type(exc).__name__)
             return None
-        return CoverageResult(score=verdict.score, missing=missing)
+        return CoverageResult(score=verdict.score, missing=missing, partial=partial)
