@@ -93,9 +93,6 @@ each number.
 
 \section{Related work}
 \label{sec:related}
-\todo{Full texts of Q-CARE and Mohammadi to be read before this section is final; the
-lines below rest on their abstracts.}
-
 \paragraph{Grounded is not correct.} RAGAS \citep{es2023ragas}, ARES
 \citep{saadfalcon2023ares} and RAGChecker \citep{ru2024ragchecker} score answers
 against retrieved context; FActScore \citep{min2023factscore} and attribution work
@@ -103,14 +100,22 @@ against retrieved context; FActScore \citep{min2023factscore} and attribution wo
 \citep{muller2024grouse} shows that LLM judges themselves miss failure modes. Our
 faithfulness signal follows this claim-decompose-then-verify pattern.
 
-\paragraph{Completeness and partial coverage.} Q-CARE \citep{choi2026qcare} scores
-the share of a query's sub-parts that an answer addresses, and TREC RAG nugget
-evaluation \citep{trecrag2026} does so against reference nuggets. Our coverage check is
-a replication of this idea with a different prompt; we claim only the comparison with
-faithfulness as a \emph{correctness} signal. Mohammadi \citep{mohammadi2026partial}
-scores three-part questions part by part and finds that small open models fill
-uncovered parts from memory while a commercial flash-lite model does not; our
-part-level labels follow that design, and our results agree with it on a real release.
+\paragraph{Completeness and partial coverage.} Q-CARE \citep{choi2026qcare} splits a
+query into sub-queries and scores completeness as the share of sub-queries that the
+answer's claims are sufficient to answer, beside a verifiability score close to faithfulness. It validates
+both against human judgments (Pearson correlation), not against answer correctness.
+Our coverage check uses the same idea with a graded scale (yes, partly, no) and reads
+only the question and the answer. What we add is the test Q-CARE does not run:
+completeness versus a faithfulness-style score as a predictor of \emph{correct}, under
+real version change. Mohammadi \citep{mohammadi2026partial} scores three-part questions
+part by part, with knowledge packages written by the author. Under a default
+instruction, qwen2.5:7b fills 0.98 of uncovered parts and gemini-3.5-flash-lite 0.81.
+Under a two-sentence ``answer only from the material'' instruction, the Gemini model
+fills none of 786 uncovered parts, while qwen2.5:7b still fills 0.46. Our key-fact labels
+are a coarser cousin of its part-level verdicts. Our finding points the same way, with
+small open writers adding unsupported material far more often than a commercial
+flash-lite writer, in a different setting (a real release and its changelog). The
+caveat is shared too: in both studies the commercial model judges its own answers.
 
 \paragraph{Memory versus documents.} Models can cling to strong priors against context
 \citep{longpre2021entity,xie2023chameleon,xu2024conflicts}; ClashEval
@@ -131,7 +136,10 @@ model, using the release's changelog as ground truth, and compares trust signals
 
 \paragraph{Pre-registration.} The analysis plan, its amendment A2 (H4--H6, splits and
 stop rules) and every later addendum were committed to a public git repository before
-the data they govern existed \todo{cite the repository and commit hashes}. The test
+the data they govern existed, in the public repository
+\url{https://github.com/hulagerushikesh/atlas} (analysis plan \texttt{4765e74};
+amendment A2 \texttt{edb7947}; frozen test set \texttt{122c115}; step~C
+\texttt{8a24e64}; closed-book labelling rubric \texttt{bc9557f}). The test
 file's SHA-256 was committed before any model answered it, and a unit test fails if
 the file changes. Every deviation is recorded as a dated addendum. We list the
 deviations that matter in \S\ref{sec:limits}.
@@ -343,8 +351,8 @@ paid run, checked labels, and is responsible for the content. \todo{author edits
 
 \section*{Reproducibility}
 \begin{sloppypar}
-Questions, raw answers, judge outputs, labels and code are public \todo{repository URL
-and release tag}. \texttt{scripts/r2\_tables.py} rebuilds the per-question table from
+Questions, raw answers, judge outputs, labels and code are public at
+\url{https://github.com/hulagerushikesh/atlas} \todo{release tag, made on submission day}. \texttt{scripts/r2\_tables.py} rebuilds the per-question table from
 raw outputs, and \texttt{scripts/r2\_analysis.py} rebuilds every number in
 \S\ref{sec:results}. Both have a check mode that fails if a committed number is stale.
 Total spend on model calls for the study was about \texttt{INR}~110 (about US\$1.25).
