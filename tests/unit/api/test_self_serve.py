@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -328,6 +329,65 @@ class TestOwnSheetRoutes:
         asked = {c.args[0] for c in parts.indexer.delete_document.await_args_list}
         assert asked == {document_id(s) for s in ("a.md", "b.md", "gone.md")}
         assert asyncio.run(self_serve.record_for(ws))["files"] == {}
+
+
+class TestEmptiedSheetPlace:
+    """An emptied sheet gives its place up; uploading again takes one back."""
+
+    @pytest.fixture(autouse=True)
+    def _one_place(self, site: Site) -> Iterator[None]:
+        self_serve.configure(SelfServeConfig(enabled=True, max_sheets=1, upload_interval_s=0))
+        retention.reset()
+        yield
+        retention.reset()
+
+    def _up(self, c: TestClient) -> Any:
+        return TestUploads()._up(c, ("a.md", b"x"))
+
+    def _delete_all(self, c: TestClient) -> None:
+        assert c.delete("/me/sheet/documents", headers=CONSOLE).status_code == 200
+
+    def test_a_full_site_refuses_a_new_sheet(self, site: Site) -> None:
+        assert self._up(site.sign_in("ana@gmail.com")).status_code == 200
+        assert _sheets(site.sign_in("bo@gmail.com")) == []
+
+    def test_delete_all_frees_the_place(self, site: Site) -> None:
+        ana = site.sign_in("ana@gmail.com")
+        assert self._up(ana).status_code == 200
+        self._delete_all(ana)
+        assert _sheets(site.sign_in("bo@gmail.com")) == [self_serve.SHEET_NAME]
+
+    def test_the_30_day_clean_up_frees_the_place(self, site: Site) -> None:
+        assert self._up(site.sign_in("ana@gmail.com")).status_code == 200
+        state = site.app.state.atlas
+        swept = asyncio.run(retention.sweep(state.registry, state.cache,
+                                            now=time.time() + 31 * DAY))
+        assert swept is not None and swept["cleared"] == 1
+        assert _sheets(site.sign_in("bo@gmail.com")) == [self_serve.SHEET_NAME]
+
+    def test_deleting_the_last_file_frees_the_place(self, site: Site) -> None:
+        ana = site.sign_in("ana@gmail.com")
+        assert self._up(ana).status_code == 200
+        asyncio.run(self_serve.forget_file(_personal_ws(ana), "a.md"))
+        assert _sheets(site.sign_in("bo@gmail.com")) == [self_serve.SHEET_NAME]
+
+    def test_the_emptied_person_can_use_their_sheet_again(self, site: Site) -> None:
+        ana = site.sign_in("ana@gmail.com")
+        self._delete_all(ana)
+        assert self._up(ana).status_code == 200
+        # Their place is taken again, so the site is full again.
+        assert _sheets(site.sign_in("bo@gmail.com")) == []
+
+    def test_coming_back_to_a_full_site_is_refused_until_a_place_frees(
+            self, site: Site) -> None:
+        ana = site.sign_in("ana@gmail.com")
+        self._delete_all(ana)
+        bo = site.sign_in("bo@gmail.com")
+        r = self._up(ana)
+        assert r.status_code == 409 and r.json()["detail"]["code"] == "self_serve_full"
+        assert r.json()["detail"]["rejected"][0]["filename"] == "a.md"
+        self._delete_all(bo)
+        assert self._up(ana).status_code == 200
 
 
 # ── B3: suggested questions ──────────────────────────────────────────────────
