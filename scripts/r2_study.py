@@ -9,6 +9,7 @@ r2_study.py — the January preprint study (amendment A2 in docs/research/r0-ana
     python scripts/r2_study.py local --set test --model qwen2.5:3b   # free: live passages
     python scripts/r2_study.py closed --model qwen2.5:3b             # free: closed-book, test set
     python scripts/r2_study.py closed --model gemini             # paid ≈₹2, stops before ₹3
+    python scripts/r2_study.py local --set test --model gemini --fixes 12 --budget 18  # paid
 
 A local writer answers each question from exactly the passages Atlas's live
 pipeline gave Gemini for the same question (stored, in order, in that run's
@@ -258,15 +259,43 @@ async def _closed(model: str, limit: int | None) -> int:
     return 0
 
 
-async def _local(set_name: str, model: str, limit: int | None, fixes: str = "none") -> int:
+async def _local(set_name: str, model: str, limit: int | None, fixes: str = "none",
+                 budget_inr: float = GEMINI_BUDGET_INR) -> int:
     from atlas.config import OpenAIConfig
     from atlas.logging import configure_logging
     from atlas.orchestration.generator import OUT_OF_SCOPE_MSG, AnswerGenerator
     from atlas.orchestration.llm import OpenAILLMProvider
 
     configure_logging(level="WARNING", json=False)
-    if not _pinned(model):
+    # Step C (A2 addendum 2026-12-31): the serving model rewrites its own test
+    # answers from the same stored passages with the fixes on. Paid, test set only.
+    paid = model == GEMINI
+    if paid:
+        import release_gate as gate
+        import run_eval
+
+        from atlas.config import get_settings
+        from atlas.cost import USD_TO_INR, estimate_usage_cost
+
+        if set_name != "test" or fixes == "none":
+            print("The serving model replays the test set with fixes on only.", file=sys.stderr)
+            return 1
+        settings = get_settings()
+        differ = run_eval.live_settings_differ(
+            settings, gate.deploy_models(gate.DEPLOY_SCRIPT.read_text()))
+        if differ:
+            print(f"Error: settings differ from the live site: {differ}", file=sys.stderr)
+            return 1
+        model = settings.openai.primary_model
+        config = settings.openai.model_copy(update={"fallback_model": model})
+        digest = None
+    elif not _pinned(model):
         return 1
+    else:
+        # The key is never sent anywhere: Ollama ignores it, the client requires one.
+        config = OpenAIConfig(api_key="ollama", base_url=f"{OLLAMA}/v1",
+                              primary_model=model, fallback_model=model)
+        digest = WRITERS[model]
     if set_name == "test":
         if not frozen_ok(TEST_SET.read_bytes(), TEST_HASH.read_text()):
             print("Test set does not match its frozen hash; refusing to run.", file=sys.stderr)
@@ -285,12 +314,16 @@ async def _local(set_name: str, model: str, limit: int | None, fixes: str = "non
     path.parent.mkdir(parents=True, exist_ok=True)
     queue = todo(rows, _done_ids(path), limit)
     fix1, fix2 = FIXES[fixes]
-    # The key is never sent anywhere: Ollama ignores it, the client requires one.
-    generator = AnswerGenerator(OpenAILLMProvider(OpenAIConfig(
-        api_key="ollama", base_url=f"{OLLAMA}/v1", primary_model=model, fallback_model=model)),
-        answer_supported_part=fix1, strict_details=fix2)
-    print(f"{model} (fixes: {fixes}): {len(queue)} of {len(rows)} {set_name} questions (free)…")
+    llm = OpenAILLMProvider(config)
+    generator = AnswerGenerator(llm, answer_supported_part=fix1, strict_details=fix2)
+    print(f"{model} (fixes: {fixes}): {len(queue)} of {len(rows)} {set_name} questions "
+          f"({f'paid, stops before ₹{budget_inr:.0f}' if paid else 'free'})…")
     for n, row in enumerate(queue, 1):
+        if paid:
+            spent = estimate_usage_cost(llm.usage.by_model) * USD_TO_INR
+            if over_budget(spent, budget_inr, next_call_inr=0.2):
+                print(f"Stopped at ₹{spent:.2f}: the next call could pass the budget.")
+                break
         t0 = time.perf_counter()
         if row["out_of_scope"]:
             answer, prompt_tokens, completion_tokens = OUT_OF_SCOPE_MSG, 0, 0
@@ -299,12 +332,12 @@ async def _local(set_name: str, model: str, limit: int | None, fixes: str = "non
             answer = result.answer
             prompt_tokens, completion_tokens = result.prompt_tokens, result.completion_tokens
         seconds = round(time.perf_counter() - t0, 1)
-        if prompt_tokens >= CONTEXT_TOKENS:
+        if not paid and prompt_tokens >= CONTEXT_TOKENS:
             print(f"{row['id']}: prompt filled the {CONTEXT_TOKENS}-token window; "
                   "passages may have been cut", file=sys.stderr)
         with path.open("a") as f:
             f.write(json.dumps({"id": row["id"], "question": row["question"], "model": model,
-                                "digest": WRITERS[model], "fixes": fixes, "answer": answer,
+                                "digest": digest, "fixes": fixes, "answer": answer,
                                 "chunk_ids": row["chunk_ids"],
                                 **({"passages_from": row["passages_from"]}
                                    if "passages_from" in row else {}),
@@ -313,6 +346,9 @@ async def _local(set_name: str, model: str, limit: int | None, fixes: str = "non
                                 "at": time.strftime("%Y-%m-%d %H:%M:%S")},
                                ensure_ascii=False) + "\n")
         print(f"  {n}/{len(queue)} {row['id']} {seconds:.0f}s, {prompt_tokens} prompt tokens")
+    if paid:
+        spent = estimate_usage_cost(llm.usage.by_model) * USD_TO_INR
+        print(f"Spent ≈₹{spent:.2f} on {llm.model_calls}")
     print(f"Answers: {path}")
     return 0
 
@@ -326,6 +362,8 @@ if __name__ == "__main__":
     local.add_argument("--model", required=True)
     local.add_argument("--limit", type=int)
     local.add_argument("--fixes", default="none", choices=sorted(FIXES))
+    local.add_argument("--budget", type=float, default=GEMINI_BUDGET_INR,
+                       help="₹ approved (--model gemini only)")
     closed = sub.add_parser("closed")
     closed.add_argument("--model", required=True)
     closed.add_argument("--limit", type=int)
@@ -334,4 +372,4 @@ if __name__ == "__main__":
         sys.exit(_check())
     if args.cmd == "closed":
         sys.exit(asyncio.run(_closed(args.model, args.limit)))
-    sys.exit(asyncio.run(_local(args.set, args.model, args.limit, args.fixes)))
+    sys.exit(asyncio.run(_local(args.set, args.model, args.limit, args.fixes, args.budget)))

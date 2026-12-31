@@ -42,6 +42,17 @@ def test_replay_index_accepts_only_the_registered_run() -> None:
         judge.replay_index([json.dumps(_row()), json.dumps(_row())], "qwen2.5:3b")
 
 
+def test_replay_index_takes_the_serving_model_with_fixes_on() -> None:
+    serving = _row(model="gemini-3.1-flash-lite", digest=None, fixes="12")
+    got = judge.replay_index([json.dumps(serving)], "gemini-3.1-flash-lite", "12")
+    assert set(got) == {"q dt-001"}
+    with pytest.raises(ValueError, match="registered"):
+        judge.replay_index([json.dumps(serving)], "gemini-3.1-flash-lite")
+    with pytest.raises(ValueError, match="pinned"):
+        judge.replay_index([json.dumps({**serving, "digest": "0" * 64})],
+                           "gemini-3.1-flash-lite", "12")
+
+
 def test_replay_pipeline_returns_the_saved_answer_and_passages() -> None:
     pipe = judge.ReplayPipeline({"q dt-001": _row()}, {"c1": "chunk"})
     out = asyncio.run(pipe.run("q dt-001"))

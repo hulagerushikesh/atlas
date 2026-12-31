@@ -5,6 +5,7 @@ the live runs used (steps E–F of docs/research/plan-preprint-jan-2027.md). PAI
 
     python scripts/r2_judge.py --writer qwen2.5:3b --batch stepA --budget 15
     python scripts/r2_judge.py --writer qwen2.5:3b --batch stepB1 --budget 15 --spent 4.8
+    python scripts/r2_judge.py --writer gemini --fixes 12 --batch stepA --budget 40 --spent 12
 
 Nothing is generated again: a replay pipeline hands each judge the writer's saved
 answer (eval_data/research/r2/test__<writer>.jsonl) and the passages it was given,
@@ -56,16 +57,18 @@ def fits_budget(spent_inr: float, questions: int, budget_inr: float,
     return spent_inr + questions * per_question * margin <= budget_inr
 
 
-def replay_index(lines: list[str], writer: str) -> dict[str, dict[str, Any]]:
-    """Saved answers by question text, checked: one writer, the pinned build,
-    fixes off, and passages from a live test report."""
+def replay_index(lines: list[str], writer: str,
+                 fixes: str = "none") -> dict[str, dict[str, Any]]:
+    """Saved answers by question text, checked: one writer, the pinned build (no
+    digest for the serving model), the expected fixes, and passages from a live
+    test report."""
     reports = {p.name for p in study.TEST_REPORTS}
     out: dict[str, dict[str, Any]] = {}
     for n, line in enumerate((x for x in lines if x.strip()), 1):
         r = json.loads(line)
         if r.get("model") != writer or r.get("digest") != study.WRITERS.get(writer):
             raise ValueError(f"line {n}: not the pinned {writer}")
-        if r.get("fixes") != "none" or r.get("passages_from") not in reports:
+        if r.get("fixes") != fixes or r.get("passages_from") not in reports:
             raise ValueError(f"line {n}: fixes or passages_from is not the registered run")
         if r["question"] in out:
             raise ValueError(f"line {n}: {r['id']} appears twice")
@@ -121,9 +124,16 @@ async def main(args: argparse.Namespace) -> int:
         print(f"Error: judge settings differ from the live site: {differ}", file=sys.stderr)
         return 1
 
-    path = study.out_path("test", args.writer)
+    o = settings.openai
+    # "gemini" is the serving model's own replay with the fixes on (step C).
+    writer = o.primary_model if args.writer == study.GEMINI else args.writer
+    if writer not in study.WRITERS and args.fixes == "none":
+        print("Error: the serving model's fixes-off answers are the live reports.",
+              file=sys.stderr)
+        return 1
+    path = study.out_path("test", writer, args.fixes)
     text = path.read_text()
-    answers = replay_index(text.splitlines(), args.writer)
+    answers = replay_index(text.splitlines(), writer, args.fixes)
     wanted = run_eval.only_ids(BATCHES[args.batch].read_text())
     dataset, _ = load_dataset(study.TEST_SET)
     dataset = dataset.model_copy(update={"samples": [s for s in dataset.samples
@@ -141,15 +151,15 @@ async def main(args: argparse.Namespace) -> int:
     metrics = run_eval._build_metrics(settings)
     metrics.append(AnswerCorrectMetric(OpenAILLMProvider(settings.openai),
                                        gate._key_facts(dataset)))
-    o = settings.openai
-    run_name = f"r2-judge-{args.writer.replace(':', '_')}-{args.batch}"
+    tag = "" if args.fixes == "none" else f"-fix{args.fixes}"
+    run_name = f"r2-judge-{writer.replace(':', '_')}{tag}-{args.batch}"
     config = PipelineConfig(
         name=run_name,
-        description=(f"chat={args.writer} writer=local digest={study.WRITERS[args.writer]} "
-                     f"judge={o.primary_model} keyword_store=qdrant fixes=none "
+        description=(f"chat={writer} writer=local digest={study.WRITERS.get(writer, 'none')} "
+                     f"judge={o.primary_model} keyword_store=qdrant fixes={args.fixes} "
                      f"answers={path.name} answers_sha={answers_sha(text)}"),
         overrides={})
-    print(f"Judging {n} {args.writer} answers ({args.batch}), forecast "
+    print(f"Judging {n} {writer} (fixes {args.fixes}) answers ({args.batch}), forecast "
           f"≈₹{n * JUDGE_INR_PER_QUESTION:.2f}…")
     result = await EvalRunner(pipeline=ReplayPipeline(answers, study._load_index()),
                               metrics=metrics, concurrency=4).run(dataset, config)
@@ -163,7 +173,8 @@ async def main(args: argparse.Namespace) -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--writer", required=True, choices=sorted(study.WRITERS))
+    parser.add_argument("--writer", required=True, choices=sorted([*study.WRITERS, study.GEMINI]))
+    parser.add_argument("--fixes", default="none", choices=sorted(study.FIXES))
     parser.add_argument("--batch", required=True, choices=sorted(BATCHES))
     parser.add_argument("--budget", type=float, required=True, help="₹ approved")
     parser.add_argument("--spent", type=float, default=0.0, help="₹ already spent of it")

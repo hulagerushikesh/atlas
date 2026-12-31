@@ -94,6 +94,8 @@ class Build:
     parse_misses: Counter[str] = field(default_factory=Counter)
     # r2_judge reports: answer file name -> the sha256 it scored.
     judged: dict[str, str] = field(default_factory=dict)
+    # KEY of every row an r2_judge report scored: it replaces the answer file's row.
+    replayed: set[tuple[str, ...]] = field(default_factory=set)
 
 
 # ── pure pieces (tested) ──────────────────────────────────────────────────────
@@ -274,8 +276,11 @@ def report_rows(report: dict[str, Any], name: str, frozen: dict[str, dict[str, A
     if desc.get("writer") == "local":
         # An r2_judge report: a local writer's saved answers, scored by the judges.
         digest = desc.get("digest", "")
-        if digest != study.WRITERS.get(desc["chat"]):
+        # The serving model has no digest; it is replayed only with fixes on (step C).
+        served = desc["chat"] == GEMINI_MODEL and digest == "none" and fixes != "none"
+        if not served and digest != study.WRITERS.get(desc["chat"]):
             raise TableError(f"{name}: digest is not the A2 pin for {desc['chat']}")
+        digest = "" if served else digest
         answers, sha = desc.get("answers", ""), desc.get("answers_sha", "")
         if answers != study.out_path("test", desc["chat"], fixes).name or not sha:
             raise TableError(f"{name}: answers={answers} is not the writer's answer file")
@@ -303,6 +308,8 @@ def report_rows(report: dict[str, Any], name: str, frozen: dict[str, dict[str, A
         row["a2_label"], row["a2_note"] = a2_label(
             row, by_name.get("answer_correct"), "answer_correct" in present, local=False)
         rows.append(row)
+    if desc.get("writer") == "local":
+        build.replayed |= {tuple(r[k] for k in KEY) for r in rows}
 
     absent = [m for m in METRICS if m not in present]
     if absent:
@@ -365,9 +372,11 @@ def local_rows(lines: list[str], name: str, frozen: dict[str, dict[str, Any]],
     for r in parsed:
         _check_question(frozen, name, r["id"], r["question"])
         model = r.get("model")
-        # The serving model has no local digest: it is allowed closed-book only,
-        # and only as the model the live pipeline uses (study.GEMINI run).
-        served = closed and model == GEMINI_MODEL and r.get("digest") is None
+        # The serving model has no local digest: it is allowed closed-book, or
+        # replaying its own passages with fixes on (step C), and only as the model
+        # the live pipeline uses (study.GEMINI run).
+        served = (model == GEMINI_MODEL and r.get("digest") is None
+                  and (closed or r.get("fixes") not in (None, "none")))
         if not served and (model not in study.WRITERS
                            or r.get("digest") != study.WRITERS[model]):
             raise TableError(f"{name}: {r['id']} digest is not the A2 pin for {model}")
@@ -386,7 +395,7 @@ def local_rows(lines: list[str], name: str, frozen: dict[str, dict[str, Any]],
                 raise TableError(f"{name}: {r['id']} passages_from={source} is not one of "
                                  "the live test reports")
             row["keyword_store"] = "qdrant"
-        row.update({"writer": model, "writer_digest": r["digest"],
+        row.update({"writer": model, "writer_digest": r["digest"] or "",
                     "mode": "closed_book" if closed else "retrieval", "fixes": fixes,
                     "condition": "final", "run_name": Path(name).stem, "source_file": name,
                     "run_time": fmt(r.get("at")), "status": status_of(r["answer"])})
@@ -487,12 +496,9 @@ def build_tables(root: Path) -> dict[Path, str]:
             raise TableError(f"{answers}: changed since it was judged (answers_sha differs)")
     # A judged report carries the same answers with scores; it replaces the
     # unscored rows from the answer file it names.
-    scored = {tuple(r[k] for k in KEY) for r in build.rows
-              if r["writer_digest"] and r["mode"] == "retrieval"
-              and r["source_file"].startswith(REPORTS.as_posix())}
     build.rows = [r for r in build.rows
                   if not (r["source_file"].startswith(study.OUT_DIR.as_posix())
-                          and tuple(r[k] for k in KEY) in scored)]
+                          and tuple(r[k] for k in KEY) in build.replayed)]
     check_duplicates(build.rows)
     return {CSV_PATH: render_csv(build.rows), SUMMARY_PATH: render_summary(build, frozen)}
 
