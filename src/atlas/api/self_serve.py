@@ -139,7 +139,19 @@ def wait_seconds(record: dict[str, Any], cfg: SelfServeConfig, now: float) -> in
 
 
 async def sheet_count(store: tenancy.TenancyStore) -> int:
-    return len(await store.list_records(KIND))
+    """Places taken. A sheet that was emptied gave its place up (``released``)."""
+    return sum(not r.get("released") for r in await store.list_records(KIND))
+
+
+async def take_place_back(record: dict[str, Any]) -> bool:
+    """Before files go back onto an emptied sheet: False when every place is
+    taken. The caller saves the record."""
+    if record.get("released"):
+        if await sheet_count(tenancy.get_tenancy()) >= _config.max_sheets:
+            logger.warning("self_serve_full", max_sheets=_config.max_sheets)
+            return False
+        del record["released"]
+    return True
 
 
 async def record_for(ws: tenancy.Workspace) -> dict[str, Any]:
@@ -182,9 +194,12 @@ async def open_personal(store: tenancy.TenancyStore, email: str, name: str) -> t
 
 
 async def forget_file(ws: tenancy.Workspace, source: str) -> None:
-    """Give a deleted file's pages back to its personal sheet."""
+    """Give a deleted file's pages back to its personal sheet, and after the
+    last one its place too."""
     if not is_personal(ws.org_id):
         return
     record = await record_for(ws)
     if record["files"].pop(source, None) is not None:
+        if not record["files"]:
+            record["released"] = True
         await save(ws, record)

@@ -110,6 +110,9 @@ site cap ₹50/day ─┬─ keyless demo ₹10/day        (unchanged)
   job runs from the keep-warm call (every ten minutes, first call of each UTC day),
   not the backup job, which runs without the service's index, cache or settings.
   Still no new scheduler. "Last question" falls back to the last upload.
+  An emptied sheet (clean-up, delete all, or its last file deleted) does not count
+  toward the self-serve total; its owner's next upload takes a place again, and is
+  refused if none is free.
 - **Privacy page.** It gains a section on uploaded files:
   - what is stored and where;
   - that files go to Google's Gemini API for indexing and answering;

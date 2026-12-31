@@ -329,6 +329,12 @@ async def ingest_upload(
             )
 
         if personal:
+            if not await self_serve.take_place_back(record):
+                message = "Uploads for new people are full for now. Try again later."
+                raise HTTPException(status_code=409, detail={
+                    "code": "self_serve_full", "message": message,
+                    # The console shows the reason file by file.
+                    "rejected": [{"filename": n, "reason": message} for n in accepted]})
             # Counted from here, so a failing upload cannot be retried in a loop.
             record["last_upload_at"] = time.time()
             await self_serve.save(ws, record)

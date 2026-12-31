@@ -4,7 +4,8 @@ P1: a personal sheet's files are deleted 30 days after its last question
 
 "Last question" falls back to the last upload, then to the sheet's creation,
 so files uploaded and never asked about are deleted 30 days after the upload.
-The sheet and the account stay, empty, so the person can start again; their
+The sheet and the account stay, empty, so the person can start again (their
+place in the self-serve total is free until they upload); their
 event counts (funnel.py) stay too, since they hold no file or question text.
 
 When: from `/warm`, which `atlas-keepwarm` calls every ten minutes, on an
@@ -71,6 +72,7 @@ async def clear_sheet(registry: Any, cache: QueryCache, ws: tenancy.Workspace,
         removed += await components.indexer.delete_document(document_id(source))
     await sheet_changed(registry, corpus, ws, cache)
     record["files"] = {}
+    record["released"] = True   # its place goes to whoever needs one
     record.pop("suggestions", None)
     await self_serve.save(ws, record)
     return len(sources), removed
