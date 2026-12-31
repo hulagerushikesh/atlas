@@ -54,6 +54,7 @@ import structlog
 
 from atlas.interfaces.reranker import BaseReranker
 from atlas.interfaces.retriever import RetrievedChunk
+from atlas.orchestration.coverage import CoverageChecker, CoverageResult
 from atlas.orchestration.decomposer import QueryDecomposer
 from atlas.orchestration.faithfulness import FaithfulnessChecker, FaithfulnessResult
 from atlas.orchestration.generator import (
@@ -128,6 +129,8 @@ class PipelineResult:
     # Wall-clock per stage, keyed by stage name. Retrieval and grading
     # accumulate across grader-driven retries.
     stage_ms: dict[str, float] = field(default_factory=dict)
+    # None = not measured: the note is off, a refusal, or the check failed.
+    coverage: CoverageResult | None = None
     # Convenience accessors
     answer: str = field(init=False)
     # None = no verdict: the check did not run, or there was nothing to
@@ -176,6 +179,7 @@ class RAGPipeline:
         faithfulness: FaithfulnessChecker,
         reranker: BaseReranker | None = None,
         hyde: HyDEExpander | None = None,
+        coverage: CoverageChecker | None = None,
     ) -> None:
         self._retriever = retriever
         self._router = router
@@ -192,6 +196,8 @@ class RAGPipeline:
         # so a pipeline built without one cannot accidentally be paying for
         # an extra call per search.
         self._hyde = hyde
+        # None, the default, means no coverage call is ever made.
+        self._coverage = coverage
 
     async def run(self, query: str, probe: RetrievalPass | None = None) -> PipelineResult:
         """*probe* is a search the caller already ran with the question as
@@ -244,6 +250,14 @@ class RAGPipeline:
         faithfulness = await self._faithfulness.check(generation.answer, chunks)
         stage_ms["faithfulness"] = _elapsed_ms(t0)
 
+        # Only beside a faithfulness check that runs: the note is shown with
+        # its verdict, and the streaming route follows the same rule.
+        coverage = None
+        if self._coverage is not None and self._faithfulness.enabled:
+            t0 = time.perf_counter()
+            coverage = await self._coverage.check(query, generation.answer)
+            stage_ms["coverage"] = _elapsed_ms(t0)
+
         # `is False`, not `not`: None means no verdict, and warning about an
         # answer no one audited would make the flag meaningless.
         if faithfulness.is_faithful is False:
@@ -269,6 +283,7 @@ class RAGPipeline:
             grader_retries=retries,
             generation=generation,
             faithfulness=faithfulness,
+            coverage=coverage,
             evidence=retrieval.evidence,
             hypotheses=retrieval.hypotheses,
             stage_ms=stage_ms,

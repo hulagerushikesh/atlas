@@ -40,6 +40,7 @@ from atlas.ingestion.indexer import DocumentIndexer
 from atlas.ingestion.keyword import SUFFIX as KEYWORD_SUFFIX
 from atlas.ingestion.keyword import QdrantKeywordIndex
 from atlas.ingestion.sparse import BM25SparseIndex, corpus_entry
+from atlas.orchestration.coverage import CoverageChecker
 from atlas.orchestration.decomposer import QueryDecomposer
 from atlas.orchestration.faithfulness import FaithfulnessChecker
 from atlas.orchestration.generator import AnswerGenerator
@@ -240,6 +241,7 @@ class NamespaceRegistry:
             faithfulness=FaithfulnessChecker(s.llm),
             reranker=s.reranker,
             hyde=HyDEExpander(s.llm, cfg.hyde) if cfg.hyde.enabled else None,
+            coverage=CoverageChecker(s.llm) if cfg.generator.coverage_note else None,
         )
 
         indexer = DocumentIndexer(

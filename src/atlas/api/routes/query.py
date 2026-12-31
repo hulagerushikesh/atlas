@@ -292,6 +292,9 @@ def _build_response(
         ),
         evidence=_evidence_response(result.evidence, citation_by_chunk),
         hypotheses=list(result.hypotheses),
+        coverage_score=result.coverage.score if result.coverage else None,
+        coverage_missing=list(result.coverage.missing) if result.coverage else [],
+        coverage_partial=list(result.coverage.partial) if result.coverage else [],
     )
 
 
@@ -391,6 +394,9 @@ class _StreamCapture:
     is_faithful: bool | None = None
     faithfulness_score: float | None = None
     unsupported_claims: list[str] = field(default_factory=list)
+    coverage_score: float | None = None
+    coverage_missing: list[str] = field(default_factory=list)
+    coverage_partial: list[str] = field(default_factory=list)
     stage_ms: dict[str, float] = field(default_factory=dict)
 
 
@@ -436,6 +442,9 @@ def _cache_entry(
         unsupported_claims=capture.unsupported_claims,
         evidence=capture.evidence,
         hypotheses=[],
+        coverage_score=capture.coverage_score,
+        coverage_missing=capture.coverage_missing,
+        coverage_partial=capture.coverage_partial,
     ).model_dump()
 
 
@@ -512,7 +521,12 @@ async def _replay_stream(payload: dict[str, Any]) -> AsyncIterator[str]:
                 "is_faithful": None, "verdict_pending": has_verdict,
                 "cached": True})
     if has_verdict:
-        yield _evt({"type": "verdict",
+        # Stored only when the faithfulness check ran, so it travels with the
+        # verdict here as it does live.
+        coverage: dict[str, Any] = {k: payload[k] for k in
+                                    ("coverage_score", "coverage_missing", "coverage_partial")
+                                    if k in payload}
+        yield _evt({"type": "verdict", **coverage,
                     "is_faithful": payload.get("is_faithful"),
                     "score": payload.get("faithfulness_score"),
                     "unsupported_claims": payload.get("unsupported_claims") or [],
@@ -921,6 +935,18 @@ async def _stream_events(
             # query; caching a missing one costs the claim the product makes.
             cap.complete = False
         payload["ms"] = round((time.perf_counter() - t0) * 1000)
+        # After the timer: `ms` stays the faithfulness check's own time.
+        if pipeline._coverage is not None:
+            t0 = time.perf_counter()
+            coverage = await counted(usage, pipeline._coverage.check(query, full_answer))
+            cap.stage_ms["coverage"] = round((time.perf_counter() - t0) * 1000)
+            if coverage is not None:
+                cap.coverage_score = coverage.score
+                cap.coverage_missing = coverage.missing
+                cap.coverage_partial = coverage.partial
+                payload["coverage_score"] = coverage.score
+                payload["coverage_missing"] = coverage.missing
+                payload["coverage_partial"] = coverage.partial
         yield _evt(payload)
         cap.is_faithful = payload["is_faithful"]
         cap.faithfulness_score = payload["score"]
@@ -1059,6 +1085,10 @@ async def _serve_reused(request: Request, query: str, namespace: str,
     await _charge(usage, spend, api_key_id=getattr(request.state, "api_key_id", None),
                   namespace=namespace, latency_ms=latency_ms)
     served = {**hit, "query": query, "cached": True}
+    # Coverage was measured against the other wording's parts, not this one's.
+    served.pop("coverage_score", None)
+    served.pop("coverage_missing", None)
+    served.pop("coverage_partial", None)
     spawn(cache.set(query, served, cache_key, cache_access, version), name="cache_set_reuse")
     logger.info("query_evidence_reused", stream=stream, namespace=namespace,
                 **_evidence_fields(hit.get("retrieved_chunk_ids") or []))

@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_serializer
 
 # ── /query ────────────────────────────────────────────────────────────────────
 
@@ -103,6 +103,25 @@ class QueryResponse(BaseModel):
     # Empty otherwise. Exposed because a search run on text the caller never
     # wrote is not debuggable from the query alone.
     hypotheses: list[str] = []
+    # The "may be incomplete" signal (GENERATOR_COVERAGE_NOTE). Left out of the
+    # JSON when not measured, so a response with the note off is unchanged.
+    coverage_score: float | None = None
+    coverage_missing: list[str] = []  # parts of the question not given
+    coverage_partial: list[str] = []  # parts given only partly
+
+    # No return annotation on purpose: with one, pydantic builds the
+    # serialization JSON schema from it (``Any`` gives ``{}``) instead of from
+    # the fields.
+    @model_serializer(mode="wrap")
+    def _omit_unmeasured_coverage(  # type: ignore[no-untyped-def]
+        self, handler: SerializerFunctionWrapHandler
+    ):
+        data = handler(self)
+        if self.coverage_score is None:
+            data.pop("coverage_score", None)
+            data.pop("coverage_missing", None)
+            data.pop("coverage_partial", None)
+        return data
 
 
 class TokenUsage(BaseModel):
