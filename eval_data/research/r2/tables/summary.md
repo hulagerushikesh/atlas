@@ -20,6 +20,7 @@ Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_questio
 
 - `eval_data/reports/r2-judge-llama3.2_latest-stepA_20261231-100907.json`: 40 rows, run 2026-12-31 10:09:07, llama3.2:latest / none / keyword_store=qdrant
 - `eval_data/reports/r2-judge-llama3.2_latest-stepB1_20261231-101021.json`: 40 rows, run 2026-12-31 10:10:21, llama3.2:latest / none / keyword_store=qdrant
+- `eval_data/reports/r2-judge-llama3.2_latest-stepB2_20261231-102619.json`: 40 rows, run 2026-12-31 10:26:19, llama3.2:latest / none / keyword_store=qdrant
 - `eval_data/reports/r2-judge-qwen2.5_3b-stepA_20261231-092915.json`: 40 rows, run 2026-12-31 09:29:15, qwen2.5:3b / none / keyword_store=qdrant
 - `eval_data/reports/r2-judge-qwen2.5_3b-stepB1_20261231-093005.json`: 40 rows, run 2026-12-31 09:30:05, qwen2.5:3b / none / keyword_store=qdrant
 - `eval_data/reports/r2-judge-qwen2.5_3b-stepB2_20261231-093056.json`: 40 rows, run 2026-12-31 09:30:56, qwen2.5:3b / none / keyword_store=qdrant
