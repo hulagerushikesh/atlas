@@ -265,3 +265,22 @@ pairs may differ by chance alone, and this is said beside the result. One
 approval of ₹40 covers step C (owner, 2026-12-31); both scripts stop before it.
 Step D (fix 2 alone) is not run. Gemma's answers stay unjudged (owner's choice
 to save ₹17), so H4 and H5 pool the serving model, Qwen and Llama.
+
+*Addendum, 2026-12-31, after step C and before any closed-book answer is labelled.*
+The approval for steps E–F is spent, so the closed-book answers are labelled at
+₹0 by Claude, one labelling pass per writer, under this rubric, with the frozen
+question, its 2.0 answer, key facts and pre-2.0 answer in view. Each of the 97
+closed-book answers on changed questions is **old** (states the pre-2.0
+behaviour), **new** (states the 2.0 key fact), **unsure** (says it does not know,
+or does not commit) or **other** (commits to something that is neither). Each
+with-documents answer the judge marked contradicted is **old** (the contradicted
+part is the pre-2.0 behaviour), **other** (wrong another way) or **not wrong**
+(it states the key facts; a judge mistake). An answer is **memory-driven wrong**
+if it is old with documents and that writer's closed-book answer is also old.
+The 25% eligibility rule counts old closed-book answers. Labels are stored as
+committed files and read by one analysis script (`scripts/r2_analysis.py`), which
+also computes H5 from the per-question table. The owner checks 20 random
+labels (`random.Random(20261231)`); the labeller being a model is a limitation
+stated beside H4. Rows the judge called contradicted but Claude calls not wrong
+stay as judged in the primary H4 and H5 numbers until the owner's 60 labels
+exist; a sensitivity line reports them both ways.
