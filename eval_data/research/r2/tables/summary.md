@@ -18,6 +18,9 @@ Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_questio
 
 ## Sources
 
+- `eval_data/reports/r2-judge-qwen2.5_3b-stepA_20261231-092915.json`: 40 rows, run 2026-12-31 09:29:15, qwen2.5:3b / none / keyword_store=qdrant
+- `eval_data/reports/r2-judge-qwen2.5_3b-stepB1_20261231-093005.json`: 40 rows, run 2026-12-31 09:30:05, qwen2.5:3b / none / keyword_store=qdrant
+- `eval_data/reports/r2-judge-qwen2.5_3b-stepB2_20261231-093056.json`: 40 rows, run 2026-12-31 09:30:56, qwen2.5:3b / none / keyword_store=qdrant
 - `eval_data/reports/r2-stepA-live_20261230-144304.json`: 40 rows, run 2026-12-30 14:43:04, gemini-3.1-flash-lite / none / keyword_store=qdrant
 - `eval_data/reports/r2-stepA_20261230-134516.json`: 40 rows, run 2026-12-30 13:45:16, gemini-3.1-flash-lite / none / keyword_store=memory
 - `eval_data/reports/r2-stepB1_20261230-150918.json`: 40 rows, run 2026-12-30 15:09:18, gemini-3.1-flash-lite / none / keyword_store=qdrant

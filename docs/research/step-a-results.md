@@ -184,3 +184,32 @@ window. About 2 h 20 min on the laptop; server stopped after. Not scored yet (E�
 refuse; Qwen refuses 13 answerable questions; Qwen and Llama mostly leave out the
 [n] citations Atlas asks for, which the faithfulness judge does not need but a
 reader does.
+
+## Judges on Qwen's answers with passages (31 Dec, ≈₹13.59 of ₹15 approved)
+
+`scripts/r2_judge.py` replays Qwen's saved answers (no new generation) through the
+same judges and key facts as `run_eval.py --research`, in the three registered
+batches of 40, with a stop before each batch if the forecast could pass the
+approval. Reports: `eval_data/reports/r2-judge-qwen2.5_3b-step{A,B1,B2}_20261231-*.json`
+(₹4.70 + ₹4.11 + ₹4.78). The tables now carry Qwen's scores in place of its unscored rows.
+
+| On the 108 answerable questions | Gemini (live) | qwen2.5:3b, same passages |
+|---|---|---|
+| Correct | 97 | 68 |
+| Incomplete | 6 | 9 |
+| Contradicts a key fact | 3 | 16 |
+| Refused | 0 | 13 |
+| Routed out before retrieval | 2 | 2 |
+| Wrong answers scored 1.0 on faithfulness | 9 of 9 | 3 of 25 |
+
+Descriptive and exploratory, not the registered tests (H5 and H4 need all writers
+and the owner's labels). Read with care:
+
+- For Qwen, faithfulness **does** separate wrong from correct answers (AUROC 0.78 on
+  25 wrong vs 68 correct; coverage 0.68). For Gemini it never flagged a wrong answer.
+  So "faithful but incomplete" may describe a strong writer, not every writer; the
+  paper must say so if Llama and Gemma look like Qwen.
+- Faithfulness also marks 29 of Qwen's 68 correct answers below 1.0, so it would hold
+  back many good answers too.
+- 16 contradicted answers still need the closed-book comparison and labels before any
+  is called memory-driven.

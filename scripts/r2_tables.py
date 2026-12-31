@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import ast
 import csv
+import hashlib
 import io
 import json
 import os
@@ -91,6 +92,8 @@ class Build:
     missing: list[str] = field(default_factory=list)   # empty columns and why
     ignored: list[str] = field(default_factory=list)
     parse_misses: Counter[str] = field(default_factory=Counter)
+    # r2_judge reports: answer file name -> the sha256 it scored.
+    judged: dict[str, str] = field(default_factory=dict)
 
 
 # ── pure pieces (tested) ──────────────────────────────────────────────────────
@@ -267,7 +270,18 @@ def report_rows(report: dict[str, Any], name: str, frozen: dict[str, dict[str, A
             raise TableError(f"{name}: override {key}={overrides[key]} disagrees with "
                              f"fixes={fixes}")
     condition = ("exploratory: keyword_store=memory" if keyword_store == "memory" else "final")
-    run = {"writer": desc["chat"], "writer_digest": "", "mode": "retrieval", "fixes": fixes,
+    digest = ""
+    if desc.get("writer") == "local":
+        # An r2_judge report: a local writer's saved answers, scored by the judges.
+        digest = desc.get("digest", "")
+        if digest != study.WRITERS.get(desc["chat"]):
+            raise TableError(f"{name}: digest is not the A2 pin for {desc['chat']}")
+        answers, sha = desc.get("answers", ""), desc.get("answers_sha", "")
+        if answers != study.out_path("test", desc["chat"], fixes).name or not sha:
+            raise TableError(f"{name}: answers={answers} is not the writer's answer file")
+        if build.judged.setdefault(answers, sha) != sha:
+            raise TableError(f"{name}: scored a different version of {answers}")
+    run = {"writer": desc["chat"], "writer_digest": digest, "mode": "retrieval", "fixes": fixes,
            "keyword_store": keyword_store, "condition": condition,
            "run_name": fmt(config.get("name")), "source_file": name,
            "run_time": run_time(file_name)}
@@ -441,6 +455,11 @@ def render_summary(build: Build, frozen: dict[str, dict[str, Any]]) -> str:
 # ── files ─────────────────────────────────────────────────────────────────────
 
 
+def study_sha(text: str) -> str:
+    """Same hash r2_judge records as answers_sha."""
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
 def build_tables(root: Path) -> dict[Path, str]:
     """Everything the command writes, keyed by repo-relative path. Raises TableError."""
     data = (root / study.TEST_SET).read_bytes()
@@ -462,6 +481,18 @@ def build_tables(root: Path) -> dict[Path, str]:
             build.rows += local_rows(path.read_text().splitlines(), name, frozen, build)
         else:
             build.ignored.append(f"- `{name}`: not a test-set file")
+    for answers, sha in build.judged.items():
+        local = root / study.OUT_DIR / answers
+        if not local.exists() or study_sha(local.read_text()) != sha:
+            raise TableError(f"{answers}: changed since it was judged (answers_sha differs)")
+    # A judged report carries the same answers with scores; it replaces the
+    # unscored rows from the answer file it names.
+    scored = {tuple(r[k] for k in KEY) for r in build.rows
+              if r["writer_digest"] and r["mode"] == "retrieval"
+              and r["source_file"].startswith(REPORTS.as_posix())}
+    build.rows = [r for r in build.rows
+                  if not (r["source_file"].startswith(study.OUT_DIR.as_posix())
+                          and tuple(r[k] for k in KEY) in scored)]
     check_duplicates(build.rows)
     return {CSV_PATH: render_csv(build.rows), SUMMARY_PATH: render_summary(build, frozen)}
 
