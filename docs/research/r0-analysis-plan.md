@@ -251,3 +251,17 @@ instead of the live one, and without the key-fact judge. It is kept as explorato
 (`step-a-results.md`) and **repeated on the same 40 ids** with
 `run_eval.py --research`, which refuses settings that differ from the deploy script
 and adds `answer_correct`. Only the repeat enters the tests.
+
+*Addendum, 2026-12-31, before step C.* Fixes 1 and 2 are frozen as committed in
+`src/atlas/orchestration/generator.py` at this commit. Step C does **not** re-run
+retrieval: the serving model (`gemini-3.1-flash-lite`, no fallback) rewrites each
+of the 120 answers from exactly the passages, in order, that the three live
+fixes-off runs gave it (`r2_study.py local --set test --model gemini --fixes 12`),
+and `r2_judge.py --writer gemini --fixes 12` scores them with the same judges,
+batch by batch. This holds retrieval fixed, so the pair differs only in the
+prompt, the same rule A2 applies to the local writers. The fixes-off side of H6
+is the three live reports; the generator samples at temperature 0.1, so a few
+pairs may differ by chance alone, and this is said beside the result. One
+approval of ₹40 covers step C (owner, 2026-12-31); both scripts stop before it.
+Step D (fix 2 alone) is not run. Gemma's answers stay unjudged (owner's choice
+to save ₹17), so H4 and H5 pool the serving model, Qwen and Llama.

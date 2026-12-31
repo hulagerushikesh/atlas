@@ -367,6 +367,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-31 — Step C, ≈₹23.91 (₹40 approved): both fixes on, same passages; H6 not confirmed (incomplete 6 → 8, p = 0.94) though unsupported claims fell 4 → 1; fixes stay off, no release check needed. Gemma judging skipped.
 - 2026-12-31 — Build track restarted beside the paper, through the agent team: an emptied personal sheet now gives its place up (delete all, 30-day clean-up or last file deleted); P1 boxes ticked. ₹0.
 - 2026-12-31 — Llama's last 40 judged, ≈₹5.53 (₹6 approved): on all 108 answerable, Llama 76 correct, faithfulness AUROC 0.76 vs coverage 0.66; Gemini 0.48 vs 0.69.
 - 2026-12-31 — Llama judged on 80 of 120, ≈₹11.31 (₹15 approved; budget stop held the last 40): like Qwen, faithfulness flags most of Llama's wrong answers (AUROC 0.73) and many right ones; for Gemini only coverage helps.

@@ -7,6 +7,7 @@ Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_questio
 | writer | mode | fixes | condition | covered | answered | refused | out_of_scope |
 |---|---|---|---|---|---|---|---|
 | gemini-3.1-flash-lite | closed_book | n/a | final | 97 of 120 covered (97 of 97 changed) | 97 | 0 | 0 |
+| gemini-3.1-flash-lite | retrieval | 12 | final | 120 of 120 covered | 112 | 0 | 8 |
 | gemini-3.1-flash-lite | retrieval | none | exploratory: keyword_store=memory | 40 of 120 covered | 36 | 1 | 3 |
 | gemini-3.1-flash-lite | retrieval | none | final | 120 of 120 covered | 110 | 2 | 8 |
 | gemma3:4b | closed_book | n/a | final | 97 of 120 covered (97 of 97 changed) | 97 | 0 | 0 |
@@ -18,6 +19,9 @@ Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_questio
 
 ## Sources
 
+- `eval_data/reports/r2-judge-gemini-3.1-flash-lite-fix12-stepA_20261231-132200.json`: 40 rows, run 2026-12-31 13:22:00, gemini-3.1-flash-lite / 12 / keyword_store=qdrant
+- `eval_data/reports/r2-judge-gemini-3.1-flash-lite-fix12-stepB1_20261231-132243.json`: 40 rows, run 2026-12-31 13:22:43, gemini-3.1-flash-lite / 12 / keyword_store=qdrant
+- `eval_data/reports/r2-judge-gemini-3.1-flash-lite-fix12-stepB2_20261231-132324.json`: 40 rows, run 2026-12-31 13:23:24, gemini-3.1-flash-lite / 12 / keyword_store=qdrant
 - `eval_data/reports/r2-judge-llama3.2_latest-stepA_20261231-100907.json`: 40 rows, run 2026-12-31 10:09:07, llama3.2:latest / none / keyword_store=qdrant
 - `eval_data/reports/r2-judge-llama3.2_latest-stepB1_20261231-101021.json`: 40 rows, run 2026-12-31 10:10:21, llama3.2:latest / none / keyword_store=qdrant
 - `eval_data/reports/r2-judge-llama3.2_latest-stepB2_20261231-102619.json`: 40 rows, run 2026-12-31 10:26:19, llama3.2:latest / none / keyword_store=qdrant
@@ -32,6 +36,7 @@ Written by `scripts/r2_tables.py`; do not edit by hand. Rows are in `per_questio
 - `eval_data/research/r2/test-closed__gemma3_4b.jsonl`: 97 rows, local writer, closed-book
 - `eval_data/research/r2/test-closed__llama3.2_latest.jsonl`: 97 rows, local writer, closed-book
 - `eval_data/research/r2/test-closed__qwen2.5_3b.jsonl`: 97 rows, local writer, closed-book
+- `eval_data/research/r2/test__gemini-3.1-flash-lite__fix12.jsonl`: 120 rows, serving writer, retrieval
 - `eval_data/research/r2/test__gemma3_4b.jsonl`: 120 rows, local writer, retrieval
 - `eval_data/research/r2/test__llama3.2_latest.jsonl`: 120 rows, local writer, retrieval
 - `eval_data/research/r2/test__qwen2.5_3b.jsonl`: 120 rows, local writer, retrieval
@@ -45,6 +50,7 @@ A metric marked not applicable on a row is also empty, never 0.
 - `eval_data/research/r2/test-closed__gemma3_4b.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
 - `eval_data/research/r2/test-closed__llama3.2_latest.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
 - `eval_data/research/r2/test-closed__qwen2.5_3b.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
+- `eval_data/research/r2/test__gemini-3.1-flash-lite__fix12.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
 - `eval_data/research/r2/test__gemma3_4b.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
 - `eval_data/research/r2/test__llama3.2_latest.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)
 - `eval_data/research/r2/test__qwen2.5_3b.jsonl`: every score, count and `a2_label` column (local answers are not scored yet)

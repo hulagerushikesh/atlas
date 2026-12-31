@@ -510,3 +510,31 @@ def test_stop_when_judged_digest_unpinned(built_root: Path,
     (built_root / study.OUT_DIR / "test__qwen2.5_3b.jsonl").write_text(text)
     _judged(built_root, text, digest="0" * 64)
     _stops(built_root, capsys, "digest is not the A2 pin for qwen2.5:3b")
+
+
+def test_serving_model_replay_with_fixes_is_scored_by_its_judged_report(
+        built_root: Path) -> None:
+    gemini = tables.GEMINI_MODEL
+    row = {**_local_row("dt-002"), "model": gemini, "digest": None, "fixes": "12"}
+    name = f"test__{gemini}__fix12.jsonl"
+    text = json.dumps(row) + "\n"
+    (built_root / study.OUT_DIR / name).write_text(text)
+    desc = (f"chat={gemini} writer=local digest=none judge={gemini} keyword_store=qdrant "
+            f"fixes=12 answers={name} answers_sha={tables.study_sha(text)}")
+    _put(built_root, f"r2-judge-{gemini}-fix12-stepA_20270102-110000.json",
+         _report(["dt-002"], desc))
+    assert tables.main([], built_root) == 0
+    rows = [r for r in _rows(built_root)
+            if r["writer"] == gemini and r["id"] == "dt-002" and r["fixes"] == "12"]
+    assert len(rows) == 1
+    assert rows[0]["faithfulness"] == "1.0" and rows[0]["writer_digest"] == ""
+    assert rows[0]["source_file"].startswith("eval_data/reports/")
+
+
+def test_serving_model_judged_report_needs_fixes_on(built_root: Path,
+                                                    capsys: pytest.CaptureFixture[str]) -> None:
+    gemini = tables.GEMINI_MODEL
+    desc = (f"chat={gemini} writer=local digest=none judge={gemini} keyword_store=qdrant "
+            f"fixes=none answers=test__{gemini}.jsonl answers_sha=abc")
+    _put(built_root, f"r2-judge-{gemini}-stepA_20270102-110000.json", _report(["dt-002"], desc))
+    _stops(built_root, capsys, f"digest is not the A2 pin for {gemini}")

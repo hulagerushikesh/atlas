@@ -252,3 +252,32 @@ All 108 answerable questions, three writers judged:
 | AUROC, faithfulness / coverage | 0.48 / 0.69 | 0.78 / 0.68 | 0.76 / 0.66 |
 
 The 80-question pattern holds on all 108.
+
+## Step C: both fixes on, same passages (31 Dec, ≈₹23.91 of ₹40 approved)
+
+Registered before any answer (A2 addendum, 2026-12-31). Gemini rewrote all 120
+answers from the passages the live fixes-off runs gave it, with fixes 1 and 2 on
+(₹8.23), and the same judges scored them in three batches (₹5.19 + ₹5.37 +
+₹5.12). Pairs are by question; the generator samples at temperature 0.1.
+
+| 120 paired questions | Fixes off (live) | Fixes on |
+|---|---|---|
+| Correct | 97 | 96 |
+| Incomplete | 6 | 8 |
+| Contradicted a key fact | 3 | 2 |
+| Answers with an unsupported claim | 4 | 1 |
+| Unanswerable questions answered anyway (of 12; 6 routed out both times) | 4 | 6 |
+| Refusals | 2 | 0 |
+
+**H6 is not confirmed.** Incomplete answers did not fall: 1 got better (dt-087),
+3 got worse (dt-006, dt-039, dt-096); one-sided exact McNemar p = 0.94. The
+non-inferiority half holds: answers with an unsupported claim fell by 2.5 points
+(upper 95% bound +0.8, under +5), from fix 2's rule against unstated details.
+Fix 1 was built for the pilots' refusals; Gemini barely refuses on the test set,
+so there was little for it to fix, and it led Gemini to answer 2 more of the
+questions the documents cannot answer. Step D (fix 2 alone) was not run, so the
+drop in unsupported claims cannot be split between the fixes. Exploratory reads
+only: a few pairs may differ by sampling alone.
+
+**Consequence for the product:** nothing to deploy. The fixes stay off, so the
+₹15 release check is not needed.

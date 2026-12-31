@@ -105,9 +105,9 @@ reported with its interval, not dropped.
 
 | Day | Research (Claude) | Development (Claude) | Owner |
 |---|---|---|---|
-| Sat 2 | **Paid steps C and D, ₹15 each:** fixes on the 120 test questions, giving H6 | Freeze the fixes (no changes after this run) | — |
+| Sat 2 | **Paid steps C and D, ₹15 each:** fixes on the 120 test questions, giving H6. *(31 Dec: step C done on the same passages, ≈₹23.91 of ₹40; H6 not confirmed: incomplete 6 → 8, unsupported claims 4 → 1. Step D not run; Gemma left unjudged.)* | Freeze the fixes (no changes after this run) | — |
 | Sun 3 | Write method and results | Reproducibility package: data card, licences, one-command rebuild | — |
-| Mon 4 | Write introduction, related work and limitations | If H6 shows no harm: ₹15 release check for the fixes | Deploy the fixes (10 min), only if the check passes |
+| Mon 4 | Write introduction, related work and limitations | ~~If H6 shows no harm: ₹15 release check for the fixes~~ not needed: the fixes did not help, so they stay off | ~~Deploy the fixes~~ nothing to deploy |
 | Tue 5 | Full draft in LaTeX. Claude does an adversarial "reviewer 2" pass | Short source names and Qdrant version bump in the quickstart (small fixes) | — |
 | Wed 6 | Revise from the review | Draft the LinkedIn post and one figure for it | Read the draft and mark anything unclear (1.5 h) |
 | Thu 7 | Final checks: every number re-run from stored outputs; references verified | Tag a release; publish the benchmark on GitHub | **Submit to arXiv** from your account before its 14:00 US Eastern cut-off (30 min) |
