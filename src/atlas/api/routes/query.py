@@ -523,9 +523,9 @@ async def _replay_stream(payload: dict[str, Any]) -> AsyncIterator[str]:
     if has_verdict:
         # Stored only when the faithfulness check ran, so it travels with the
         # verdict here as it does live.
-        coverage = {k: payload[k] for k in
-                    ("coverage_score", "coverage_missing", "coverage_partial")
-                    if k in payload}
+        coverage: dict[str, Any] = {k: payload[k] for k in
+                                    ("coverage_score", "coverage_missing", "coverage_partial")
+                                    if k in payload}
         yield _evt({"type": "verdict", **coverage,
                     "is_faithful": payload.get("is_faithful"),
                     "score": payload.get("faithfulness_score"),
