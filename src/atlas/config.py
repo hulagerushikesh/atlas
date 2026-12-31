@@ -274,6 +274,10 @@ class GeneratorConfig(BaseSettings):
     # the prompt. On, the rule has no example date and a new rule forbids
     # versions, dates and other details that no passage states.
     strict_details: bool = False
+    # The "may be incomplete" note: one more short call after the faithfulness
+    # check asks which parts of the question the answer gives
+    # (atlas.orchestration.coverage). Off: no call, and the response is unchanged.
+    coverage_note: bool = False
 
 
 class BudgetConfig(BaseSettings):

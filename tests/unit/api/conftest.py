@@ -45,6 +45,7 @@ def _make_pipeline_result(answer: str = "The answer [1].", faithful: bool = True
     result.is_faithful = faithful
     result.evidence = []
     result.hypotheses = []
+    result.coverage = None
     result.stage_ms = {"routing": 12.0, "retrieval": 80.0, "generation": 400.0}
     return result
 
@@ -120,6 +121,8 @@ def client() -> TestClient:
     mock_pipeline._faithfulness.check = AsyncMock(
         return_value=FaithfulnessResult(score=0.95, is_faithful=True, summary="ok")
     )
+
+    mock_pipeline._coverage = None  # the note is off by default
 
     mock_indexer = MagicMock()
     # E2.3: one document's access. Two readable passages, so a document named
