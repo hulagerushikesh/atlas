@@ -235,3 +235,20 @@ Same 72 answerable questions (stepA + stepB1) for all three writers:
 Exploratory. Llama looks like Qwen: for the small writers faithfulness catches most
 wrong answers but also flags many right ones; for Gemini it catches none, and
 coverage is the better signal.
+
+### Llama's last 40 (31 Dec, ≈₹5.53 of ₹6 approved)
+
+All 108 answerable questions, three writers judged:
+
+| | Gemini | qwen2.5:3b | llama3.2 |
+|---|---|---|---|
+| Correct | 97 | 68 | 76 |
+| Incomplete | 6 | 9 | 14 |
+| Contradicts a key fact | 3 | 16 | 16 |
+| Refused | 0 | 13 | 0 |
+| Routed out | 2 | 2 | 2 |
+| Wrong answers scored 1.0 on faithfulness | 9 of 9 | 3 of 25 | 5 of 30 |
+| Correct answers scored below 1.0 | 4 of 97 | 29 of 68 | 31 of 76 |
+| AUROC, faithfulness / coverage | 0.48 / 0.69 | 0.78 / 0.68 | 0.76 / 0.66 |
+
+The 80-question pattern holds on all 108.
