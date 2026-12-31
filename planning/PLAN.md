@@ -366,6 +366,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2026-12-31 — Qwen's 120 answers judged, ≈₹13.59 (₹15 approved): correct 68 of 108 answerable vs Gemini 97; for Qwen faithfulness does flag wrong answers (AUROC 0.78), unlike Gemini — the title may hold only for strong writers.
 - 2026-12-31 — Local models with live passages, ₹0 (≈2 h 20 min): 3 writers × 120 test questions; Llama and Gemma never refuse (6 of 6 unanswerable answered), Qwen refuses 15; Qwen and Llama leave most answers uncited.
 - 2026-12-30 — Gemini closed-book, ≈₹0.99 (₹3 approved): 97 changed questions without documents; dt-030 looks memory-driven wrong, dt-061 confirms a likely judge mistake.
 - 2026-12-30 — Closed-book run, ₹0: 3 local models answered the 97 changed questions without documents; on hand look, 1 of Gemini's 3 wrong-fact answers matches the old 1.5 answer the local models give, and 1 looks like a judge mistake (owner to label).

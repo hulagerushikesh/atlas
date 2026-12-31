@@ -471,3 +471,42 @@ def test_unknown_reasoning_is_a_parse_miss_in_the_summary(tmp_path: Path) -> Non
     summary = (root / tables.SUMMARY_PATH).read_text()
     assert "r2-b1_20270102-100000.json`: answer_correctness: 1" in summary
     assert "r2-b1_20270102-100000.json`: faithfulness Unsupported list: 1" in summary
+
+
+# ── r2_judge reports (a local writer's answers, scored) ──────────────────────
+
+
+def _judged(root: Path, answers_text: str, sha: str | None = None,
+            digest: str | None = None) -> None:
+    desc = (f"chat=qwen2.5:3b writer=local digest={digest or study.WRITERS['qwen2.5:3b']} "
+            "judge=gemini-3.1-flash-lite keyword_store=qdrant fixes=none "
+            f"answers=test__qwen2.5_3b.jsonl answers_sha={sha or tables.study_sha(answers_text)}")
+    _put(root, "r2-judge-qwen2.5_3b-stepA_20270102-110000.json", _report(["dt-002"], desc))
+
+
+def test_judged_report_replaces_the_unscored_local_row(built_root: Path) -> None:
+    text = json.dumps(_local_row("dt-002", fixes="none")) + "\n"
+    (built_root / study.OUT_DIR / "test__qwen2.5_3b.jsonl").write_text(text)
+    _judged(built_root, text)
+    assert tables.main([], built_root) == 0
+    rows = [r for r in _rows(built_root) if r["writer"] == "qwen2.5:3b" and r["id"] == "dt-002"]
+    assert len(rows) == 1
+    assert rows[0]["faithfulness"] == "1.0"
+    assert rows[0]["writer_digest"] == study.WRITERS["qwen2.5:3b"]
+    assert rows[0]["source_file"].startswith("eval_data/reports/")
+
+
+def test_stop_when_judged_answers_changed(built_root: Path,
+                                         capsys: pytest.CaptureFixture[str]) -> None:
+    text = json.dumps(_local_row("dt-002", fixes="none")) + "\n"
+    (built_root / study.OUT_DIR / "test__qwen2.5_3b.jsonl").write_text(text)
+    _judged(built_root, text, sha="0" * 64)
+    _stops(built_root, capsys, "changed since it was judged")
+
+
+def test_stop_when_judged_digest_unpinned(built_root: Path,
+                                         capsys: pytest.CaptureFixture[str]) -> None:
+    text = json.dumps(_local_row("dt-002", fixes="none")) + "\n"
+    (built_root / study.OUT_DIR / "test__qwen2.5_3b.jsonl").write_text(text)
+    _judged(built_root, text, digest="0" * 64)
+    _stops(built_root, capsys, "digest is not the A2 pin for qwen2.5:3b")
