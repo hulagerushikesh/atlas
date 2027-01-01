@@ -331,7 +331,8 @@ any of this is a size effect.
   \item \textbf{Labels.} Correctness comes from an LLM judge. The author's labels on 60
     random answers, registered as the acceptance check (85\% raw agreement), are
     \todo{not yet collected}. The closed-book labels are Claude's, one pass per writer;
-    the author checked 20 \todo{result}. Llama's eligibility for H4 sits one label from
+    the author checked 20 drawn at random and agreed with all 20 (95\% Wilson upper
+    bound on the disagreement rate: 16\%). No answer labelled unsure was drawn. Llama's eligibility for H4 sits one label from
     the threshold.
   \item \textbf{Power.} The serving writer made only 9 errors, so its per-writer
     interval is wide, and the per-writer split is secondary, not a registered test.

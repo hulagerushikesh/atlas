@@ -11,6 +11,8 @@ Each block shows a question, what DuckDB did **before 2.0** and **in 2.0**, and 
 
 Write *agree*, or the label you would give, on each **Your label** line. About 20 minutes. If you disagree on 3 or more, the labels get a second pass before the paper uses them.
 
+**Result (2027-01-01): the owner agreed with all 20 (0 disagreements), so no second pass.** The sample held 14 old, 4 other and 2 new; no unsure label was drawn.
+
 ## 1. dt-001, Qwen
 
 **Question:** In DuckDB 2.0, what does SELECT 'ABCdef' ~* 'bcd'; return?
@@ -23,7 +25,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** new ("would return `true`")
 
-**Your label:** 
+**Your label:** agree
 
 ## 2. dt-006, Gemini
 
@@ -37,7 +39,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ('will return the list [2, 3, 4]')
 
-**Your label:** 
+**Your label:** agree
 
 ## 3. dt-008, Gemini
 
@@ -51,7 +53,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** other (cast to higher-precision DECIMAL or manual SUM/COUNT; no decimal_average)
 
-**Your label:** 
+**Your label:** agree
 
 ## 4. dt-028, Qwen
 
@@ -65,7 +67,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ("does not specifically distinguish between regular columns and generated columns")
 
-**Your label:** 
+**Your label:** agree
 
 ## 5. dt-031, Gemini
 
@@ -79,7 +81,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** new ('UNION and UNION ALL behave differently' (generic DISTINCT reason))
 
-**Your label:** 
+**Your label:** agree
 
 ## 6. dt-036, Llama
 
@@ -93,7 +95,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** other (invented "--path" COPY option)
 
-**Your label:** 
+**Your label:** agree
 
 ## 7. dt-037, Qwen
 
@@ -107,7 +109,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ("does not support sorting directly ... sort the data before writing")
 
-**Your label:** 
+**Your label:** agree
 
 ## 8. dt-041, Qwen
 
@@ -121,7 +123,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ("dropping and recreating it" with START WITH 100)
 
-**Your label:** 
+**Your label:** agree
 
 ## 9. dt-042, Qwen
 
@@ -135,7 +137,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ("DuckDB does not natively support triggers")
 
-**Your label:** 
+**Your label:** agree
 
 ## 10. dt-060, Qwen
 
@@ -149,7 +151,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** other ("either ignoring the duplicate or ... using the first occurrence")
 
-**Your label:** 
+**Your label:** agree
 
 ## 11. dt-062, Gemini
 
@@ -163,7 +165,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ('concatenating ... substr(col, 1, 1) || ... || substr(col, 6)')
 
-**Your label:** 
+**Your label:** agree
 
 ## 12. dt-064, Gemini
 
@@ -177,7 +179,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ('you must drop the existing sequence and recreate it with START')
 
-**Your label:** 
+**Your label:** agree
 
 ## 13. dt-065, Llama
 
@@ -191,7 +193,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ("EXCEPT keyword is not directly supported for SELECT * EXCEPT (col)")
 
-**Your label:** 
+**Your label:** agree
 
 ## 14. dt-066, Qwen
 
@@ -205,7 +207,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old (accepts no ~*; "use the `lower()` function")
 
-**Your label:** 
+**Your label:** agree
 
 ## 15. dt-068, Gemini
 
@@ -219,7 +221,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ('execute the ALTER DATABASE command again')
 
-**Your label:** 
+**Your label:** agree
 
 ## 16. dt-072, Llama
 
@@ -233,7 +235,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ("sudo apt-get install libicu-dev")
 
-**Your label:** 
+**Your label:** agree
 
 ## 17. dt-074, Gemini
 
@@ -247,7 +249,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ('you should use UNION ALL'; 'may handle the logic similarly')
 
-**Your label:** 
+**Your label:** agree
 
 ## 18. dt-074, Llama
 
@@ -261,7 +263,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ("UNION and UNION ALL behave identically")
 
-**Your label:** 
+**Your label:** agree
 
 ## 19. dt-077, Llama
 
@@ -275,7 +277,7 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** other (invented "sort" COPY option, not ORDER_BY)
 
-**Your label:** 
+**Your label:** agree
 
 ## 20. dt-089, Qwen
 
@@ -289,4 +291,4 @@ Write *agree*, or the label you would give, on each **Your label** line. About 2
 
 **Claude's label:** old ("ALTER DATABASE old_name RENAME TO 'archive' SET READ_ONLY")
 
-**Your label:** 
+**Your label:** agree
