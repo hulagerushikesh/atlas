@@ -1,5 +1,7 @@
 # Label 60 answers by hand
 
+**Status (2027-01-01): skipped by the owner's choice; not used in the paper.** Kept so the check can be run later.
+
 *Written 2027-01-01 for the owner. Drawn with `random.Random(20261224)`, as registered in amendment A2, from the 305 judged answers (20 per model, split between changed and unchanged questions in proportion; addendum of 2027-01-01). The model and the judge's verdict are hidden.*
 
 Each block shows a question, the expected answer, the key facts an answer must contain and, for changed questions, what DuckDB did before 2.0. Then it shows one model's answer, written with the documents. Write one word on each **Your label** line:

@@ -296,3 +296,9 @@ is correct versus not correct, the verdict H5 uses: the judge is accepted at 85%
 raw agreement (51 of 60). Three-label agreement, Cohen's kappa, Gwet's AC1 and the
 2×2 bias table are reported beside it. The draw holds only 8 answers the judge
 called not correct, so the harsh/lenient split is reported as counts, not tested.
+
+*Addendum, 2027-01-01 (later): deviation.* The owner chose not to label the 60
+answers. The human check of the judge is therefore not carried out: every verdict
+rests on the judge alone, and the paper states this as a departure from the
+registration. The sheet and script stay in the repository, unused, so the check can
+still be run later under the rule above.

@@ -328,12 +328,15 @@ any of this is a size effect.
   \item \textbf{Self-judging.} All judges are the serving writer's own model. Its
     leniency on its own answers may explain part of faithfulness's blindness for that
     writer. A different judge family is the most important next check.
-  \item \textbf{Labels.} Correctness comes from an LLM judge. The author's labels on 60
-    random answers, registered as the acceptance check (85\% raw agreement), are
-    \todo{not yet collected}. The closed-book labels are Claude's, one pass per writer;
-    the author checked 20 drawn at random and agreed with all 20 (95\% Wilson upper
-    bound on the disagreement rate: 16\%). No answer labelled unsure was drawn. Llama's eligibility for H4 sits one label from
-    the threshold.
+  \item \textbf{Labels.} Correctness comes from an LLM judge that was not checked
+    against a person. We registered a check (the author labels 60 random answers; the
+    judge is accepted at 85\% raw agreement) and built the blind sheet, but did not
+    carry it out. This is a departure from the registration, and every verdict in
+    Section~\ref{sec:results} rests on the judge alone. The closed-book labels are
+    Claude's, one pass per writer; the author checked 20 drawn at random and agreed
+    with all 20 (95\% Wilson upper bound on the disagreement rate: 16\%). No answer
+    labelled unsure was drawn. Llama's eligibility for H4 sits one label from the
+    threshold.
   \item \textbf{Power.} The serving writer made only 9 errors, so its per-writer
     interval is wide, and the per-writer split is secondary, not a registered test.
   \item \textbf{Scope.} One manual, one system, questions written with AI help, two
