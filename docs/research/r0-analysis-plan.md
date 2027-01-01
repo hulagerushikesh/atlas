@@ -284,3 +284,15 @@ labels (`random.Random(20261231)`); the labeller being a model is a limitation
 stated beside H4. Rows the judge called contradicted but Claude calls not wrong
 stay as judged in the primary H4 and H5 numbers until the owner's 60 labels
 exist; a sensitivity line reports them both ways.
+
+*Addendum, 2027-01-01, before the owner labels any of the 60 answers.* The 60 are
+drawn with `random.Random(20261224)` from the 305 judged answers H5 uses (Gemini,
+Qwen and Llama, fixes off): 20 per writer, split between changed and unchanged
+questions in proportion (18 and 2 each), then shuffled. The sheet
+(`docs/research/judge-label-sheet.md`, built by `scripts/r2_owner_labels.py`) hides
+the writer and the judge's verdict. The owner labels each answer correct,
+incomplete or wrong (a key fact contradicted), under rule A1. The primary agreement
+is correct versus not correct, the verdict H5 uses: the judge is accepted at 85%
+raw agreement (51 of 60). Three-label agreement, Cohen's kappa, Gwet's AC1 and the
+2×2 bias table are reported beside it. The draw holds only 8 answers the judge
+called not correct, so the harsh/lenient split is reported as counts, not tested.
