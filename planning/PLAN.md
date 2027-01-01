@@ -367,6 +367,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2027-01-01 — 60-label sheet, ₹0: draw rule registered (20 per model, writer and judge hidden), sheet and agreement script built; waiting on the owner's labels.
 - 2027-01-01 — Label check, ₹0: owner agreed with all 20 sampled closed-book labels (rule was 3+ disagreements → second pass), so H4 labels stand; paper and results updated. Left: owner's 60 judge labels, AI-use wording, release tag.
 - 2026-12-31 — Paper gaps, ₹0: related work rewritten from Q-CARE's and Mohammadi's main text (three earlier claims corrected); 8 references filled from arXiv, 1 wrong one dropped; repo link and registration commits cited. Left: owner's labels, AI-use wording, release tag.
 - 2026-12-31 — Paper draft 1, ₹0: full LaTeX draft with the "signals depend on the writer" framing (owner agreed); builds to 7 pages; TODOs: owner's 60 labels, 20-label check, related-work full texts, reference authors, repo link.

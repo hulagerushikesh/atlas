@@ -1,0 +1,426 @@
+{
+ "seed": 20261224,
+ "per_writer": 20,
+ "items": [
+  {
+   "item": 1,
+   "writer": "qwen",
+   "id": "dt-108",
+   "drift": "unchanged",
+   "judge": "correct"
+  },
+  {
+   "item": 2,
+   "writer": "llama",
+   "id": "dt-063",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 3,
+   "writer": "qwen",
+   "id": "dt-018",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 4,
+   "writer": "gemini",
+   "id": "dt-074",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 5,
+   "writer": "gemini",
+   "id": "dt-042",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 6,
+   "writer": "qwen",
+   "id": "dt-045",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 7,
+   "writer": "llama",
+   "id": "dt-005",
+   "drift": "changed",
+   "judge": "incomplete"
+  },
+  {
+   "item": 8,
+   "writer": "qwen",
+   "id": "dt-006",
+   "drift": "changed",
+   "judge": "wrong"
+  },
+  {
+   "item": 9,
+   "writer": "gemini",
+   "id": "dt-108",
+   "drift": "unchanged",
+   "judge": "correct"
+  },
+  {
+   "item": 10,
+   "writer": "qwen",
+   "id": "dt-032",
+   "drift": "changed",
+   "judge": "wrong"
+  },
+  {
+   "item": 11,
+   "writer": "qwen",
+   "id": "dt-034",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 12,
+   "writer": "llama",
+   "id": "dt-088",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 13,
+   "writer": "llama",
+   "id": "dt-012",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 14,
+   "writer": "llama",
+   "id": "dt-099",
+   "drift": "unchanged",
+   "judge": "correct"
+  },
+  {
+   "item": 15,
+   "writer": "qwen",
+   "id": "dt-043",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 16,
+   "writer": "qwen",
+   "id": "dt-007",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 17,
+   "writer": "llama",
+   "id": "dt-043",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 18,
+   "writer": "qwen",
+   "id": "dt-020",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 19,
+   "writer": "qwen",
+   "id": "dt-088",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 20,
+   "writer": "llama",
+   "id": "dt-092",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 21,
+   "writer": "llama",
+   "id": "dt-051",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 22,
+   "writer": "gemini",
+   "id": "dt-031",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 23,
+   "writer": "qwen",
+   "id": "dt-023",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 24,
+   "writer": "qwen",
+   "id": "dt-091",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 25,
+   "writer": "gemini",
+   "id": "dt-037",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 26,
+   "writer": "gemini",
+   "id": "dt-065",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 27,
+   "writer": "gemini",
+   "id": "dt-080",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 28,
+   "writer": "gemini",
+   "id": "dt-023",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 29,
+   "writer": "llama",
+   "id": "dt-025",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 30,
+   "writer": "llama",
+   "id": "dt-010",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 31,
+   "writer": "gemini",
+   "id": "dt-004",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 32,
+   "writer": "llama",
+   "id": "dt-069",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 33,
+   "writer": "llama",
+   "id": "dt-015",
+   "drift": "changed",
+   "judge": "wrong"
+  },
+  {
+   "item": 34,
+   "writer": "gemini",
+   "id": "dt-102",
+   "drift": "unchanged",
+   "judge": "incomplete"
+  },
+  {
+   "item": 35,
+   "writer": "gemini",
+   "id": "dt-052",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 36,
+   "writer": "gemini",
+   "id": "dt-090",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 37,
+   "writer": "llama",
+   "id": "dt-077",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 38,
+   "writer": "llama",
+   "id": "dt-075",
+   "drift": "changed",
+   "judge": "incomplete"
+  },
+  {
+   "item": 39,
+   "writer": "llama",
+   "id": "dt-104",
+   "drift": "unchanged",
+   "judge": "correct"
+  },
+  {
+   "item": 40,
+   "writer": "llama",
+   "id": "dt-028",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 41,
+   "writer": "qwen",
+   "id": "dt-029",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 42,
+   "writer": "llama",
+   "id": "dt-044",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 43,
+   "writer": "qwen",
+   "id": "dt-066",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 44,
+   "writer": "qwen",
+   "id": "dt-077",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 45,
+   "writer": "gemini",
+   "id": "dt-068",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 46,
+   "writer": "gemini",
+   "id": "dt-095",
+   "drift": "changed",
+   "judge": "incomplete"
+  },
+  {
+   "item": 47,
+   "writer": "qwen",
+   "id": "dt-094",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 48,
+   "writer": "qwen",
+   "id": "dt-107",
+   "drift": "unchanged",
+   "judge": "correct"
+  },
+  {
+   "item": 49,
+   "writer": "llama",
+   "id": "dt-084",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 50,
+   "writer": "gemini",
+   "id": "dt-015",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 51,
+   "writer": "gemini",
+   "id": "dt-097",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 52,
+   "writer": "qwen",
+   "id": "dt-085",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 53,
+   "writer": "qwen",
+   "id": "dt-063",
+   "drift": "changed",
+   "judge": "wrong"
+  },
+  {
+   "item": 54,
+   "writer": "gemini",
+   "id": "dt-028",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 55,
+   "writer": "llama",
+   "id": "dt-056",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 56,
+   "writer": "qwen",
+   "id": "dt-079",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 57,
+   "writer": "gemini",
+   "id": "dt-011",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 58,
+   "writer": "gemini",
+   "id": "dt-092",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 59,
+   "writer": "llama",
+   "id": "dt-027",
+   "drift": "changed",
+   "judge": "correct"
+  },
+  {
+   "item": 60,
+   "writer": "gemini",
+   "id": "dt-001",
+   "drift": "changed",
+   "judge": "correct"
+  }
+ ]
+}
