@@ -54,7 +54,8 @@ as not confirmed, first, with intervals; the per-writer split is labelled second
   ([closed-book-label-check.md](closed-book-label-check.md)); 0 of 20 still allows a
   disagreement rate up to 16% (95% Wilson). Llama's
   eligibility sits one label from the 25% line.
-- The judge's agreement with the owner's 60 labels is not measured yet; every
-  verdict above uses the judge.
+- The owner's 60-label check of the judge was skipped (2027-01-01, D-0228); every
+  verdict above uses the judge alone, and the paper states this as a departure from
+  the registration.
 - Gemini has only 9 wrong answers, so its per-writer interval is wide.
 - One manual (DuckDB 2.0); questions written with AI help; Gemma left unjudged.
