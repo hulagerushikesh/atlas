@@ -50,7 +50,9 @@ as not confirmed, first, with intervals; the per-writer split is labelled second
 ## Limits that go beside these results
 
 - Closed-book labels are Claude's (one pass per writer), not a person's; the owner
-  checks 20 ([closed-book-label-check.md](closed-book-label-check.md)). Llama's
+  checked 20 on 2027-01-01 and agreed with all 20, so no second pass is needed
+  ([closed-book-label-check.md](closed-book-label-check.md)); 0 of 20 still allows a
+  disagreement rate up to 16% (95% Wilson). Llama's
   eligibility sits one label from the 25% line.
 - The judge's agreement with the owner's 60 labels is not measured yet; every
   verdict above uses the judge.
