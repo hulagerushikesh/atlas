@@ -73,3 +73,24 @@ def test_agreement_refuses_blank_items_and_reports_acceptance() -> None:
     assert "Judge accepted" in o.render_agreement(key, owner)  # 17 of 20 = 85% exactly
     owner[17] = "incomplete"
     assert "Judge not accepted" in o.render_agreement(key, owner)
+
+
+def test_claude_rater_is_reference_only_and_checked_against_the_key(tmp_path: Path) -> None:
+    import json
+
+    key = {"items": [{"item": i, "writer": "qwen", "id": f"dt-{i}", "drift": "changed",
+                      "judge": "correct"} for i in (1, 2)]}
+    path = tmp_path / "labels.json"
+    path.write_text(json.dumps([{"item": 1, "id": "dt-1", "label": "correct", "why": ""},
+                                {"item": 2, "id": "dt-2", "label": "wrong", "why": ""}]))
+    labels = o.read_claude(path, key)
+    assert labels == {1: "correct", 2: "wrong"}
+    out = o.render_agreement(key, labels, "claude")
+    assert "for reference only" in out and "Claude: correct" in out
+    assert "Judge accepted" not in out
+    path.write_text(json.dumps([{"item": 1, "id": "dt-9", "label": "correct", "why": ""}]))
+    with pytest.raises(a.AnalysisError):
+        o.read_claude(path, key)
+    path.write_text(json.dumps([{"item": 1, "id": "dt-1", "label": "maybe", "why": ""}]))
+    with pytest.raises(a.AnalysisError):
+        o.read_claude(path, key)
