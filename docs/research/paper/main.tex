@@ -1,4 +1,4 @@
-% Draft 1, 2026-12-31. Build: tectonic main.tex (from this folder).
+% Draft 2, 2027-01-02 (after the reviewer-2 pass). Build: tectonic main.tex (from this folder).
 % Every number comes from eval_data/research/r2/tables/analysis.md or
 % docs/research/step-a-results.md; re-check all of them on Thu 7 Jan before submission.
 \documentclass[11pt]{article}
@@ -15,10 +15,10 @@
 
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
-\title{Faithful but Incomplete? Trust Signals for RAG Depend on the Writer\\
+\title{Faithful but Incomplete? Trust Signals for RAG May Depend on the Writer\\
 When the Documents Are Newer Than the Model}
 \author{Rushikesh Hulage\\Independent researcher}
-\date{Draft, 31 December 2026}
+\date{Draft, 2 January 2027}
 
 \begin{document}
 \maketitle
@@ -31,18 +31,20 @@ wrong ones when the documents describe a software release that is newer than the
 model's training data. We built 120 questions on the DuckDB 2.0 manual, 97 of them
 about behaviour that changed in 2.0. We answered them with one commercial model and two
 3-billion-parameter open models, all given the same retrieved passages. Three
-hypotheses were registered before any data was collected, and none was confirmed.
-Models did not differ detectably in how often memory overrode the documents (1 and 5 of
-97 answers, $p=0.21$). Pooled over writers, an ``asks/gives'' coverage check did not
-predict correctness better than faithfulness (AUROC difference $-0.078$, 95\% interval
-$-0.177$ to $+0.015$). Two prompt fixes did not reduce incomplete answers (6 to 8). The
-per-writer results, registered as secondary, split cleanly. For the strong commercial
-writer, faithfulness gave a perfect score to all 9 wrong answers (AUROC 0.48), while
-coverage separated them (0.69; difference $+0.21$, interval $+0.05$ to $+0.39$). For
-the small writers the opposite held: their errors came with unsupported claims, which
-faithfulness caught (0.78 and 0.76). A single trust badge, tuned on one kind of writer,
-misleads on the other. We release the questions, every raw answer, the labels and a
-one-command script that rebuilds every number in this paper.
+hypotheses were registered before any test-set data was collected, and none was
+confirmed. The two eligible writers did not differ detectably in how often memory
+overrode the documents (1 and 5 of 97 answers, permutation $p=0.21$). Pooled over
+writers, an ``asks/gives'' coverage check did not predict correctness better than
+faithfulness (AUROC difference $-0.078$, 95\% interval $-0.177$ to $+0.015$). Two prompt
+fixes did not reduce incomplete answers (6 to 8). Secondary per-writer results suggest
+a split. For the commercial writer, faithfulness gave a perfect score to all 9 wrong
+answers (AUROC 0.48) while coverage scored 0.69 (difference $+0.21$, interval $+0.05$
+to $+0.39$, uncorrected for three writers, and not robust to relabelling one answer).
+For the small writers faithfulness scored higher (0.78 and 0.76), with intervals that
+include no difference: their errors came with unsupported claims. A blind second judge
+from another model family suggests the correctness judge is lenient. We release the
+questions, every raw answer, the labels and a script that rebuilds every number in
+this paper.
 \end{abstract}
 
 \section{Introduction}
@@ -72,17 +74,22 @@ predicts correctness better than faithfulness (H5); and two prompt fixes reduce
 incomplete answers without adding unsupported claims (H6).
 
 None of the three was confirmed. This paper reports them first, with intervals. The
-pattern underneath is, we think, more useful than the one we expected:
+exploratory pattern underneath may be more useful than the one we expected, but it
+rests on small numbers and is a hypothesis for the next study, not a finding:
 
 \begin{itemize}
-  \item \textbf{The errors depend on the writer.} The strong commercial writer's
-    errors were faithful omissions and wrong picks among passages. The 3B writers'
-    errors carried unsupported claims, often the old behaviour from memory.
-  \item \textbf{So the best signal depends on the writer.} Faithfulness was blind to
-    the strong writer's errors (AUROC 0.48) and useful for the small writers
-    (0.76--0.78). Coverage was the reverse.
+  \item \textbf{The errors differ by writer.} The commercial writer's errors were
+    mostly faithful omissions and wrong picks among passages. The 3B writers' errors
+    usually carried unsupported claims, sometimes the old behaviour from memory
+    (memory-driven in 5 of 25 and 5 of 30 errors).
+  \item \textbf{So the better signal may differ by writer.} Faithfulness did not
+    separate the commercial writer's 9 errors (AUROC 0.48) and scored 0.76--0.78 for
+    the small writers; coverage scored 0.66--0.69 for all three. Only the commercial
+    writer's difference has an interval excluding 0, and it does not survive
+    relabelling one answer.
   \item \textbf{Prompt fixes did not close the gap.} Fewer unsupported claims (4 to 1)
-    did not come with fewer omissions.
+    did not come with fewer omissions, and the fixes made the serving writer answer
+    two questions it had correctly refused.
 \end{itemize}
 
 Our contribution is an evaluation, not a method. It has three parts. First, a
@@ -97,13 +104,20 @@ each number.
 \citep{saadfalcon2023ares} and RAGChecker \citep{ru2024ragchecker} score answers
 against retrieved context; FActScore \citep{min2023factscore} and attribution work
 \citep{rashkin2021ais,gao2023alce} define claim-level support. GroUSE
-\citep{muller2024grouse} shows that LLM judges themselves miss failure modes. Our
-faithfulness signal follows this claim-decompose-then-verify pattern.
+\citep{muller2024grouse} shows that LLM judges themselves miss failure modes, and LLM
+judges favour their own generations \citep{zheng2023judge,panickssery2024selfpref}.
+RAGTruth \citep{niu2024ragtruth} annotates unsupported content in RAG answers, and
+FaithEval \citep{ming2025faitheval} tests whether models stay faithful to
+counterfactual or unanswerable context. Our faithfulness signal follows the
+claim-decompose-then-verify pattern.
 
 \paragraph{Completeness and partial coverage.} Q-CARE \citep{choi2026qcare} splits a
 query into sub-queries and scores completeness as the share of sub-queries that the
-answer's claims are sufficient to answer, beside a verifiability score close to faithfulness. It validates
-both against human judgments (Pearson correlation), not against answer correctness.
+answer's claims are sufficient to answer, beside a verifiability score close to
+faithfulness. In its main text both are validated against human judgments (Pearson
+correlation); we found no test against answer correctness. Sufficient context
+\citep{joren2024sufficient} asks the related question on the retrieval side: whether
+the passages hold enough to answer at all.
 Our coverage check uses the same idea with a graded scale (yes, partly, no) and reads
 only the question and the answer. What we add is the test Q-CARE does not run:
 completeness versus a faithfulness-style score as a predictor of \emph{correct}, under
@@ -139,7 +153,9 @@ stop rules) and every later addendum were committed to a public git repository b
 the data they govern existed, in the public repository
 \url{https://github.com/hulagerushikesh/atlas} (analysis plan \texttt{4765e74};
 amendment A2 \texttt{edb7947}; frozen test set \texttt{122c115}; step~C
-\texttt{8a24e64}; closed-book labelling rubric \texttt{bc9557f}). The test
+\texttt{8a24e64}; closed-book labelling rubric \texttt{bc9557f}; 60-answer sample
+\texttt{9b100b5}; skipped human check \texttt{f08ee19}; second judge
+\texttt{8a4fe96}). The test
 file's SHA-256 was committed before any model answered it, and a unit test fails if
 the file changes. Every deviation is recorded as a dated addendum. We list the
 deviations that matter in \S\ref{sec:limits}.
@@ -188,13 +204,18 @@ memory-driven wrong if it is old with documents and that writer's closed-book an
 was also old. A writer enters the H4 test only if at least 25\% of its closed-book
 answers are old.
 
-\paragraph{Tests.} H4: chi-square across eligible writers with a permutation $p$
-(20,000 shuffles), and Wilson intervals per writer. H5: AUROC of each signal for
+\paragraph{Tests.} H4: chi-square across eligible writers, and Wilson intervals per
+writer. Because expected counts are small we read a permutation $p$ (20,000
+shuffles); the permutation was chosen after registration, and the asymptotic $p$ is
+0.097. H4 was planned for every writer, but Gemma was not judged and Llama missed the
+eligibility rule, so only two writers entered the test. H5: AUROC of each signal for
 \emph{correct}, pooled over writers; the difference has a paired bootstrap interval
 that resamples questions (10,000 resamples). H5 is confirmed if the interval lies above
 0; each writer alone is registered as secondary. H6: a one-sided exact McNemar test on
 incomplete answers, plus a non-inferiority bound. The upper end of the 95\% interval
-for the change in answers with an unsupported claim must be below $+5$ points.
+for the change in answers with an unsupported claim must be below $+5$ points (paired
+bootstrap over questions, percentile interval). The three per-writer H5 rows and the
+sensitivity rows are reported without correction for multiple comparisons.
 
 \section{Results}
 \label{sec:results}
@@ -246,7 +267,8 @@ changed questions. With documents, only 1 and 5 answers stayed old (Table~\ref{t
 The difference between the two eligible writers is not significant (chi-square 2.75,
 permutation $p=0.21$). \textbf{H4 is not confirmed.} Retrieval overrides memory for all
 writers on most questions. But for the small writers, about half of the contradicted
-answers repeat the old behaviour (7 of 16 for Qwen, 8 of 15 for Llama), while the
+answers on changed questions repeat the old behaviour (7 of 16 for Qwen, 8 of 15 for
+Llama; Llama's sixteenth is on an unchanged question), while the
 serving writer has a single case (\texttt{ORDER BY true}, valid in 1.x and rejected in
 2.0).
 
@@ -264,22 +286,30 @@ Gemini & 106 & 9 & 0.693 & 0.479 & $+0.214$ ($+0.047$, $+0.393$) \\
 Qwen 3B & 93 & 25 & 0.684 & 0.784 & $-0.099$ ($-0.241$, $+0.040$) \\
 Llama 3B & 106 & 30 & 0.664 & 0.757 & $-0.092$ ($-0.233$, $+0.056$) \\
 Pooled, no design-fact overlap & 261 & 57 & 0.676 & 0.748 & $-0.072$ ($-0.181$, $+0.029$) \\
-Pooled, judge mistakes corrected & 305 & 59 & 0.669 & 0.757 & $-0.088$ ($-0.182$, $+0.001$) \\
+Pooled, ``not wrong'' counted correct & 305 & 59 & 0.669 & 0.757 & $-0.088$ ($-0.182$, $+0.001$) \\
+Gemini, ``not wrong'' counted correct$^\dagger$ & 106 & 8 & 0.651 & 0.480 & $+0.172$ ($-0.010$, $+0.362$) \\
+Qwen 3B, ``not wrong'' counted correct$^\dagger$ & 93 & 23 & 0.676 & 0.791 & $-0.115$ ($-0.260$, $+0.032$) \\
+Llama 3B, ``not wrong'' counted correct$^\dagger$ & 106 & 28 & 0.655 & 0.742 & $-0.087$ ($-0.233$, $+0.067$) \\
 \bottomrule
 \end{tabular}}
-\caption{AUROC for \emph{correct}. Paired bootstrap over questions, 10,000 resamples.
-Per-writer rows are registered as secondary.}
+\caption{AUROC for \emph{correct}. Paired bootstrap over questions, 10,000 resamples,
+no correction for multiple comparisons. Per-writer rows are registered as secondary.
+``Not wrong'': contradicted rows that Claude's labels call correct. $^\dagger$Added
+after review (exploratory).}
 \label{tab:h5}
 \end{table}
 
 Pooled over writers, coverage did not beat faithfulness; the point estimate favours
 faithfulness (Table~\ref{tab:h5}). \textbf{H5 is not confirmed}, and the result holds
 without the 15 questions that share a fact with the design set, and with the five
-contradicted rows our labellers judged correct. The per-writer rows split. For the
-serving writer, faithfulness was at chance (0.48): all 9 wrong answers scored 1.0.
-Coverage separated them (0.69), and the interval of the difference excludes 0, though
-with only 9 wrong answers it is wide. For the small writers, faithfulness was the
-better signal, and both intervals include 0.
+contradicted rows that Claude's labels call correct. The per-writer rows point in
+different directions, but weakly. For the serving writer, faithfulness was at chance
+(0.48): all 9 wrong answers scored 1.0. Coverage scored 0.69 and the interval of the
+difference excludes 0, but coverage flagged only 4 of the 9 errors (5 scored 1.0), the
+interval is uncorrected for three writers, and counting one contradicted row
+(\texttt{dt-061}, which coverage scored 0) as correct puts the interval at $-0.010$ to
+$+0.362$. For the small writers, faithfulness scored higher, and both intervals include
+0.
 
 \subsection{H6: two prompt fixes (not confirmed)}
 
@@ -290,7 +320,10 @@ one-sided McNemar $p=0.94$). Answers with an unsupported claim fell from 4 to 1
 (change $-2.5$ points; upper end of the interval $+0.8$, under the $+5$ bound).
 \textbf{H6 is not confirmed}, because both parts had to hold. Fix 1 targeted the pilots'
 refusals, but the serving writer refused only twice on the test set, so it had little
-to fix. It also answered 2 more of the questions the documents cannot answer.
+to fix. Both of those refusals were correct refusals of questions the documents
+cannot answer, and with fix 1 the writer answered both (6 of 12 unanswerable questions
+answered, against 4 of 12 with fixes off). That is a harm: the fix traded correct
+refusals for unsupported answers.
 
 \subsection{Side details from memory (exploratory)}
 
@@ -301,19 +334,24 @@ checker sees them. Where they are omissions, it cannot.
 
 \section{Discussion}
 
-\paragraph{Why the split.} A faithfulness score can only lower its verdict when the
-answer says something the passages do not. The serving writer rarely does: when it is
+\paragraph{A possible explanation.} One explanation consistent with these results,
+which we have not tested, is this. A faithfulness score can only lower its verdict
+when the answer says something the passages do not. The serving writer rarely does: when it is
 wrong, it is wrong by leaving out a key fact, by picking the wrong passage, or (once)
 by keeping an old rule while sounding grounded. The 3B writers add material, often
 from memory, so their wrong answers carry the evidence a claim checker needs. Coverage
 is blind to truth by design, so it cannot see a confident wrong answer. It does see an
 answer that skips part of the question, which is the strong writer's typical failure.
+A second reason is shared-judge correlation: coverage and the \emph{incomplete} label
+are both omission judgments by the same model, and 6 of the serving writer's 9 errors
+are incomplete.
 
-\paragraph{What this means for trust badges.} A system that shows one badge, validated
-on one writer, will mislead when the writer changes. That happens in practice whenever
-a provider swaps a model, or a product falls back to a cheaper one. On our data, a
-faithfulness badge that is informative for a 3B writer is uninformative for the
-commercial writer that most users would meet. We suggest three things. Report trust
+\paragraph{What this may mean for trust badges.} If the split holds up, a system that
+shows one badge, validated on one writer, may mislead when the writer changes. That
+happens in practice whenever a provider swaps a model, or a product falls back to a
+cheaper one. On our data, a faithfulness badge that is informative for a 3B writer is
+uninformative for the commercial writer. We did not tune or test a badge threshold.
+We suggest three things. Report trust
 signals per writer. Validate a badge again after any model change. Pair a support check
 with a completeness check rather than choosing one.
 
@@ -325,9 +363,17 @@ any of this is a size effect.
 \label{sec:limits}
 
 \begin{itemize}
-  \item \textbf{Self-judging.} All judges are the serving writer's own model. Its
-    leniency on its own answers may explain part of faithfulness's blindness for that
-    writer. A different judge family is the most important next check.
+  \item \textbf{Self-judging and shared judges.} All judges are the serving writer's
+    own model, and LLM judges are known to favour their own output
+    \citep{panickssery2024selfpref}. This may explain part of faithfulness's blindness
+    for that writer. Coverage and the \emph{incomplete} label are both omission
+    judgments by that same model, so their agreement is partly shared-judge
+    correlation. A different judge family is the most important next check.
+  \item \textbf{Freshness on the test set.} The registered freshness rule (the serving
+    model gives the old behaviour closed-book on at least half of changed questions)
+    passed on the pilot questions (55\%, 27 of 49). On the test set it gave the old
+    behaviour on 42 of 97 (43\%) and already the new one on 23, so part of the release
+    was known to the model; we did not replace the release.
   \item \textbf{Labels.} Correctness comes from an LLM judge that was not checked
     against a person. We registered a check (the author labels 60 random answers; the
     judge is accepted at 85\% raw agreement) and built the blind sheet, but did not
@@ -337,11 +383,13 @@ any of this is a size effect.
     judge from another model family. It agreed on correct versus not correct for 53 of
     60 (88\%, 95\% Wilson 78--94\%; Cohen's $\kappa$ 0.63, Gwet's AC1 0.83), and every
     disagreement ran one way: 7 answers the Gemini judge called correct, Claude did not,
-    and none the reverse (exact two-sided sign test $p=0.016$). The judge may therefore
-    be lenient, which would undercount errors, most of all for the small writers (6 of
-    the 7). Judge-versus-judge agreement is not a human check, and no verdict was
-    changed by it. The closed-book labels are
-    Claude's, one pass per writer; the author checked 20 drawn at random and agreed
+    and none the reverse (exact two-sided sign test $p=0.016$, exploratory: the
+    registration said counts only). The judge may therefore be lenient, which would
+    undercount errors, most of all for the small writers (6 of the 7). Judge-versus-judge
+    agreement is not a human check, no verdict was changed by it, and the second judge
+    is not independent of the test set: Claude also drafted the questions and key facts.
+    The closed-book labels are Claude's, one pass per writer, and the labeller saw the
+    with-documents answers while labelling; the author checked 20 drawn at random and agreed
     with all 20 (95\% Wilson upper bound on the disagreement rate: 16\%). No answer
     labelled unsure was drawn. Llama's eligibility for H4 sits one label from the
     threshold.
@@ -353,11 +401,14 @@ any of this is a size effect.
   \item \textbf{Deviations.} The first test batch ran with the wrong keyword index; it
     was repeated and kept as exploratory. Fix-on answers reused the fixes-off passages
     instead of re-running retrieval, as registered before the run. Gemma was not judged.
+    The H4 permutation $p$, the second judge's sign test and the per-writer
+    sensitivity rows of Table~\ref{tab:h5} were not registered.
 \end{itemize}
 
 \section*{Use of AI}
 Claude (Anthropic), an AI assistant, drafted the test questions, wrote the analysis
-code, labelled the closed-book answers under a registered rubric, and drafted this
+code, labelled the closed-book answers under a registered rubric, acted as the blind
+second judge on 60 answers, ran an adversarial review of the draft, and drafted this
 text. The author reviewed the questions, set the research direction, approved each
 paid run, checked labels, and is responsible for the content. \todo{author edits}
 

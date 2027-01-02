@@ -28,6 +28,9 @@ Answered, judged rows; paired bootstrap over questions, 10,000 resamples, seed 2
 | llama | 106 | 30 | 0.664 | 0.757 | -0.092 | -0.233 to 0.056 |
 | Pooled, without design-fact overlap | 261 | 57 | 0.676 | 0.748 | -0.072 | -0.181 to 0.029 |
 | Pooled, 'not wrong' labels counted correct | 305 | 59 | 0.669 | 0.757 | -0.088 | -0.182 to 0.001 |
+| gemini, 'not wrong' counted correct (exploratory) | 106 | 8 | 0.651 | 0.480 | 0.172 | -0.010 to 0.362 |
+| qwen, 'not wrong' counted correct (exploratory) | 93 | 23 | 0.676 | 0.791 | -0.115 | -0.260 to 0.032 |
+| llama, 'not wrong' counted correct (exploratory) | 106 | 28 | 0.655 | 0.742 | -0.087 | -0.233 to 0.067 |
 
 **H5 not confirmed** on the primary pooled set.
 

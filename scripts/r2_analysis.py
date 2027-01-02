@@ -401,7 +401,12 @@ def render_h5(rows: list[dict[str, str]], res4: dict[str, WriterH4]) -> list[str
     for short in WRITERS:
         lines.append(row5(short, [s for s in base if s.writer == short]))
     lines.append(row5("Pooled, without design-fact overlap", [s for s in base if not s.overlap]))
-    lines.append(row5("Pooled, 'not wrong' labels counted correct", scored_rows(rows, not_wrong)))
+    corrected = scored_rows(rows, not_wrong)
+    lines.append(row5("Pooled, 'not wrong' labels counted correct", corrected))
+    # Exploratory (added after the reviewer-2 pass, 2027-01-02): per-writer robustness.
+    for short in WRITERS:
+        lines.append(row5(f"{short}, 'not wrong' counted correct (exploratory)",
+                          [s for s in corrected if s.writer == short]))
     lo = h5(base).lo
     verdict = "confirmed" if lo is not None and lo > 0 else "not confirmed"
     return [*lines, "", f"**H5 {verdict}** on the primary pooled set.", ""]
