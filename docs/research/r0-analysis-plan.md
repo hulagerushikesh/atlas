@@ -302,3 +302,17 @@ answers. The human check of the judge is therefore not carried out: every verdic
 rests on the judge alone, and the paper states this as a departure from the
 registration. The sheet and script stay in the repository, unused, so the check can
 still be run later under the rule above.
+
+*Addendum, 2027-01-02, before any of the 60 is labelled by a model.* As a partial
+substitute, approved by the owner, Claude labels the same 60 answers as a second,
+independent judge from a different model family. Two fresh Claude agents each
+label 30 items, seeing only the blind sheet's text (question, expected answer, key
+facts, before-2.0 behaviour, the answer); they see neither the writer, the Gemini
+judge's verdict nor any other repository file. One pass, no revision after the
+agreement is computed. Labels go to
+`eval_data/research/r2/labels/second_judge__claude.json` with a one-line reason
+each. The same statistics as the owner rule are reported (correct versus not
+correct primary; three labels, kappa, AC1 and the 2×2 table beside it), but this is
+**judge-versus-judge agreement, not a human check**: the 85% line is reported for
+reference and accepts nothing. Disagreements are listed item by item and no verdict
+in H4–H6 is changed by them.
