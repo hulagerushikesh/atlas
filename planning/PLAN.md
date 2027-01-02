@@ -367,6 +367,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2027-01-02 — Reviewer-2 pass, ₹0: independent agent review ("major revision, fixable in text", no number mismatches); paper revised to draft 2: headline softened, Gemini split shown not robust, six undisclosed weaknesses now stated, 5 verified references added.
 - 2027-01-02 — Second judge, ₹0: Claude labelled the 60 blind (registered first); agrees with the Gemini judge on 53 of 60, all 7 disagreements the judge passing what Claude fails (p = 0.016), so the judge may be lenient; stated in the paper's limitations, no verdict changed.
 - 2027-01-01 — 60-label sheet, ₹0: draw rule registered (20 per model, writer and judge hidden), sheet and agreement script built; then skipped by the owner's choice (D-0228), recorded as a deviation in the plan and the paper's limitations.
 - 2027-01-01 — Label check, ₹0: owner agreed with all 20 sampled closed-book labels (rule was 3+ disagreements → second pass), so H4 labels stand; paper and results updated. Left: owner's 60 judge labels, AI-use wording, release tag.
