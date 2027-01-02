@@ -367,6 +367,7 @@ Write the answer in the table when decided. Claude never decides these.
 
 ## 8. Log — one line per session, newest first
 
+- 2027-01-02 — Owner briefing, ₹0: "Use of AI" written as the owner's first-person statement (for the owner to confirm); plain-words recap of 18 Dec – 2 Jan in `docs/research/two-weeks-explained.md`; built PDF committed for reading. Owner reviews today.
 - 2027-01-02 — Reviewer-2 pass, ₹0: independent agent review ("major revision, fixable in text", no number mismatches); paper revised to draft 2: headline softened, Gemini split shown not robust, six undisclosed weaknesses now stated, 5 verified references added.
 - 2027-01-02 — Second judge, ₹0: Claude labelled the 60 blind (registered first); agrees with the Gemini judge on 53 of 60, all 7 disagreements the judge passing what Claude fails (p = 0.016), so the judge may be lenient; stated in the paper's limitations, no verdict changed.
 - 2027-01-01 — 60-label sheet, ₹0: draw rule registered (20 per model, writer and judge hidden), sheet and agreement script built; then skipped by the owner's choice (D-0228), recorded as a deviation in the plan and the paper's limitations.

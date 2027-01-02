@@ -406,11 +406,20 @@ any of this is a size effect.
 \end{itemize}
 
 \section*{Use of AI}
-Claude (Anthropic), an AI assistant, drafted the test questions, wrote the analysis
-code, labelled the closed-book answers under a registered rubric, acted as the blind
-second judge on 60 answers, ran an adversarial review of the draft, and drafted this
-text. The author reviewed the questions, set the research direction, approved each
-paid run, checked labels, and is responsible for the content. \todo{author edits}
+I used an AI assistant, Claude (Anthropic), heavily in this work, and I want to be
+exact about what it did. Claude drafted the 120 test questions from the DuckDB
+changelog and manual, wrote the study and analysis code, labelled the closed-book
+answers under a rubric committed before labelling, acted as the blind second judge on
+60 answers, ran an adversarial review of the draft, and drafted the text of this paper.
+The answers being studied come from the three writer models, not from Claude, and all
+automatic correctness, faithfulness and coverage scores come from the Gemini judge.
+
+My part was to set the question and the direction, decide each change of plan,
+approve every paid model run and its budget, review a random 30 of the questions
+(I found no problems) and check a random 20 of Claude's labels (I agreed with all 20).
+I chose not to label a further 60 answers by hand, as registered, and the paper says
+so. I have read the paper and the analysis files in the public repository, and I am
+responsible for everything in it, including any errors.
 
 \section*{Reproducibility}
 \begin{sloppypar}
