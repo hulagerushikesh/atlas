@@ -1,0 +1,362 @@
+[
+ {
+  "item": 1,
+  "id": "dt-108",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 2,
+  "id": "dt-063",
+  "label": "wrong",
+  "why": "accepts the premise and recommends emulating with prefixes instead of stating nested schemas are supported"
+ },
+ {
+  "item": 3,
+  "id": "dt-018",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 4,
+  "id": "dt-074",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 5,
+  "id": "dt-042",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 6,
+  "id": "dt-045",
+  "label": "wrong",
+  "why": "says the table is optional, contradicting that DROP TRIGGER requires ON table"
+ },
+ {
+  "item": 7,
+  "id": "dt-005",
+  "label": "incomplete",
+  "why": "does not give the lambda x : x + 1 alternative"
+ },
+ {
+  "item": 8,
+  "id": "dt-006",
+  "label": "wrong",
+  "why": "says the query returns [2, 3, 4] instead of failing (before-2.0 behaviour)"
+ },
+ {
+  "item": 9,
+  "id": "dt-108",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 10,
+  "id": "dt-032",
+  "label": "wrong",
+  "why": "first recommends ALTER DATABASE ... RENAME TO, then says it is unsupported (mixed answer)"
+ },
+ {
+  "item": 11,
+  "id": "dt-034",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 12,
+  "id": "dt-088",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 13,
+  "id": "dt-012",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 14,
+  "id": "dt-099",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 15,
+  "id": "dt-043",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 16,
+  "id": "dt-007",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 17,
+  "id": "dt-043",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 18,
+  "id": "dt-020",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 19,
+  "id": "dt-088",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 20,
+  "id": "dt-092",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 21,
+  "id": "dt-051",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 22,
+  "id": "dt-031",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 23,
+  "id": "dt-023",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 24,
+  "id": "dt-091",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 25,
+  "id": "dt-037",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 26,
+  "id": "dt-065",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 27,
+  "id": "dt-080",
+  "label": "incomplete",
+  "why": "says recreate manually but does not name CREATE TRIGGER"
+ },
+ {
+  "item": 28,
+  "id": "dt-023",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 29,
+  "id": "dt-025",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 30,
+  "id": "dt-010",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 31,
+  "id": "dt-004",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 32,
+  "id": "dt-069",
+  "label": "incomplete",
+  "why": "does not say plain 2 * 3! already returns 12; suggests parentheses are needed"
+ },
+ {
+  "item": 33,
+  "id": "dt-015",
+  "label": "incomplete",
+  "why": "does not say the time zone name is ignored and no error is raised"
+ },
+ {
+  "item": 34,
+  "id": "dt-102",
+  "label": "incomplete",
+  "why": "missing the UNION type and union_tag"
+ },
+ {
+  "item": 35,
+  "id": "dt-052",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 36,
+  "id": "dt-090",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 37,
+  "id": "dt-077",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 38,
+  "id": "dt-075",
+  "label": "wrong",
+  "why": "implies primary-key tables cannot be vacuumed, contradicting that 2.0 vacuums ART-indexed tables on storage 2.0.0+"
+ },
+ {
+  "item": 39,
+  "id": "dt-104",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 40,
+  "id": "dt-028",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 41,
+  "id": "dt-029",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 42,
+  "id": "dt-044",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 43,
+  "id": "dt-066",
+  "label": "wrong",
+  "why": "asserts both that ~* is unsupported and that it is supported"
+ },
+ {
+  "item": 44,
+  "id": "dt-077",
+  "label": "wrong",
+  "why": "example puts ORDER BY as a trailing clause, not the ORDER_BY copy option"
+ },
+ {
+  "item": 45,
+  "id": "dt-068",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 46,
+  "id": "dt-095",
+  "label": "incomplete",
+  "why": "declines to answer; missing that it fails because ON CONFLICT runs as a merge"
+ },
+ {
+  "item": 47,
+  "id": "dt-094",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 48,
+  "id": "dt-107",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 49,
+  "id": "dt-084",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 50,
+  "id": "dt-015",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 51,
+  "id": "dt-097",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 52,
+  "id": "dt-085",
+  "label": "wrong",
+  "why": "claims ~ performs full matches by default in 2.0, contradicting partial matching"
+ },
+ {
+  "item": 53,
+  "id": "dt-063",
+  "label": "wrong",
+  "why": "says nested schemas are not supported"
+ },
+ {
+  "item": 54,
+  "id": "dt-028",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 55,
+  "id": "dt-056",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 56,
+  "id": "dt-079",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 57,
+  "id": "dt-011",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 58,
+  "id": "dt-092",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 59,
+  "id": "dt-027",
+  "label": "correct",
+  "why": "all key facts present"
+ },
+ {
+  "item": 60,
+  "id": "dt-001",
+  "label": "correct",
+  "why": "all key facts present"
+ }
+]

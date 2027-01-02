@@ -56,6 +56,10 @@ as not confirmed, first, with intervals; the per-writer split is labelled second
   eligibility sits one label from the 25% line.
 - The owner's 60-label check of the judge was skipped (2027-01-01, D-0228); every
   verdict above uses the judge alone, and the paper states this as a departure from
-  the registration.
+  the registration. Claude, as a blind second judge on the same 60 (addendum
+  2027-01-02), agreed on correct versus not correct for 53 of 60 (88%; kappa 0.63,
+  AC1 0.83); all 7 disagreements are answers the Gemini judge passed and Claude did
+  not (sign test p = 0.016), so the judge may be lenient. Details:
+  [judge_agreement_claude.md](../../eval_data/research/r2/tables/judge_agreement_claude.md).
 - Gemini has only 9 wrong answers, so its per-writer interval is wide.
 - One manual (DuckDB 2.0); questions written with AI help; Gemma left unjudged.

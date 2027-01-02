@@ -332,7 +332,15 @@ any of this is a size effect.
     against a person. We registered a check (the author labels 60 random answers; the
     judge is accepted at 85\% raw agreement) and built the blind sheet, but did not
     carry it out. This is a departure from the registration, and every verdict in
-    Section~\ref{sec:results} rests on the judge alone. The closed-book labels are
+    Section~\ref{sec:results} rests on the judge alone. As a partial substitute,
+    registered before labelling, Claude labelled the same 60 answers blind as a second
+    judge from another model family. It agreed on correct versus not correct for 53 of
+    60 (88\%, 95\% Wilson 78--94\%; Cohen's $\kappa$ 0.63, Gwet's AC1 0.83), and every
+    disagreement ran one way: 7 answers the Gemini judge called correct, Claude did not,
+    and none the reverse (exact two-sided sign test $p=0.016$). The judge may therefore
+    be lenient, which would undercount errors, most of all for the small writers (6 of
+    the 7). Judge-versus-judge agreement is not a human check, and no verdict was
+    changed by it. The closed-book labels are
     Claude's, one pass per writer; the author checked 20 drawn at random and agreed
     with all 20 (95\% Wilson upper bound on the disagreement rate: 16\%). No answer
     labelled unsure was drawn. Llama's eligibility for H4 sits one label from the
